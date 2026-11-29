@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fitness tests · PE Class Board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--ground:#0b0b0c;--panel:#1d1d20;--ink:#fff;--muted:#b9b9bf;--accent:#ff3b3b;--fill:#c8102e;--line:#3a3a40;--good:#4ade80;--display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow',Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--ground);color:var(--ink);font-family:var(--body);line-height:1.45}
+.wrap{width:min(1000px,100% - 32px);margin:0 auto;padding:16px 0 40px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px}
+.brand{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:24px;color:var(--ink);text-decoration:none}.brand span{color:var(--accent)}
+h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(34px,5vw,50px);line-height:1;margin:0 0 6px}
+h2{font-family:var(--display);text-transform:uppercase;font-size:26px;margin:0 0 8px}
+p{margin:0}.muted{color:var(--muted)}
+button,.btn{font:600 16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.primary{background:var(--fill);border-color:var(--fill);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;width:100%}
+textarea{padding:8px 10px;font-weight:500}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:14px 0}
+.card{background:var(--panel);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;margin-top:14px}
+table{width:100%;border-collapse:collapse}th,td{padding:6px;text-align:left;font-size:15px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+td input{min-height:38px;max-width:120px}
+.up{color:var(--good);font-weight:700}.down{color:var(--accent);font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.msg{min-height:20px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="brand" href="home.html">PE <span>Class Board</span></a><a class="btn" href="home.html">Home</a></nav>
+<h1>Fitness tests</h1>
+<p class="muted">Record each student's score in the fall and again in the spring. The board shows who improved and prints a report. Tip: use first names and a last initial, not full names.</p>
+<div class="row">
+  <label class="f">Class<select id="per"></select></label>
+  <label class="f">Test<select id="test"></select></label>
+  <label class="f">Season<select id="season"><option value="fall">Fall (start of year)</option><option value="spring">Spring (end of year)</option></select></label>
+</div>
+<div class="card">
+  <h2>Roster</h2>
+  <label class="f">One student per line<textarea id="roster" rows="4"></textarea></label>
+  <div class="bar"><button id="saveRoster" type="button">Save roster</button></div>
+  <p class="msg" id="rmsg" role="status"></p>
+</div>
+<div class="card">
+  <h2 id="th">Scores</h2>
+  <p class="muted" id="tnote"></p>
+  <table><thead><tr><th>Student</th><th id="colIn">Score</th><th>Fall</th><th>Spring</th><th>Change</th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="msg" id="avg"></p>
+  <div class="bar"><button class="primary" id="print" type="button">Print progress report</button></div>
+</div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="sync.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);};
+var TESTS={pacer:{n:'PACER (laps)',u:'laps',hi:true,note:'Number of 20-meter laps completed.'},push:{n:'Push-ups',u:'reps',hi:true,note:'Reps with good form to a steady cadence.'},curl:{n:'Curl-ups',u:'reps',hi:true,note:'Reps with good form to a steady cadence.'},reach:{n:'Sit and reach (inches)',u:'in',hi:true,note:'Best reach in inches.'},mile:{n:'Mile run (min:sec)',u:'time',hi:false,note:'Type the time as min:sec, like 9:45.'},plank:{n:'Plank hold (seconds)',u:'sec',hi:true,note:'Seconds held with a flat back.'}};
+var D={};
+function load(){try{D=JSON.parse(localStorage.getItem('peb_fitness')||'{}')||{};}catch(e){D={};}}
+function save(){try{localStorage.setItem('peb_fitness',JSON.stringify(D));}catch(e){}}
+function cls(){var k=$('per').value;if(!D[k])D[k]={students:[],scores:{}};return D[k];}
+function parse(v,t){v=String(v||'').trim();if(!v)return null;if(TESTS[t].u==='time'){var m=/^(\d{1,2}):(\d{2})$/.exec(v);return m?(+m[1])*60+(+m[2]):null;}var n=parseFloat(v);return isNaN(n)?null:n;}
+function show(v,t){if(v==null)return '—';if(TESTS[t].u==='time'){var s=Math.round(v);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}return String(v);}
+function change(a,b,t){if(a==null||b==null)return{txt:'—',c:''};var d=b-a,good=TESTS[t].hi?d>0:d<0;if(d===0)return{txt:'same',c:''};return{txt:(d>0?'+':'−')+show(Math.abs(d),t),c:good?'up':'down'};}
+function draw(){var c=cls(),t=$('test').value,se=$('season').value,sc=c.scores[t]||(c.scores[t]={fall:{},spring:{}});
+  $('th').textContent=TESTS[t].n;$('tnote').textContent=TESTS[t].note;$('colIn').textContent=(se==='fall'?'Fall':'Spring')+' score';
+  var tb=$('rows');tb.innerHTML='';var sums={fall:[],spring:[]},imp=0,both=0;
+  if(!c.students.length){tb.innerHTML='<tr><td colspan="5" class="muted">Add a roster above to start.</td></tr>';}
+  c.students.forEach(function(nm){var tr=document.createElement('tr'),f=sc.fall[nm],s=sc.spring[nm],ch=change(f,s,t);
+    var td=document.createElement('td');td.textContent=nm;tr.appendChild(td);
+    var ti=document.createElement('td'),inp=document.createElement('input');inp.inputMode=TESTS[t].u==='time'?'text':'decimal';inp.value=sc[se][nm]!=null?show(sc[se][nm],t):'';inp.setAttribute('aria-label',nm+' score');
+    inp.addEventListener('change',function(){var v=parse(inp.value,t);if(v==null)delete sc[se][nm];else sc[se][nm]=v;save();draw();});ti.appendChild(inp);tr.appendChild(ti);
+    [show(f,t),show(s,t)].forEach(function(x){var d=document.createElement('td');d.textContent=x;tr.appendChild(d);});
+    var cd=document.createElement('td');cd.textContent=ch.txt;cd.className=ch.c;tr.appendChild(cd);tb.appendChild(tr);
+    if(f!=null)sums.fall.push(f);if(s!=null)sums.spring.push(s);if(f!=null&&s!=null){both++;if(ch.c==='up')imp++;}});
+  function avg(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
+  var af=avg(sums.fall),as=avg(sums.spring);$('avg').textContent=c.students.length?'Class average: fall '+(af==null?'—':show(Math.round(af*10)/10,t))+', spring '+(as==null?'—':show(Math.round(as*10)/10,t))+(both?' · '+imp+' of '+both+' students improved':''):'';}
+function fill(){var per=$('per'),sv;try{sv=JSON.parse(localStorage.getItem('peb_practiceBoardPeriods')||'null');}catch(e){}var names=(sv&&sv.p||[]).map(function(p){return p.name;});if(!names.length)names=['My class'];
+  per.innerHTML='';names.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;per.appendChild(o);});
+  var ts=$('test');ts.innerHTML='';Object.keys(TESTS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=TESTS[k].n;ts.appendChild(o);});
+  $('season').value=new Date().getMonth()>=0&&new Date().getMonth()<6?'spring':'fall';}
+function rosterBox(){$('roster').value=cls().students.join('\n');}
+$('per').addEventListener('change',function(){rosterBox();draw();});$('test').addEventListener('change',draw);$('season').addEventListener('change',draw);
+$('saveRoster').addEventListener('click',function(){var c=cls(),list=$('roster').value.split(/\r?\n/).map(function(x){return x.trim().slice(0,40);}).filter(Boolean),seen={};c.students=list.filter(function(x){if(seen[x])return false;seen[x]=1;return true;}).slice(0,60);save();$('rmsg').textContent='Saved '+c.students.length+' students.';draw();});
+$('print').addEventListener('click',function(){var c=cls(),w=window.open('','_blank');if(!w)return;var esc=function(t){return String(t).replace(/[&<>]/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[x];});};
+  var head='<tr><th>Student</th>'+Object.keys(TESTS).map(function(t){return '<th>'+TESTS[t].n+'<br><small>fall → spring</small></th>';}).join('')+'</tr>';
+  var rows=c.students.map(function(nm){return '<tr><td>'+esc(nm)+'</td>'+Object.keys(TESTS).map(function(t){var sc=c.scores[t]||{fall:{},spring:{}},f=sc.fall[nm],s=sc.spring[nm],ch=change(f,s,t);return '<td>'+show(f,t)+' → '+show(s,t)+(ch.c?' <b style="color:'+(ch.c==='up'?'#15803d':'#b91c1c')+'">'+ch.txt+'</b>':'')+'</td>';}).join('')+'</tr>';}).join('');
+  w.document.write('<!DOCTYPE html><title>Fitness report</title><style>body{font:13px Arial;margin:28px;color:#111}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}th{background:#eee}</style><h1>Fitness progress: '+esc($('per').value)+'</h1><p>'+new Date().toLocaleDateString()+'</p><table>'+head+rows+'</table><script>print()<\/script>');w.document.close();});
+PEB.start(function(){load();fill();rosterBox();draw();});
+})();
+</script>
+</body>
+</html>

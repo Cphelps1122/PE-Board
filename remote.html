@@ -76,7 +76,7 @@ $('go').addEventListener('click',function(){join(clean($('code').value));});
 $('code').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click();});
 $('change').addEventListener('click',function(){if(ref)ref.child('state').off();ref=null;$('ctl').hidden=true;$('join').hidden=false;$('change').hidden=true;$('code').focus();});
 setInterval(render,2000);
-var saved='';try{saved=localStorage.getItem('pebRemoteCode')||'';}catch(e){}if(saved){$('code').value=saved;join(saved);}
+var saved='';try{saved=localStorage.getItem('pebRemoteCode')||'';}catch(e){}var qc=clean(new URLSearchParams(location.search).get('code')||'');if(qc.length===5){saved=qc;try{history.replaceState(null,'',location.pathname);}catch(e){}}if(saved){$('code').value=saved;join(saved);}
 })();
 </script>
 </body>

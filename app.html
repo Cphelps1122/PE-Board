@@ -200,6 +200,11 @@ footer,.cfoot{flex-shrink:0}
   .cgrid{gap:8px}
   .hint{display:none}
 }
+/* sub mode */
+#subbar{display:none;background:#ffffff;color:#111;border-radius:10px;padding:8px 14px;font-weight:700;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+body.sub #subbar{display:flex}
+body.sub #lpage .cfoot button:not(#lplay):not(#lskip):not(#lprint){display:none!important}
+#rqr{display:flex;justify-content:center}#rqr svg,#rqr img{background:#fff;padding:10px;border-radius:10px;width:min(220px,60vw);height:auto}
 /* QA fixes */
 .morebtn{display:none}
 @media (max-width:820px),(max-aspect-ratio:1/1){
@@ -268,6 +273,7 @@ footer,.cfoot{flex-shrink:0}
   <button id="sumbtn" type="button">Summary</button>
   <button id="setupbtn" type="button">Class setup</button>
   <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  <button class="musicbtn" type="button">Music</button>
   <button id="full" type="button">Full screen</button>
   <button class="homebtn" type="button">Home</button>
   <span class="hint">Space pauses. Arrow keys change steps.</span>
@@ -324,6 +330,7 @@ footer,.cfoot{flex-shrink:0}
     <button id="cnew" type="button">New circuit</button>
     <button id="csetup" type="button">Circuit setup</button>
     <button id="cclass" type="button">Class setup</button>
+    <button class="musicbtn" type="button">Music</button>
         <button id="ctolesson" type="button">Lesson builder</button>
     <button id="ctoremote" type="button">Phone remote</button>
     <button id="tobball" type="button">Basketball page</button>
@@ -356,20 +363,21 @@ footer,.cfoot{flex-shrink:0}
   </div>
 </div>
 <section class="cpage" id="lpage" hidden aria-label="Lesson builder" style="z-index:5">
+  <div id="subbar"><span>SUB MODE: press Start and the board runs class. Tap the activity name for how to do it.</span><button id="subexit" type="button" style="min-height:40px">Exit sub mode</button></div>
   <div class="toprow"><div class="blockname"><span>Lesson</span> <b id="lhead"></b></div></div>
   <div class="cband" id="lband"><div class="cphase" id="lphase">Ready</div><div class="cclock" id="lclock" role="timer">0:00</div>
     <div class="cinfo"><div id="lname" style="font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.5em;line-height:1"></div><div id="lcue"></div><div class="sub" id="lgrp"></div></div></div>
   <div class="lmain"><div class="ccourt" aria-label="Gym diagram for the current activity"><canvas id="lcv"></canvas></div>
   <ol class="ovlist" id="lsteps"></ol></div>
   <p class="ovfoot" style="color:var(--muted)"><span id="ltek"></span><button id="ltekbtn" class="tekbtn" type="button" aria-expanded="false">Show standards</button></p>
-  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="lplanbtn" type="button">My plan and TEKS</button><button id="lprint" type="button">Print lesson plan</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
+  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="lplanbtn" type="button">My plan and TEKS</button><button id="lprint" type="button">Print lesson plan</button><button class="musicbtn" type="button">Music</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
 </section>
 <div class="setup" id="ldlg" hidden style="z-index:8">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="lh">
     <h2 id="lh">My plan and TEKS</h2>
     <p>Type or paste your lesson plan, pick a unit and any TEKS strands you need to cover. The board builds a warm-up, skill work, a game and a cooldown that fit this period's time, grade band and equipment.</p>
     <label class="fld" for="lplantxt"><span>Lesson plan (optional)</span><textarea id="lplantxt" rows="4" maxlength="2000" style="font:500 15px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical"></textarea></label>
-    <label class="fld" for="lunit"><span>Unit</span><select id="lunit" class="csel"></select></label>
+    <div class="prow"><label class="fld grow" for="lunit"><span>Unit</span><select id="lunit" class="csel"></select></label><label class="fld grow" for="lspace"><span>Space today</span><select id="lspace" class="csel"><option value="full">Full gym</option><option value="half">Half gym</option><option value="room">Classroom or small space</option></select></label></div>
     <div class="fld"><span id="lstrlab">Standards to cover</span><div class="seglist" id="lstr"></div></div>
     <div class="fld"><span>Equipment I have</span><div id="leq" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 12px"></div></div>
     <div class="cardbtns"><button class="primary" id="lbuild" type="button">Build lesson</button><button id="ldone" type="button">Close</button></div>
@@ -397,16 +405,31 @@ footer,.cfoot{flex-shrink:0}
     <div class="cardbtns"><button id="welskip" type="button">Skip for now</button><button class="primary" id="welgo" type="button">Save and start</button></div>
   </div>
 </div>
+<div class="setup" id="mdlg" hidden style="z-index:9">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Music</h2>
+    <p>Pick songs from this computer. They play during work time and fade out for directions, get-set, moves and water breaks. Songs stay picked until you close the board.</p>
+    <label class="fld" for="mfiles"><span>Songs (MP3 or other audio files)</span><input type="file" id="mfiles" accept="audio/*" multiple></label>
+    <div class="prow"><label class="fld grow" for="mvol"><span>Volume</span><input type="range" id="mvol" min="0" max="100" value="60"></label>
+      <label class="on" style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px"><input type="checkbox" id="mduck" checked style="width:22px;height:22px;accent-color:var(--accent-fill)"> Quiet during directions</label></div>
+    <p class="wstatus" id="mstat" role="status">No songs picked.</p>
+    <div class="prow"><button id="mplay" type="button">Play now</button><button id="mstop" type="button">Stop music</button><button id="mskip" type="button">Next song</button></div>
+    <label class="fld" for="mlink"><span>Or save a playlist link (Spotify, YouTube, Apple Music). It opens in a new tab; control it there.</span><input type="text" id="mlink" maxlength="300" style="font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px"></label>
+    <div class="cardbtns"><button id="mopen" type="button">Open playlist</button><button class="primary" id="mclose" type="button">Done</button></div>
+  </div>
+</div>
 <div class="setup" id="rdlg" hidden style="z-index:8">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="rh">
     <h2 id="rh">Phone remote</h2>
-    <p>On your phone, open <b style="color:#fff">cphelps1122.github.io/PE-Board/remote.html</b> and type this code. Sound still plays from this computer.</p>
+    <p>Scan this with your phone camera, or open <b style="color:#fff">cphelps1122.github.io/PE-Board/remote.html</b> and type the code. Sound still plays from this computer.</p>
+    <div id="rqr" aria-label="QR code for the phone remote"></div>
     <div id="rcode" style="font-family:var(--display);font-weight:700;font-size:72px;letter-spacing:.12em;text-align:center;color:var(--accent)">-----</div>
     <p class="wstatus" id="rstat" role="status"></p>
     <div class="cardbtns"><button id="rnewcode" type="button">New code</button><button class="primary" id="rclose" type="button">Done</button></div>
   </div>
 </div>
 <div class="sr" aria-live="polite" id="live"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -650,6 +673,7 @@ document.addEventListener('keydown',function(ev){
   if(!$('wdlg').hidden){if(ev.key==='Escape')$('wclose').click();return;}
   if(!$('cdlg').hidden){if(ev.key==='Escape')$('cclose').click();return;}
   if(!$('rdlg').hidden){if(ev.key==='Escape')$('rclose').click();return;}
+  if(!$('mdlg').hidden){if(ev.key==='Escape')$('mclose').click();return;}
   if(!$('welc').hidden){if(ev.key==='Escape')$('welskip').click();return;}
   if(!$('hdlg').hidden){if(ev.key==='Escape')$('hclose').click();return;}
   if(!$('ldlg').hidden){if(ev.key==='Escape')$('ldone').click();return;}
@@ -791,7 +815,7 @@ function render(){
   for(var k=0;k<BLOCKS.length;k++){var f=Math.max(0,Math.min(1,(e-BLOCKS[k].start)/BLOCKS[k].dur));fills[k].style.width=(f*100)+'%';}
   draw(st,se);
 }
-function frame(now){var dt=Math.min(0.1,(now-lastFrame)/1000);lastFrame=now;if(running)animT+=dt;render();cRender();lRender();requestAnimationFrame(frame);}
+function frame(now){var dt=Math.min(0.1,(now-lastFrame)/1000);lastFrame=now;if(running)animT+=dt;render();cRender();lRender();(function(){var w=false;if(!$('lpage').hidden&&lesson){var sg=lesson.segs[lIdx()];w=lRun&&sg&&sg.k!=='_set'&&sg.k!=='_water';}else if(!$('circuit').hidden){var cp=cPlan[cIdx(cE)];w=cRunning&&cp&&cp.k==='work';}else{var st=STEPS[idxAt(elapsed())];w=running&&st&&!st.buf&&st.m!=='water';}musicTick(w);})();requestAnimationFrame(frame);}
 setInterval(function(){if(document.hidden)advance();},1000);
 
 /* ================= circuit page ================= */
@@ -965,6 +989,15 @@ cBuild();cDraw();
 
 /* ================= activity library + lesson builder ================= */
 var HOW={
+ m1:'Everyone stands beside their desk or in personal space. Coach gives moves: "Simon says touch your toes", "Simon says jog in place". If Simon didn\'t say it, don\'t do it. No one sits out; a miss means 3 jumping jacks, then back in.',
+ m2:'Seated tall. Neck rolls slow, 3 each way. Shoulder shrugs up to the ears and drop. Reach both arms up and twist to each side. Finish with 5 slow breaths: in for 4, out for 4.',
+ m3:'Students stand beside their desks. Roll a big die or call a number: 1 squats, 2 jumping jacks, 3 wall or desk push-ups, 4 march in place, 5 arm circles, 6 coach\'s choice. Do it for 20 seconds. Cue: watch your space, no touching desks.',
+ m4:'Find a partner. Play one round of rock, paper, scissors. Loser does 5 squats, winner does 5 jumping jacks. High five and find a new partner. Keep going until the horn.',
+ m5:'Spread out in personal space. A leader shows a simple dance move for 8 counts; everyone copies. New leader every 30 seconds. Cue: keep the moves in your own space.',
+ m6:'Put two spots on the floor: one close (1 point), one farther (3 points). Groups line up. Underhand toss: step with the opposite foot, swing low, release at the belly button. Pick up and go to the back.',
+ m7:'Tree: one foot on the other leg\'s calf or thigh, hands together. Warrior: lunge, arms out. Chair: sit back like a chair, arms up. Airplane: lean forward on one leg, arms out. Hold each for 5 slow breaths.',
+ m8:'Everyone stands. Coach reads a statement like "Your heart is a muscle." True: stand tall and reach high. False: squat low. Pick a student to explain the right answer. Make up your own statements about fitness, water and food.',
+ m9:'Partners stand 4 feet apart with a wadded-up sheet of paper. Volley it back and forth with open hands, keeping it off the floor. Count your best streak. Cue: soft hands, push up through the fingers.',
  _water:'Everyone walks (no running) to the fountain or their water bottles. Get a good drink, then come right back to your spot. Cue: water, not soda or sports drinks, is the best choice for most PE classes.',
  w1:'Setup: everyone spreads out facing the same wall. Bear crawl: hands and feet on the floor, hips up, walk forward. Crab walk: sit, hands behind you, lift hips, walk feet first. Frog jumps: squat with hands down, jump forward, land soft back in the squat. Inchworm: bend to touch the floor, walk hands out to a plank, walk feet up to your hands. Teaching cue: slow and controlled beats fast and sloppy.',
  w2:'Setup: 4–6 lines on the baseline, a cone 15–20 yards out for each. High knees: knees to waist, quick arms. Butt kicks: heels to your seat. Skips: drive the knee and opposite arm up. Side shuffle: stay low, feet never click together. Carioca: sideways, back foot crosses in front then behind. Jog back on the outside each time.',
@@ -1021,10 +1054,19 @@ function stdDesc(c){if(c[0]==='S')return SHAPE[+c.slice(1)];return STRAND[parseI
 var STRAND={1:'Locomotor skills',2:'Non-locomotor skills',3:'Manipulative skills',4:'Spatial and body awareness',5:'Rhythmic activities',6:'Games and activities',7:'Outdoor and recreational pursuits',8:'Fitness principles',9:'Analyze fitness data',10:'Nutrition and hydration',11:'Safety practices',12:'Personal responsibility',13:'Conflict resolution and social interaction',14:'Perseverance',15:'Constructive feedback',16:'Lifetime wellness'};
 var SEC={k2:'§116.12–14',  '35':'§116.15–17','68':'§116.26–28'};
 var EQ={none:'No equipment',ball:'Playground balls',bb:'Basketballs',sb:'Soccer balls',vb:'Volleyballs or beach balls',cone:'Cones',spot:'Poly spots',hoop:'Hula hoops',rope:'Jump ropes',long:'Long ropes',beanbag:'Beanbags',scarf:'Scarves',pinnie:'Pinnies',noodle:'Pool noodles',net:'Net or rope line'};
-var UNITS={warm:'Warm-up',loco:'Locomotor and movement',tag:'Tag and chase games',throw:'Throwing and catching',bball:'Basketball skills',soccer:'Soccer skills',vball:'Volleyball skills',rope:'Jump rope',fit:'Fitness',cool:'Cooldown'};
+var UNITS={small:'Small space or classroom',warm:'Warm-up',loco:'Locomotor and movement',tag:'Tag and chase games',throw:'Throwing and catching',bball:'Basketball skills',soccer:'Soccer skills',vball:'Volleyball skills',rope:'Jump rope',fit:'Fitness',cool:'Cooldown'};
 var BANDS3=['k2','35','68'];
 /* id:[name,unit,bands,equip,grouping,steps,TEKS codes,keywords] */
 var ACT={
+ m1:['Simon says moves','warm','k2 35 68','none','whole','Coach calls moves: touch toes, jog in place, arm circles. Only move when Simon says.',['1A','4A','6C'],'simon listen'],
+ m2:['Seated stretch and breathe','cool','k2 35 68','none','whole','Seated at a desk or on the floor: neck rolls, shoulder shrugs, reach and twist. Slow breaths.',['8C','12C'],'stretch breathe seated'],
+ m3:['Desk-side fitness dice','small','k2 35 68','none','whole','Roll the die: squats, jumping jacks, wall push-ups, march in place. Everyone beside their desk.',['8C','16A'],'dice classroom fitness'],
+ m4:['Rock paper scissors fitness','small','k2 35 68','none','pairs','Play a round with your partner. Loser does 5 squats, winner does 5 jumping jacks. Find a new partner.',['8C','13A'],'rock paper scissors'],
+ m5:['Brain break dance','small','k2 35 68','none','whole','Follow-the-leader dance moves in your own space. New leader every 30 seconds.',['5','16A'],'dance rhythm'],
+ m6:['Beanbag target toss','small','k2 35 68','beanbag spot','groups','Underhand toss beanbags onto spots. Closer spot 1 point, farther spot 3 points.',['3A','4C'],'toss target beanbag'],
+ m7:['Balance and yoga poses','small','k2 35 68','none','solo','Tree, warrior, chair and airplane poses. Hold each for 5 slow breaths.',['2A','2B'],'yoga balance'],
+ m8:['Fitness true or false','small','35 68','none','whole','Coach reads a fitness or nutrition fact. True: stand and reach. False: squat low. Explain the answer.',['8A','10A','9A'],'quiz nutrition fitness'],
+ m9:['Paper ball volley','small','35 68','none','pairs','Wad up a sheet of paper. Keep it in the air between partners with open hands. Count your best streak.',['3F','13A'],'volley paper'],
  _water:['Water break','cool','','none','whole',WATERCUE,[],''],
  w1:['Animal walks','warm','k2 35','none','solo','Bear crawl, crab walk, frog jumps, inchworm. Coach calls a new animal every 30 seconds.',['1A','2A','8C'],'animal crawl'],
  w2:['Dynamic warm-up lines','warm','35 68','cone','lines','High knees, butt kicks, skips, side shuffles, carioca to the cone and jog back.',['1A','8C'],'dynamic stretch'],
@@ -1071,11 +1113,13 @@ var ACT={
 };
 var EQON={};try{EQON=JSON.parse(localStorage.getItem('peb_equip')||'null')||{};}catch(err){}
 Object.keys(EQ).forEach(function(k){if(EQON[k]===undefined)EQON[k]=true;});
-function aOk(k){var a=ACT[k];if(a[2].split(' ').indexOf(band())<0)return false;return a[3].split(' ').every(function(e){return EQON[e];});}
+var ROOM={m1:1,m2:1,m3:1,m4:1,m5:1,m6:1,m7:1,m8:1,m9:1,w4:1,l4:1,f4:1,f5:1,k2:1,k3:1},HALFNO={t5:1,c4:1,s4:1,v4:1,f3:1,t2:1},lSpace='full';
+function spaceOk(k){return lSpace==='room'?!!ROOM[k]:lSpace==='half'?!HALFNO[k]:true;}
+function aOk(k){var a=ACT[k];if(a[2].split(' ').indexOf(band())<0||!spaceOk(k))return false;return a[3].split(' ').every(function(e){return EQON[e];});}
 function tekLabel(code){var m=/^(\d+)([A-Z]?)$/.exec(code);return '(b)('+m[1]+')'+(m[2]?'('+m[2]+')':'');}
 function grpText(g){var gs;if(g==='pairs')return 'Partners ('+Math.floor(N/2)+' pairs'+(N%2?', one group of 3':'')+')';if(g==='groups'){gs=split(N,Math.max(1,Math.round(N/6)));return gs.length+' groups of '+gs.join(', ');}if(g==='teams'){gs=split(N,N>=24?4:2);return gs.length+' teams of '+gs.join(', ');}if(g==='lines')return split(N,Math.max(1,Math.round(N/6))).length+' lines';if(g==='solo')return 'On your own in personal space';return 'Whole class together';}
 var lTekShort='',lTekFull='',lTekOpen=false,lesson=null,lE=0,lTick=performance.now(),lRun=false,lDone=false,lLast=-1,lBeep=-1,lPlan='',lUnit='soccer',lStr={};
-try{var ls=JSON.parse(localStorage.getItem('peb_lesson')||'null');if(ls){lPlan=String(ls.plan||'').slice(0,2000);if(UNITS[ls.unit])lUnit=ls.unit;(ls.str||[]).forEach(function(n){lStr[n]=1;});}}catch(err){}
+try{var ls=JSON.parse(localStorage.getItem('peb_lesson')||'null');if(ls){lPlan=String(ls.plan||'').slice(0,2000);if(UNITS[ls.unit])lUnit=ls.unit;if(/^(full|half|room)$/.test(ls.space))lSpace=ls.space;(ls.str||[]).forEach(function(n){lStr[n]=1;});}}catch(err){}
 function lAvail(){if(endAt===null)return 30*60;return Math.max(10*60,Math.min(60*60,(endAt-Date.now())/1000));}
 function score(k){var a=ACT[k],s=Math.random(),words=lPlan.toLowerCase().split(/[^a-z]+/).filter(function(w){return w.length>3;}),hay=(a[0]+' '+a[7]+' '+UNITS[a[1]]).toLowerCase();
   words.forEach(function(w){if(hay.indexOf(w)>=0)s+=2;});a[6].forEach(function(c){if(lStr[parseInt(c,10)])s+=3;});return s;}
@@ -1083,9 +1127,9 @@ function pick(unit,n,avoid){return Object.keys(ACT).filter(function(k){return AC
 function guessUnit(){var best=lUnit,bs=0;Object.keys(UNITS).forEach(function(u){if(u==='warm'||u==='cool')return;var s=0,t=lPlan.toLowerCase();Object.keys(ACT).forEach(function(k){if(ACT[k][1]===u)ACT[k][7].split(' ').forEach(function(w){if(w.length>3&&t.indexOf(w)>=0)s++;});});if(t.indexOf(UNITS[u].toLowerCase().split(' ')[0])>=0)s+=3;if(s>bs){bs=s;best=u;}});return best;}
 function buildLesson(){
   var tot=lAvail(),used=[],segs=[],w=pick('warm',1,used),c=pick('cool',1,used),sk=pick(lUnit,9,used);
-  if(!sk.length)sk=pick('fit',9,used);
+  if(!sk.length)sk=pick(lSpace==='room'?'small':'fit',9,used);
   var isG=function(k){return ACT[k][4]==='teams'||ACT[k][4]==='whole';},games=sk.filter(isG).slice(0,1),drills=sk.filter(function(k){return!isG(k);}).slice(0,2);
-  if(!games.length){var tg=pick('tag',1,used);games=tg.length?tg:[drills.pop()].filter(Boolean);}
+  if(!games.length){var tg=pick(lSpace==='room'?'small':'tag',3,used).filter(function(k){return drills.indexOf(k)<0;}).slice(0,1);games=tg.length?tg:[drills.pop()].filter(Boolean);}
   var body=drills.slice(0,2).concat(games.slice(0,1));
   var cool=180,warm=300,rest=Math.max(300,tot-warm-cool-30*body.length),each=Math.floor(rest/Math.max(1,body.length)/30)*30;
   if(w[0])segs.push({k:w[0],role:'Warm-up',d:warm});
@@ -1093,15 +1137,15 @@ function buildLesson(){
   if(c[0])segs.push({k:c[0],role:'Cooldown',d:cool});
   if(waterOn()){var out=[],since=0,ev=waterEvery();segs.forEach(function(sg,i){if(sg.k==='_set'&&since>=ev){out.push({k:'_water',role:'Water break',d:waterSec()});since=0;}out.push(sg);since+=sg.d;});segs=out;}
   var t=0;segs.forEach(function(s){s.start=t;t+=s.d;});
-  lesson={segs:segs,total:t,unit:lUnit,period:periods[active].name,band:band(),made:Date.now()};lE=0;lRun=false;lDone=false;lLast=-1;
-  try{localStorage.setItem('peb_lesson',JSON.stringify({plan:lPlan,unit:lUnit,str:Object.keys(lStr)}));}catch(err){}
+  lesson={segs:segs,total:t,unit:lUnit,space:lSpace,period:periods[active].name,band:band(),made:Date.now()};lE=0;lRun=false;lDone=false;lLast=-1;
+  try{localStorage.setItem('peb_lesson',JSON.stringify({plan:lPlan,unit:lUnit,str:Object.keys(lStr),space:lSpace}));}catch(err){}
   lDraw();}
 function lIdx(){if(!lesson)return 0;for(var i=lesson.segs.length-1;i>=0;i--)if(lE>=lesson.segs[i].start)return i;return 0;}
 function lLabel(){$('lplay').textContent=lDone?'Run it again':lRun?'Pause':(lE>0?'Resume':'Start lesson');document.body.classList.toggle('running',lRun||running||cRunning);}
 function lDraw(){var box=$('lsteps');box.innerHTML='';if(!lesson)return;
   lesson.segs.forEach(function(s,i){if(s.k==='_set')return;var a=ACT[s.k],li=document.createElement('li');li.id='ls-'+i;
     var h=document.createElement('div');h.className='ovname';h.textContent=a[0];var r=document.createElement('div');r.className='ovdesc';r.textContent=s.role+' · '+grpText(a[4])+' · '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ');
-    var tm=document.createElement('div');tm.className='ovtime';tm.textContent=fmt(s.d);var nm=document.createElement('div');nm.className='ovnum';nm.textContent=s.k==='_water'?'H2O':s.role==='Warm-up'?'W':s.role==='Cooldown'?'C':s.role==='Game'?'G':'S'+s.role.slice(-1);
+    var tm=document.createElement('div');tm.className='ovtime';tm.textContent=fmt(s.d);var nm=document.createElement('div');nm.className='ovnum';if(s.k==='_water')nm.style.fontSize='min(1.8vw,2.8vh)';nm.textContent=s.k==='_water'?'H2O':s.role==='Warm-up'?'W':s.role==='Cooldown'?'C':s.role==='Game'?'G':'S'+s.role.slice(-1);
     var mid=document.createElement('div');mid.appendChild(h);mid.appendChild(r);li.style.cursor='pointer';li.tabIndex=0;li.setAttribute('role','button');li.title='Tap for how to do it';li.addEventListener('click',function(){showHow(s.k);});li.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();showHow(s.k);}});li.appendChild(nm);li.appendChild(mid);li.appendChild(tm);box.appendChild(li);});
   var codes={};lesson.segs.forEach(function(s){if(s.k!=='_set')ACT[s.k][6].forEach(function(c){codes[c]=1;});});var sc=stdCodes(Object.keys(codes));
   var nk=sc.length,src=isTX()?'TEKS '+SEC[lesson.band]:'National standards';lTekShort=nk+(isTX()?' TEKS':' national standards')+' covered (grades '+BANDNAME[lesson.band]+')';lTekFull=src+', grades '+BANDNAME[lesson.band]+': '+sc.map(function(c){return isTX()?stdLabel(c):stdLabel(c)+' '+stdDesc(c);}).join(isTX()?', ':' · ');var _z=Object.keys(codes).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true});}).map(tekLabel).join(', ');$('ltek').textContent=lTekOpen?lTekFull:lTekShort;
@@ -1136,9 +1180,9 @@ $('lskip').addEventListener('click',function(){var i=lIdx();if(i<lesson.segs.len
 $('lprev').addEventListener('click',function(){var i=lIdx();lE=lE-lesson.segs[i].start>3?lesson.segs[i].start:lesson.segs[Math.max(0,i-1)].start;lDone=false;lTick=performance.now();lLabel();});
 $('ltekbtn').addEventListener('click',function(){lTekOpen=!lTekOpen;$('ltek').textContent=lTekOpen?lTekFull:lTekShort;this.textContent=lTekOpen?'Hide':'Show standards';this.setAttribute('aria-expanded',lTekOpen?'true':'false');});
 $('lnew').addEventListener('click',buildLesson);$('lprint').addEventListener('click',printPlan);
-$('lplanbtn').addEventListener('click',function(){$('lplantxt').value=lPlan;$('lunit').value=lUnit;strDraw();eqDraw();libDraw();$('ldlg').hidden=false;$('ldone').focus();});
+$('lplanbtn').addEventListener('click',function(){$('lspace').value=lSpace;$('lplantxt').value=lPlan;$('lunit').value=lUnit;strDraw();eqDraw();libDraw();$('ldlg').hidden=false;$('ldone').focus();});
 $('ldone').addEventListener('click',function(){$('ldlg').hidden=true;});
-$('lbuild').addEventListener('click',function(){lPlan=$('lplantxt').value.slice(0,2000);lUnit=$('lunit').value==='auto'?guessUnit():$('lunit').value;buildLesson();$('ldlg').hidden=true;});
+$('lbuild').addEventListener('click',function(){lPlan=$('lplantxt').value.slice(0,2000);lSpace=$('lspace').value;if(lSpace==='room'&&$('lunit').value!=='auto'&&!Object.keys(ACT).some(function(k){return ACT[k][1]===$('lunit').value&&aOk(k);}))$('lunit').value='small';lUnit=$('lunit').value==='auto'?guessUnit():$('lunit').value;buildLesson();$('ldlg').hidden=true;});
 $('lfilter').addEventListener('change',libDraw);
 (function(){var u=$('lunit'),f=$('lfilter');var o=document.createElement('option');o.value='auto';o.textContent='Pick from my plan';u.appendChild(o);o=document.createElement('option');o.value='all';o.textContent='All units';f.appendChild(o);Object.keys(UNITS).forEach(function(k){if(k!=='warm'&&k!=='cool'){var x=document.createElement('option');x.value=k;x.textContent=UNITS[k];u.appendChild(x);}var y=document.createElement('option');y.value=k;y.textContent=UNITS[k];f.appendChild(y);});})();
 
@@ -1180,6 +1224,22 @@ function lDiagram(k,t){var cv=$('lcv'),r=cv.getBoundingClientRect(),dpr=window.d
   var m=document.createElement('button');m.type='button';m.className='morebtn';m.textContent='More';m.setAttribute('aria-expanded','false');f.insertBefore(m,bs[3]||null);
   m.addEventListener('click',function(){var o=f.classList.toggle('open');m.textContent=o?'Less':'More';m.setAttribute('aria-expanded',o?'true':'false');});
   bs.forEach(function(b,i){if(i>2)b.addEventListener('click',function(){f.classList.remove('open');m.textContent='More';m.setAttribute('aria-expanded','false');});});});
+/* ---------- sub mode ---------- */
+$('subexit').addEventListener('click',function(){var b=this;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to exit';setTimeout(function(){delete b.dataset.sure;b.textContent='Exit sub mode';},3000);return;}document.body.classList.remove('sub');try{history.replaceState(null,'',location.pathname);}catch(err){}delete b.dataset.sure;b.textContent='Exit sub mode';});
+/* ---------- music ---------- */
+var mList=[],mI=0,mAudio=new Audio(),mOn=false,mTarget=0,mLink='';try{mLink=localStorage.getItem('peb_music_link')||'';}catch(err){}
+mAudio.addEventListener('ended',function(){if(mList.length){mI=(mI+1)%mList.length;mAudio.src=mList[mI].url;mAudio.play().catch(function(){});mStat();}});
+function mStat(){$('mstat').textContent=mList.length?(mList.length+' song'+(mList.length>1?'s':'')+' picked. '+(mOn?'Now: '+mList[mI].name:'Music is off.')):'No songs picked.';}
+function mVol(){return +$('mvol').value/100;}
+function musicTick(work){if(!mOn||!mList.length)return;var want=(!$('mduck').checked||work)?mVol():mVol()*0.12,cur=mAudio.volume;mAudio.volume=Math.max(0,Math.min(1,cur+(want-cur)*0.08));}
+[].forEach.call(document.querySelectorAll('.musicbtn'),function(b){b.addEventListener('click',function(){$('mlink').value=mLink;mStat();$('mdlg').hidden=false;$('mclose').focus();});});
+$('mfiles').addEventListener('change',function(){mList.forEach(function(m){URL.revokeObjectURL(m.url);});mList=[].slice.call(this.files||[]).filter(function(f){return /^audio\//.test(f.type)||/\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name);}).map(function(f){return{name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)};});mI=0;if(mList.length){mAudio.src=mList[0].url;}mStat();});
+$('mplay').addEventListener('click',function(){if(!mList.length){$('mstat').textContent='Pick songs first.';return;}wake();mOn=true;mAudio.volume=mVol();mAudio.play().then(mStat,function(){$('mstat').textContent='Could not play that file.';});});
+$('mstop').addEventListener('click',function(){mOn=false;mAudio.pause();mStat();});
+$('mskip').addEventListener('click',function(){if(!mList.length)return;mI=(mI+1)%mList.length;mAudio.src=mList[mI].url;if(mOn)mAudio.play().catch(function(){});mStat();});
+$('mlink').addEventListener('change',function(){mLink=this.value.trim().slice(0,300);try{localStorage.setItem('peb_music_link',mLink);}catch(err){}});
+$('mopen').addEventListener('click',function(){var u=$('mlink').value.trim();if(!/^https:\/\//i.test(u)){$('mstat').textContent='Paste a link that starts with https://';return;}mLink=u;try{localStorage.setItem('peb_music_link',u);}catch(err){}window.open(u,'_blank','noopener');});
+$('mclose').addEventListener('click',function(){$('mdlg').hidden=true;});
 /* ---------- first-time setup ---------- */
 var firstRun=false;try{firstRun=!localStorage.getItem('peb_practiceBoardPeriods')&&!localStorage.getItem('peb_welcomed');}catch(err){}
 function welcomeDone(){try{localStorage.setItem('peb_welcomed','1');}catch(err){}$('welc').hidden=true;}
@@ -1215,13 +1275,15 @@ function rConnect(){
   rRef.update({t:firebase.database.ServerValue.TIMESTAMP}).then(function(){$('rstat').textContent='Ready. Waiting for your phone.';},function(){$('rstat').textContent='Could not reach the remote service.';});
   firebase.database().ref('.info/connected').on('value',function(s){if(s.val())rRef.onDisconnect().remove();});
 }
-function showRemote(){$('rcode').textContent=rCode;$('rdlg').hidden=false;$('rclose').focus();if(!rRef)rConnect();}
+var REMOTE_URL='https://cphelps1122.github.io/PE-Board/remote.html';
+function drawQR(){var box=$('rqr');box.innerHTML='';if(typeof qrcode!=='function'){box.textContent='';return;}try{var q=qrcode(0,'M');q.addData(REMOTE_URL+'?code='+rCode);q.make();box.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});}catch(err){}}
+function showRemote(){drawQR();$('rcode').textContent=rCode;$('rdlg').hidden=false;$('rclose').focus();if(!rRef)rConnect();}
 $('toremote').addEventListener('click',showRemote);$('ctoremote').addEventListener('click',showRemote);
 $('rclose').addEventListener('click',function(){$('rdlg').hidden=true;});
-$('rnewcode').addEventListener('click',function(){if(rRef){rRef.child('cmd').off();rRef.remove().catch(function(){});rRef=null;}rCode=newCode();try{localStorage.setItem('peb_room',rCode);}catch(err){}$('rcode').textContent=rCode;rConnect();});
+$('rnewcode').addEventListener('click',function(){if(rRef){rRef.child('cmd').off();rRef.remove().catch(function(){});rRef=null;}rCode=newCode();try{localStorage.setItem('peb_room',rCode);}catch(err){}$('rcode').textContent=rCode;drawQR();rConnect();});
 setInterval(function(){rSend();if(rRef&&endAt!==null&&Date.now()>endAt+dressMin*60000+60000&&!running&&!cRunning){rRef.child('state').remove().catch(function(){});}},1000);
 if(navigator.onLine!==false)setTimeout(rConnect,500);
-cReady=true;size();applyRoster();showOverview(true);setPlayLabel();render();autoSwitch(true);if(location.hash==='#circuit')showCircuit(true);if(location.hash==='#lesson')showLesson(true);if(location.hash==='#remote')setTimeout(showRemote,600);requestAnimationFrame(frame);
+cReady=true;size();applyRoster();showOverview(true);setPlayLabel();render();autoSwitch(true);if(location.hash==='#circuit')showCircuit(true);if(location.hash==='#lesson')showLesson(true);if(location.hash==='#sub'){document.body.classList.add('sub');showLesson(true);buildLesson();}if(location.hash==='#remote')setTimeout(showRemote,600);requestAnimationFrame(frame);
 };
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
