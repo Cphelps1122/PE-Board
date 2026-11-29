@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PE Class Board: run big K-8 PE classes on autopilot</title>
+<meta name="description" content="A gym-screen board that runs your K-8 PE class: timers, groups, stations, TEKS-aligned lessons and a phone remote.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--ground:#0b0b0c;--panel:#1d1d20;--ink:#fff;--muted:#b9b9bf;--accent:#ff3b3b;--fill:#c8102e;--line:#3a3a40;--display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow',Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);line-height:1.5}
+.wrap{width:min(1100px,100% - 32px);margin:0 auto}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0}
+.brand{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:24px;letter-spacing:.02em;color:var(--ink);text-decoration:none}.brand span{color:var(--accent)}
+.navlinks{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:700 16px var(--body);color:#fff;background:var(--fill);border:1px solid var(--fill);border-radius:8px;min-height:48px;padding:0 22px;text-decoration:none}
+.btn.ghost{background:transparent;border-color:var(--line);font-weight:600}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{padding:56px 0 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(44px,7vw,84px);line-height:.92;margin:0}
+h1 span{color:var(--accent)}
+.lead{font-size:clamp(17px,2vw,21px);color:var(--muted);margin:18px 0 26px;max-width:32em}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.screen{background:var(--panel);border-radius:14px;padding:18px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.scband{background:var(--fill);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:16px}
+.scband b{font-family:var(--display);font-size:clamp(28px,4vw,40px);text-transform:uppercase;line-height:1}
+.scband .clk{font-family:var(--display);font-weight:700;font-size:clamp(44px,7vw,68px);line-height:.9;font-variant-numeric:tabular-nums}
+.scrow{background:var(--ground);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.scrow span{color:var(--muted);font-weight:500}
+h2{font-family:var(--display);text-transform:uppercase;font-size:clamp(32px,4.5vw,48px);line-height:1;margin:0 0 20px}
+h2 span{color:var(--accent)}
+section{padding:48px 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.f{background:var(--panel);border-radius:12px;padding:20px}
+.f h3{margin:0 0 6px;font-family:var(--display);text-transform:uppercase;font-size:24px;line-height:1.05}
+.f p{margin:0;color:var(--muted)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;list-style:none;padding:0;margin:0}
+.steps li{background:var(--panel);border-radius:12px;padding:20px;counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-family:var(--display);font-weight:700;font-size:44px;line-height:1;color:var(--accent);margin-bottom:6px}
+.steps b{display:block;font-size:18px}.steps span{color:var(--muted)}
+.price{background:var(--panel);border:2px solid var(--fill);border-radius:14px;padding:26px;max-width:520px}
+.price .tag{font-family:var(--display);font-size:40px;font-weight:700;text-transform:uppercase}
+.price ul{color:var(--muted);padding-left:20px}
+footer{padding:28px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+@media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:24px}.navlinks .hidem{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="brand" href="index.html">PE <span>Class Board</span></a>
+  <div class="navlinks"><a class="btn ghost hidem" href="#features">Features</a><a class="btn ghost" href="login.html">Sign in</a><a class="btn" href="login.html#signup">Start free</a></div></nav>
+
+<header class="hero">
+  <div>
+    <h1>30 kids. 15 balls. <span>One screen runs it.</span></h1>
+    <p class="lead">Put the board on the gym screen and it runs your K-8 PE class: groups, stations, countdowns, rotations and the horn. Built by a coach for big classes and short equipment closets.</p>
+    <div class="ctas"><a class="btn" href="login.html#signup">Create a free account</a><a class="btn ghost" href="#how">See how it works</a></div>
+  </div>
+  <div class="screen" aria-label="Example of the board during class">
+    <div class="scband"><b>Skill 1</b><span class="clk">4:59</span></div>
+    <div class="scrow">Soccer dribble gates <span>On your own · Soccer balls, cones</span></div>
+    <div class="scrow">Partner passing and trapping <span>15 pairs</span></div>
+    <div class="scrow">Small-sided games <span>4 teams of 8, 8, 7, 7</span></div>
+    <div class="scrow">Static stretch circle <span>Cooldown</span></div>
+  </div>
+</header>
+
+<section id="features">
+  <h2>Everything a PE teacher <span>juggles</span>, handled</h2>
+  <div class="grid">
+    <div class="f"><h3>Auto groups</h3><p>Enter how many kids are in each period. The board makes the groups, pairs and teams, and plans around the equipment you actually have.</p></div>
+    <div class="f"><h3>Runs on the bell</h3><p>Load your bell schedule. The board switches periods by the clock and stops early so kids have time to change, stretching drills to fit even after a pause.</p></div>
+    <div class="f"><h3>TEKS lesson builder</h3><p>Type your plan or pick a unit and the standards to hit. Get a warm-up, skill work, a game and a cooldown, plus a printable plan with the Texas PE TEKS codes.</p></div>
+    <div class="f"><h3>Stations and circuits</h3><p>Bodyweight circuits with 45 exercises, basketball stations and rotations, each with a gym diagram so kids know where to go.</p></div>
+    <div class="f"><h3>Phone remote</h3><p>Start, pause, skip and switch pages from your phone while you coach on the floor. Sound plays from the gym computer.</p></div>
+    <div class="f"><h3>K-2, 3-5, 6-8</h3><p>Set a grade band per period. Drills, exercises and lessons change to fit the age, and every activity has a how-to card.</p></div>
+  </div>
+</section>
+
+<section id="how">
+  <h2>How it <span>works</span></h2>
+  <ol class="steps">
+    <li><b>Set up your periods</b><span>Bell times, player counts, grade bands and equipment. Takes about five minutes, once.</span></li>
+    <li><b>Pick or build today's lesson</b><span>Basketball, a circuit, or a lesson built from your plan and the TEKS.</span></li>
+    <li><b>Press start</b><span>The board runs class: countdowns, beeps, the horn and the rotations. You coach.</span></li>
+  </ol>
+</section>
+
+<section id="pricing">
+  <h2>Pricing</h2>
+  <div class="price"><div class="tag">Free during early access</div>
+    <ul><li>Every feature, every grade band</li><li>Your workouts, circuits and settings saved to your account</li><li>Phone remote included</li></ul>
+    <a class="btn" href="login.html#signup">Create a free account</a></div>
+</section>
+
+<footer><span>© 2026 PE Class Board</span><span><a href="login.html">Sign in</a> · <a href="remote.html">Phone remote</a></span></footer>
+</div>
+</body>
+</html>

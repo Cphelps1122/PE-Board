@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in · PE Class Board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--ground:#0b0b0c;--panel:#1d1d20;--ink:#fff;--muted:#b9b9bf;--accent:#ff3b3b;--fill:#c8102e;--line:#3a3a40;--display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow',Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--ground);color:var(--ink);font-family:var(--body);display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;width:min(420px,100%);display:flex;flex-direction:column;gap:14px}
+a.brand{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:22px;color:var(--ink);text-decoration:none}a.brand span{color:var(--accent)}
+h1{margin:0;font-family:var(--display);text-transform:uppercase;font-size:34px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+input{font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:48px;padding:0 12px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:700 17px var(--body);color:#fff;background:var(--fill);border:0;border-radius:8px;min-height:50px;cursor:pointer}
+.link{background:none;color:var(--muted);font-weight:600;font-size:15px;min-height:40px;text-decoration:underline}
+.msg{min-height:20px;font-size:14px;color:var(--muted)}.msg.err{color:var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <a class="brand" href="index.html">PE <span>Class Board</span></a>
+  <h1 id="title">Sign in</h1>
+  <form id="f" novalidate style="display:flex;flex-direction:column;gap:14px">
+    <label id="nameRow" hidden>Your name<input id="name" autocomplete="name" maxlength="60"></label>
+    <label>Email<input id="email" type="email" autocomplete="email" required></label>
+    <label id="pwRow">Password<input id="pw" type="password" autocomplete="current-password" minlength="6" required></label>
+    <button id="go" type="submit">Sign in</button>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+  <button class="link" id="swap" type="button">New here? Create an account</button>
+  <button class="link" id="forgot" type="button">Forgot password?</button>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(function(){
+firebase.initializeApp({apiKey:"AIzaSyBGSSOSxSeFEngS64Gm4adlu9mwzdvINds",authDomain:"pe-board-12745.firebaseapp.com",projectId:"pe-board-12745",appId:"1:88383181416:web:c530c128074c7c7411e1dd"});
+var $=function(i){return document.getElementById(i);},mode=/#signup/.test(location.hash)?'up':'in',auth=firebase.auth();
+var ERR={'auth/invalid-email':'That email doesn\'t look right.','auth/email-already-in-use':'There is already an account with that email. Sign in instead.','auth/weak-password':'Use at least 6 characters for the password.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account with that email.','auth/too-many-requests':'Too many tries. Wait a minute and try again.','auth/network-request-failed':'No internet connection.','auth/operation-not-allowed':'Sign-ups are not turned on yet.'};
+function msg(t,err){$('msg').textContent=t;$('msg').className='msg'+(err?' err':'');}
+function view(){var up=mode==='up',re=mode==='reset';$('title').textContent=up?'Create your account':re?'Reset password':'Sign in';$('nameRow').hidden=!up;$('pwRow').hidden=re;$('go').textContent=up?'Create account':re?'Send reset email':'Sign in';$('swap').textContent=up||re?'Have an account? Sign in':'New here? Create an account';$('forgot').hidden=mode!=='in';$('pw').autocomplete=up?'new-password':'current-password';msg('');}
+$('swap').addEventListener('click',function(){mode=mode==='in'?'up':'in';view();});
+$('forgot').addEventListener('click',function(){mode='reset';view();});
+$('f').addEventListener('submit',function(e){e.preventDefault();var em=$('email').value.trim(),pw=$('pw').value;$('go').disabled=true;msg('Working...');
+  var p=mode==='reset'?auth.sendPasswordResetEmail(em).then(function(){msg('Check your email for a reset link.');}):mode==='up'?auth.createUserWithEmailAndPassword(em,pw).then(function(c){var n=$('name').value.trim();return n?c.user.updateProfile({displayName:n}):null;}):auth.signInWithEmailAndPassword(em,pw);
+  p.catch(function(er){msg(ERR[er&&er.code]||'Something went wrong. Try again.',true);}).then(function(){$('go').disabled=false;});});
+auth.onAuthStateChanged(function(u){if(u)location.replace('app.html');});
+view();
+})();
+</script>
+</body>
+</html>
