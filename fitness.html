@@ -92,7 +92,7 @@ $('print').addEventListener('click',function(){var c=cls(),w=window.open('','_bl
   var head='<tr><th>Student</th>'+Object.keys(TESTS).map(function(t){return '<th>'+TESTS[t].n+'<br><small>fall → spring</small></th>';}).join('')+'</tr>';
   var rows=c.students.map(function(nm){return '<tr><td>'+esc(nm)+'</td>'+Object.keys(TESTS).map(function(t){var sc=c.scores[t]||{fall:{},spring:{}},f=sc.fall[nm],s=sc.spring[nm],ch=change(f,s,t);return '<td>'+show(f,t)+' → '+show(s,t)+(ch.c?' <b style="color:'+(ch.c==='up'?'#15803d':'#b91c1c')+'">'+ch.txt+'</b>':'')+'</td>';}).join('')+'</tr>';}).join('');
   w.document.write('<!DOCTYPE html><title>Fitness report</title><style>body{font:13px Arial;margin:28px;color:#111}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}th{background:#eee}</style><h1>Fitness progress: '+esc($('per').value)+'</h1><p>'+new Date().toLocaleDateString()+'</p><table>'+head+rows+'</table><script>print()<\/script>');w.document.close();});
-PEB.start(function(){load();fill();rosterBox();draw();});
+PEB.start(function(){load();fill();rosterBox();draw();var ns=document.createElement('script');ns.src='nav.js';document.body.appendChild(ns);});
 })();
 </script>
 </body>

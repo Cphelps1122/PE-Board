@@ -370,12 +370,12 @@ body.sub #lpage .cfoot button:not(#lplay):not(#lskip):not(#lprint){display:none!
   <div class="lmain"><div class="ccourt" aria-label="Gym diagram for the current activity"><canvas id="lcv"></canvas></div>
   <ol class="ovlist" id="lsteps"></ol></div>
   <p class="ovfoot" style="color:var(--muted)"><span id="ltek"></span><button id="ltekbtn" class="tekbtn" type="button" aria-expanded="false">Show standards</button></p>
-  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="lplanbtn" type="button">My plan and TEKS</button><button id="lprint" type="button">Print lesson plan</button><button class="musicbtn" type="button">Music</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
+  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="lplanbtn" type="button">My plan and standards</button><button id="lprint" type="button">Print lesson plan</button><button class="musicbtn" type="button">Music</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
 </section>
 <div class="setup" id="ldlg" hidden style="z-index:8">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="lh">
-    <h2 id="lh">My plan and TEKS</h2>
-    <p>Type or paste your lesson plan, pick a unit and any TEKS strands you need to cover. The board builds a warm-up, skill work, a game and a cooldown that fit this period's time, grade band and equipment.</p>
+    <h2 id="lh">My plan and standards</h2>
+    <p>Type or paste your lesson plan, pick a unit and any standards you need to cover. The board builds a warm-up, skill work, a game and a cooldown that fit this period's time, grade band and equipment.</p>
     <label class="fld" for="lplantxt"><span>Lesson plan (optional)</span><textarea id="lplantxt" rows="4" maxlength="2000" style="font:500 15px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical"></textarea></label>
     <div class="prow"><label class="fld grow" for="lunit"><span>Unit</span><select id="lunit" class="csel"></select></label><label class="fld grow" for="lspace"><span>Space today</span><select id="lspace" class="csel"><option value="full">Full gym</option><option value="half">Half gym</option><option value="room">Classroom or small space</option></select></label></div>
     <div class="fld"><span id="lstrlab">Standards to cover</span><div class="seglist" id="lstr"></div></div>
@@ -984,7 +984,8 @@ $('crest').addEventListener('change',function(){setCfg('rest',cl(this.value,5,60
 $('cset').addEventListener('change',function(){setCfg('set',cl(this.value,0,120,30));});
 $('cnum').addEventListener('change',function(){setCfg('num',cl(this.value,3,10,6));});
 $('claps').addEventListener('change',function(){setCfg('laps',/^(1|2|3|4|auto)$/.test(this.value)?this.value:'2');});
-window.addEventListener('hashchange',function(){var v=location.hash==='#circuit';if(v!==!$('circuit').hidden)showCircuit(v);});
+window.PEBNAV={go:function(pg){$('rdlg').hidden=true;if(pg!=='sub')document.body.classList.remove('sub');if(pg==='circuit'){showLesson(false);showCircuit(true);}else if(pg==='lesson'){showCircuit(false);showLesson(true);}else if(pg==='sub'){showCircuit(false);document.body.classList.add('sub');showLesson(true);buildLesson();}else if(pg==='remote'){showRemote();}else{showLesson(false);showCircuit(false);}}};
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(/^(circuit|lesson|sub|remote|bball)$/.test(h))window.PEBNAV.go(h);else if(!h){window.PEBNAV.go('bball');}});
 cBuild();cDraw();
 
 /* ================= activity library + lesson builder ================= */
@@ -1288,9 +1289,10 @@ cReady=true;size();applyRoster();showOverview(true);setPlayLabel();render();auto
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="sync.js"></script>
+<style>#tolesson,#tocircuit,#ctolesson,#tobball,#lback,.homebtn,#toremote,#ctoremote{display:none!important}</style>
 <div id="gate" style="position:fixed;inset:0;z-index:20;background:#0b0b0c;color:#fff;display:flex;align-items:center;justify-content:center;font:600 18px Barlow,Arial,sans-serif">Loading your board...</div>
 <script>
-PEB.start(function(u){document.getElementById('gate').remove();window.startBoard();
+PEB.start(function(u){document.getElementById('gate').remove();window.startBoard();var ns=document.createElement('script');ns.src='nav.js';document.body.appendChild(ns);
   [].forEach.call(document.querySelectorAll('.homebtn'),function(b){b.addEventListener('click',function(){PEB.flush();location.href='home.html';});});});
 </script>
 </body>
