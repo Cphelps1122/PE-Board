@@ -66,10 +66,10 @@ function render(){var live=st&&Date.now()-seen<15000;
   $('conn').textContent=live?'Connected to board':'Waiting for the board... Is it open with Phone remote pressed?';$('conn').className='conn'+(live?' ok':'');
   $('title').textContent=live?st.title:'—';$('clock').textContent=live?st.clock:'--:--';$('line').textContent=live?st.line:'';$('sub').textContent=live?st.sub:'';
   $('toggle').textContent=live&&st.label?st.label:'Start / Pause';
-  var circ=live&&st.page==='circuit';$('bpage').textContent=circ?'Go to basketball':'Go to circuit';$('bnew').textContent=circ?'New circuit':'New workout';$('bsum').hidden=circ;}
+  var pg=live?st.page:'bball';$('bpage').textContent=pg==='circuit'?'Go to basketball':pg==='lesson'?'Back to board':'Go to circuit';$('bnew').textContent=pg==='circuit'?'New circuit':pg==='lesson'?'New lesson':'New workout';$('bsum').hidden=pg!=='bball';}
 function send(c){if(!ref)return;ref.update({t:firebase.database.ServerValue.TIMESTAMP,cmd:{c:c,n:Date.now()+Math.random()}}).catch(function(){$('conn').textContent='Could not send. Check your connection.';});}
 document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){send(b.dataset.c);});});
-$('bpage').addEventListener('click',function(){send(st&&st.page==='circuit'?'bball':'circuit');});
+$('bpage').addEventListener('click',function(){send(st&&(st.page==='circuit'||st.page==='lesson')?'bball':'circuit');});
 $('brestart').addEventListener('click',function(){var b=this;if(b.dataset.sure){delete b.dataset.sure;b.textContent='Restart';send('restart');}else{b.dataset.sure='1';b.textContent='Tap again to restart';setTimeout(function(){delete b.dataset.sure;b.textContent='Restart';},3000);}});
 $('code').addEventListener('input',function(){this.value=clean(this.value);});
 $('go').addEventListener('click',function(){join(clean($('code').value));});
