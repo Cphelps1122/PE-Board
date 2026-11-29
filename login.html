@@ -46,9 +46,10 @@ function view(){var up=mode==='up',re=mode==='reset';$('title').textContent=up?'
 $('swap').addEventListener('click',function(){mode=mode==='in'?'up':'in';view();});
 $('forgot').addEventListener('click',function(){mode='reset';view();});
 $('f').addEventListener('submit',function(e){e.preventDefault();var em=$('email').value.trim(),pw=$('pw').value;$('go').disabled=true;msg('Working...');
+  if(mode==='up'){try{localStorage.setItem('pebSignupName',$('name').value.trim().slice(0,60));}catch(x){}}
   var p=mode==='reset'?auth.sendPasswordResetEmail(em).then(function(){msg('Check your email for a reset link.');}):mode==='up'?auth.createUserWithEmailAndPassword(em,pw).then(function(c){var n=$('name').value.trim();return n?c.user.updateProfile({displayName:n}):null;}):auth.signInWithEmailAndPassword(em,pw);
   p.catch(function(er){msg(ERR[er&&er.code]||'Something went wrong. Try again.',true);}).then(function(){$('go').disabled=false;});});
-auth.onAuthStateChanged(function(u){if(u)location.replace('app.html');});
+auth.onAuthStateChanged(function(u){if(u)location.replace('home.html');});
 view();
 })();
 </script>
