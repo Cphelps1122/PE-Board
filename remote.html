@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PE Board Remote</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--ground:#0b0b0c;--panel:#1d1d20;--ink:#fff;--muted:#b9b9bf;--accent:#ff3b3b;--fill:#c8102e;--line:#3a3a40;--display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow',Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--ground);color:var(--ink);font-family:var(--body);display:flex;flex-direction:column;gap:12px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{margin:0;font-family:var(--display);text-transform:uppercase;font-size:28px;color:var(--accent)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.conn{font-size:14px;font-weight:600;color:var(--muted)}.conn.ok{color:#fff}
+.card{background:var(--panel);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.title{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:30px;line-height:1.05}
+.clock{font-family:var(--display);font-weight:700;font-size:76px;line-height:1;font-variant-numeric:tabular-nums}
+.line{font-weight:600;font-size:16px}.sub{font-size:14px;color:var(--muted)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{font:600 18px/1 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:64px;padding:0 12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--fill);border-color:var(--fill);font-weight:700}
+.big{grid-column:1/-1;min-height:84px;font-size:24px}
+input{font:700 40px var(--display);letter-spacing:.15em;text-transform:uppercase;text-align:center;color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:10px;min-height:72px;width:100%}
+p{margin:0;color:var(--muted);font-size:15px;line-height:1.4}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="head"><h1>PE Board Remote</h1><button id="change" type="button" style="min-height:44px;font-size:15px" hidden>Change code</button></div>
+<section id="join" class="card" style="gap:12px">
+  <p>Open the board on the gym computer and press <b style="color:#fff">Phone remote</b>. Type the 5-letter code it shows.</p>
+  <label for="code" style="font-weight:600">Board code</label>
+  <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+  <button class="primary" id="go" type="button">Connect</button>
+  <p id="jmsg" role="status"></p>
+</section>
+<section id="ctl" hidden style="display:flex;flex-direction:column;gap:12px">
+  <div class="conn" id="conn" role="status">Connecting...</div>
+  <div class="card"><div class="title" id="title">—</div><div class="clock" id="clock">--:--</div><div class="line" id="line"></div><div class="sub" id="sub"></div></div>
+  <div class="btns">
+    <button class="primary big" data-c="toggle" id="toggle" type="button">Start / Pause</button>
+    <button data-c="prev" type="button">Back</button>
+    <button data-c="skip" type="button">Skip</button>
+    <button data-c="new" id="bnew" type="button">New workout</button>
+    <button data-c="summary" id="bsum" type="button">Summary</button>
+    <button id="bpage" type="button">Go to circuit</button>
+    <button id="brestart" type="button">Restart</button>
+  </div>
+  <p>Sound plays from the computer. Click the board's screen once after it loads.</p>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);};
+firebase.initializeApp({apiKey:"AIzaSyBGSSOSxSeFEngS64Gm4adlu9mwzdvINds",authDomain:"pe-board-12745.firebaseapp.com",databaseURL:"https://pe-board-12745-default-rtdb.firebaseio.com",projectId:"pe-board-12745",appId:"1:88383181416:web:c530c128074c7c7411e1dd"});
+var db=firebase.database(),ref=null,st=null,seen=0;
+function clean(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);}
+function join(code){if(!/^[A-Z2-9]{5}$/.test(code)){$('jmsg').textContent='Codes are 5 letters and numbers.';return;}
+  try{localStorage.setItem('pebRemoteCode',code);}catch(e){}
+  if(ref)ref.child('state').off();ref=db.ref('rooms/'+code);st=null;seen=0;
+  $('join').hidden=true;$('ctl').hidden=false;$('change').hidden=false;render();
+  ref.child('state').on('value',function(s){var d=s.val();if(d&&typeof d==='object'){st=d;seen=Date.now();}render();},function(){$('conn').textContent='Could not connect. Check the code.';});}
+function render(){var live=st&&Date.now()-seen<15000;
+  $('conn').textContent=live?'Connected to board':'Waiting for the board... Is it open with Phone remote pressed?';$('conn').className='conn'+(live?' ok':'');
+  $('title').textContent=live?st.title:'—';$('clock').textContent=live?st.clock:'--:--';$('line').textContent=live?st.line:'';$('sub').textContent=live?st.sub:'';
+  $('toggle').textContent=live&&st.label?st.label:'Start / Pause';
+  var circ=live&&st.page==='circuit';$('bpage').textContent=circ?'Go to basketball':'Go to circuit';$('bnew').textContent=circ?'New circuit':'New workout';$('bsum').hidden=circ;}
+function send(c){if(!ref)return;ref.update({t:firebase.database.ServerValue.TIMESTAMP,cmd:{c:c,n:Date.now()+Math.random()}}).catch(function(){$('conn').textContent='Could not send. Check your connection.';});}
+document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){send(b.dataset.c);});});
+$('bpage').addEventListener('click',function(){send(st&&st.page==='circuit'?'bball':'circuit');});
+$('brestart').addEventListener('click',function(){var b=this;if(b.dataset.sure){delete b.dataset.sure;b.textContent='Restart';send('restart');}else{b.dataset.sure='1';b.textContent='Tap again to restart';setTimeout(function(){delete b.dataset.sure;b.textContent='Restart';},3000);}});
+$('code').addEventListener('input',function(){this.value=clean(this.value);});
+$('go').addEventListener('click',function(){join(clean($('code').value));});
+$('code').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click();});
+$('change').addEventListener('click',function(){if(ref)ref.child('state').off();ref=null;$('ctl').hidden=true;$('join').hidden=false;$('change').hidden=true;$('code').focus();});
+setInterval(render,2000);
+var saved='';try{saved=localStorage.getItem('pebRemoteCode')||'';}catch(e){}if(saved){$('code').value=saved;join(saved);}
+})();
+</script>
+</body>
+</html>
