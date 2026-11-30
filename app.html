@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PE Class Board · App</title>
+<title>Prep Duty · Board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg width='48' height='48' viewBox='0 0 48 48' aria-hidden='true' style='flex:none'><path d='M15 6H8v36h7M33 6h7v36h-7' stroke='%230211D9' stroke-width='5' fill='none' stroke-linejoin='round'/><path d='M16 25l6 6 11-13' stroke='%23E2081E' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{
@@ -12,12 +14,12 @@
   --panel:#1d1d20;
   --ink:#ffffff;
   --muted:#b9b9bf;
-  --accent:#ff3b3b;
-  --accent-fill:#c8102e;
+  --accent:#FF4D5E;
+  --accent-fill:#E2081E;
   --wood:#f4f4f4;
   --line:#3a3a40;
   --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
-  --body:'Barlow',Arial,sans-serif;
+  --body:'IBM Plex Sans',Arial,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -48,7 +50,7 @@ body.running footer:hover,body.running footer:focus-within{opacity:1}
 button{font:600 16px/1 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 16px;min-height:44px;cursor:pointer}
 button:hover{border-color:var(--muted)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-button.primary{background:var(--accent-fill);border-color:var(--accent-fill);color:#ffffff;font-weight:700;padding:0 28px}
+button.primary{background:#0211D9;border-color:#0211D9;color:#ffffff;font-weight:700;padding:0 28px}
 .hint{color:var(--muted);font-size:14px;margin-left:auto}
 .flash{animation:flash 1.2s ease-out}
 @keyframes flash{0%{background:var(--accent-fill)}100%{background:transparent}}
@@ -116,7 +118,7 @@ main{position:relative}
 .cst .cbar{position:absolute;left:0;bottom:0;height:6px;background:var(--accent-fill);width:0}
 .cst.on{border-color:var(--accent)}
 .cst.moving .cg{background:var(--accent-fill);color:#ffffff}
-@media (prefers-reduced-motion:no-preference){.cst.on .cx{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.03)}}}
+
 .cfoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .seglist{display:flex;gap:6px;flex-wrap:wrap}
 .seglist button[aria-pressed=true]{background:var(--accent-fill);border-color:var(--accent-fill)}
@@ -205,6 +207,11 @@ footer,.cfoot{flex-shrink:0}
 body.sub #subbar{display:flex}
 body.sub #lpage .cfoot button:not(#lplay):not(#lskip):not(#lprint){display:none!important}
 #rqr{display:flex;justify-content:center}#rqr svg,#rqr img{background:#fff;padding:10px;border-radius:10px;width:min(220px,60vw);height:auto}
+#hcv{position:static;inset:auto;display:block}
+.cst{padding-right:calc(38% + 12px)!important}
+.cst canvas.cfig{position:absolute;inset:auto;right:8px;top:8px;width:38%!important;height:calc(100% - 16px)!important;min-height:0!important;display:block}
+@media (max-height:900px) and (min-aspect-ratio:1/1){.cst .cc{display:none}}
+#step,.cst .cx{cursor:pointer}
 /* QA fixes */
 .morebtn{display:none}
 @media (max-width:820px),(max-aspect-ratio:1/1){
@@ -370,7 +377,7 @@ body.sub #lpage .cfoot button:not(#lplay):not(#lskip):not(#lprint){display:none!
   <div class="lmain"><div class="ccourt" aria-label="Gym diagram for the current activity"><canvas id="lcv"></canvas></div>
   <ol class="ovlist" id="lsteps"></ol></div>
   <p class="ovfoot" style="color:var(--muted)"><span id="ltek"></span><button id="ltekbtn" class="tekbtn" type="button" aria-expanded="false">Show standards</button></p>
-  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="lplanbtn" type="button">My plan and standards</button><button id="lprint" type="button">Print lesson plan</button><button class="musicbtn" type="button">Music</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
+  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="ledit" type="button">Edit lesson</button><button id="lplanbtn" type="button">My plan and standards</button><button id="lprint" type="button">Print lesson plan</button><button class="musicbtn" type="button">Music</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
 </section>
 <div class="setup" id="ldlg" hidden style="z-index:8">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="lh">
@@ -386,9 +393,23 @@ body.sub #lpage .cfoot button:not(#lplay):not(#lskip):not(#lprint){display:none!
     <div class="wlist" id="llib"></div>
   </div>
 </div>
+<div class="setup" id="edlg" hidden style="z-index:9">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="eh" style="width:min(760px,100%)">
+    <h2 id="eh">Edit lesson</h2>
+    <p>Swap any activity, change its minutes, move it up or down, remove it or add a new part. Get-set time and water breaks are added for you.</p>
+    <div id="erows" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="prow"><button id="eadd" type="button">Add a part</button><button id="efit" type="button">Fit to class time</button></div>
+    <p class="wstatus" id="etot" role="status"></p>
+    <div class="prow"><label class="fld grow" for="ename"><span>Save this lesson as</span><input type="text" id="ename" maxlength="40" style="font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px"></label><button id="esave" type="button">Save lesson</button></div>
+    <p class="wstatus" id="emsg" role="status"></p>
+    <h2 style="font-size:20px">Saved lessons</h2>
+    <div class="wlist" id="elist"></div>
+    <div class="cardbtns"><button id="ecancel" type="button">Cancel</button><button class="primary" id="eapply" type="button">Use this lesson</button></div>
+  </div>
+</div>
 <div class="setup" id="hdlg" hidden style="z-index:9">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="hname">
-    <h2 id="hname"></h2><p id="hmeta"></p><div id="hbody" style="display:flex;flex-direction:column;gap:8px"></div><p id="htek" style="font-size:13px"></p>
+    <h2 id="hname"></h2><p id="hmeta"></p><canvas id="hcv" style="width:100%;height:200px;border-radius:10px;background:#fff" aria-label="Animation showing how to do it"></canvas><div id="hbody" style="display:flex;flex-direction:column;gap:8px"></div><p id="htek" style="font-size:13px"></p>
     <div class="cardbtns"><span></span><button class="primary" id="hclose" type="button">Done</button></div>
   </div>
 </div>
@@ -676,6 +697,7 @@ document.addEventListener('keydown',function(ev){
   if(!$('mdlg').hidden){if(ev.key==='Escape')$('mclose').click();return;}
   if(!$('welc').hidden){if(ev.key==='Escape')$('welskip').click();return;}
   if(!$('hdlg').hidden){if(ev.key==='Escape')$('hclose').click();return;}
+  if(!$('edlg').hidden){if(ev.key==='Escape')$('ecancel').click();return;}
   if(!$('ldlg').hidden){if(ev.key==='Escape')$('ldone').click();return;}
   if(!$('lpage').hidden){if(ev.target&&ev.target.tagName==='BUTTON'&&(ev.key===' '||ev.key==='Enter'))return;if(ev.key===' '){ev.preventDefault();$('lplay').click();}else if(ev.key==='ArrowRight')$('lskip').click();else if(ev.key==='ArrowLeft')$('lprev').click();return;}
   if(!$('circuit').hidden){if(ev.target&&ev.target.tagName==='BUTTON'&&(ev.key===' '||ev.key==='Enter'))return;if(ev.key===' '){ev.preventDefault();$('cplay').click();}else if(ev.key==='ArrowRight'){$('cskip').click();}else if(ev.key==='ArrowLeft'){$('cprev').click();}return;}
@@ -872,9 +894,10 @@ function cDraw(){
     var n=document.createElement('div');n.className='cn';n.textContent='Station '+(i+1);
     var x=document.createElement('div');x.className='cx';x.textContent=EX[k][0];
     var c=document.createElement('div');c.className='cc';c.textContent=EX[k][1];
+    var fg=document.createElement('canvas');fg.id='cf-'+i;fg.className='cfig';fg.style.cssText='border-radius:8px;background:#fff';fg.setAttribute('aria-hidden','true');
     var gp=document.createElement('div');gp.className='cg';gp.id='cg-'+i;
     var b=document.createElement('div');b.className='cbar';b.id='cb-'+i;
-    d.appendChild(n);d.appendChild(x);d.appendChild(c);d.appendChild(gp);d.appendChild(b);g.appendChild(d);});
+    d.appendChild(n);d.appendChild(x);d.appendChild(fg);d.appendChild(c);d.appendChild(gp);d.appendChild(b);g.appendChild(d);});
   $('cname').textContent=cName||'';
 }
 
@@ -932,6 +955,7 @@ function cRender(){
     el.className='cst'+(!cDone&&cRunning&&p.k==='work'?' on':'')+(!cDone&&cE>0&&p.k==='move'?' moving':'');
     $('cb-'+s).style.width=(!cDone&&cE>0&&p.k==='work'?Math.max(0,Math.min(100,(1-left/p.d)*100)):0)+'%';}
   drawGym(p,left,S,gs);
+  var tnow=performance.now()/1000;for(var fi=0;fi<S;fi++){var fc=$('cf-'+fi);if(!fc||!cSt[fi])continue;var fr=fc.getBoundingClientRect(),dp=window.devicePixelRatio||1;if(fr.width<10||fr.height<10)continue;if(fc.width!==Math.round(fr.width*dp)||fc.height!==Math.round(fr.height*dp)){fc.width=Math.round(fr.width*dp);fc.height=Math.round(fr.height*dp);}var fx=fc.getContext('2d');fx.setTransform(dp,0,0,dp,0,0);drawHow(fx,0,0,fr.width,fr.height,EX[cSt[fi]][0],tnow+fi*.37,'#0211D9','#E2081E');}
   var el2=$('ctotal'),line=periods[active].name+' · '+N+' players · '+G2+' groups';el2.innerHTML='';
   if(endAt!==null){var fin=Date.now()+Math.max(0,cTotal-cE)*1000,w=document.createElement('span');line+=' · stop '+clockTime(endAt)+' (bell '+clockTime(endAt+dressMin*60000)+')';
     if(!cDone){if(fin>endAt+15000){w.className='warn';w.textContent=' · runs long, stops at '+clockTime(endAt);}else w.textContent=' · done by '+clockTime(fin);}
@@ -990,6 +1014,66 @@ cBuild();cDraw();
 
 /* ================= activity library + lesson builder ================= */
 var HOW={
+ w6:"Partners stand together inside a coned area. One chases at a jog, one flees. On a tag, the tagged partner spins once and becomes the chaser. Keep it light: a jog, not a sprint.",
+ w7:"Coach holds up a playing card. The suit picks the move: hearts = squats, spades = jumping jacks, diamonds = high knees, clubs = arm circles. The number is the count (face cards = 10). Everyone does it together.",
+ w8:"Partners face each other. The leader makes slow moves: reach high, squat, wiggle, balance on one foot. The partner copies at the same time like a mirror. Switch leaders on the whistle.",
+ w9:"Everyone moves in personal space. Green: jog. Yellow: walk. Red: freeze. Add fun calls: \"speed bump\" = jump, \"tunnel\" = crawl, \"honk\" = clap. Watch your space and change directions.",
+ w10:"Big circle, everyone facing the same way. Walk forward while doing: arm circles, toy soldiers (straight-leg kicks to the hand), walking lunges, and side shuffles. These stretches keep moving.",
+ l6:"Personal space. Coach calls an animal: bunny = two-foot hops, horse = gallop, frog = squat jumps, penguin = waddle, snake = belly crawl. Freeze on the whistle.",
+ l7:"Lay two jump ropes side by side to make a river. Run, take off from one foot and land on the other across the river. Each round, widen the river a little. Land soft with bent knees.",
+ l8:"Lines behind a start line with a cone 15 yards out. Skip to the cone, slide sideways back, high-five the next person. Change skills each round: gallop, hop, side shuffle.",
+ l9:"Set a path: weave through cones, hop through hoops, balance on spots, crawl under a noodle held between two cones. One person starts when the one ahead reaches the hoops.",
+ l10:"Standing broad jump: swing arms back, then forward as you jump, land on both feet with bent knees and hold for 2 seconds. Partner places a spot at your heels. Try to beat your own mark.",
+ t6:"Everyone is it. Tag anyone below the shoulders with two fingers. If you are tagged, squat down and count to 5, then jump back in. Play 60-second rounds.",
+ t7:"Two taggers. Tagged players take a knee with one arm out. A free player frees them by sitting on their knee and pushing the arm down (flush!). Switch taggers every 90 seconds.",
+ t8:"Partners face each other on the center line. Play rock, paper, scissors. The winner chases the loser to the loser's safe line 10 yards back. Find a new partner each round.",
+ t9:"Everyone is a tagger. When tagged, hold that spot with one hand (a bandage). Second tag: hold that spot too. Third tag: go to the side, do 5 jumping jacks, and come back healed.",
+ c5:"Set 3-6 cones as pins. Stand behind a line. Step with the opposite foot, swing the arm back low and roll the ball, finishing with the hand pointing at the pins. Reset and rotate.",
+ c6:"Partners start 5 steps apart. Make 3 catches in a row and both take a step back. A drop means both step in. Hands ready: thumbs together for high balls, pinkies together for low.",
+ c7:"Each student gets scarves. Toss one scarf up, catch it with the other hand. Then two: toss, toss, catch, catch in a rhythm. Experts try three. Scarves fall slowly so everyone succeeds.",
+ c8:"Split the gym in half with a line. Spread soft balls and beanbags on both sides. On go, throw everything onto the other side. No crossing the line. Freeze on the whistle and count.",
+ b5:"Line at the free-throw line with two balls. Shoot. If the person behind you scores first, you go to the side hoop to play \"around the world\" (no one sits out). Rebound fast and pass to the next in line.",
+ b6:"Everyone dribbles inside the circle. Protect your ball with your body and off hand while trying to tap others' balls out. Lose it: do 10 stationary dribbles on the side and come right back in.",
+ b7:"Shooter starts at the elbow. Right side: step right-left, jump off the left foot, shoot off the backboard square. Partner rebounds and chest-passes back. Switch after 5 makes.",
+ b8:"Teams of 3 on each hoop. Every player must touch the ball before a shot. Make it, take it. Switch opponents every 4 minutes.",
+ s5:"Everyone with a ball on the end line. Green: dribble forward with small touches. Yellow: slow dribble. Red: stop the ball with the bottom of your foot. Eyes up for the call.",
+ s6:"Minnows each have a ball on the end line. Two sharks in the middle without balls. Minnows dribble to the other side; sharks try to kick balls out of bounds. Lost ball: become a shark.",
+ s7:"Cone gates are spread out. Partners pass to each other through a gate, then find a new gate. Count gates in 90 seconds. Inside of the foot, plant foot beside the ball.",
+ s8:"Cone goal 4 yards wide. Thrower rolls or tosses the ball at the goal from 6 yards. Keeper: ready stance, hands out, get the body behind the ball. Switch after 5.",
+ v5:"Partners keep a balloon or beach ball in the air using bumps (forearms) and sets (fingers). Count the streak. Try for 10, then 20.",
+ v6:"Stand 3 feet from the wall. Hands up at the forehead in a triangle. Push the ball up to the wall above the line using fingers and legs. Count your streak.",
+ v7:"Partners on opposite sides of the net. Underhand serve: ball in the off hand at the hip, step with the opposite foot, hit with the heel of the hand. Partner catches, then serves back.",
+ r4:"Thirty seconds per trick: basic bounce, skier (side to side), bell (front to back), criss-cross, and double-unders for experts. Count jumps without a miss; try to beat it next round.",
+ r5:"One partner turns, the other steps in front facing them. Count \"ready, go\" and jump together. Switch turners. Try side by side next, each holding one handle.",
+ r6:"Lay your rope on the floor as a line: jump side to side. Make a circle: hop in and out. Make a zigzag: walk the line like a balance beam. Make the first letter of your name.",
+ f6:"Each group gets a card with 9 exercises (e.g., 10 squats, 20 jacks, 30-second plank). Do one square together, mark it, then pick the next. First row of three calls bingo.",
+ f7:"Each group gets a stack of cards. Flip one: hearts = squats, diamonds = jumping jacks, spades = push-ups (knees OK), clubs = sit-ups. The number is the reps. Keep flipping until the horn.",
+ f8:"Partners face each other with a soft ball. 10 chest passes, 10 overhead passes, 10 seated twist passes (pass by rotating the torso). Rest and repeat.",
+ f9:"Walk 2 minutes, check your pulse (15 seconds x 4). Jog 2 minutes, check again. Sprint 30 seconds, check again. Talk about which zone you were in and why it matters.",
+ f10:"Circle up in a plank on forearms. Coach calls: lift right hand, left foot, side plank, back to plank. Knees down is fine. Encourage each other through the last 10 seconds.",
+ k4:"Spread out on the floor. Child's pose (sit back on heels, arms forward), cat-cow (arch and round the back), cobra (lie on belly, press up gently), butterfly (soles together). Breathe slowly in each one.",
+ k5:"Big circle. Hold each stretch 20 seconds: calves, hamstrings, quads, shoulders. During each stretch, one group shares something they did well today or a teammate who helped them.",
+ k6:"Partners walk a slow lap. Coach gives a question: \"What is one way to stay active at home?\" or \"What helped your team today?\" Share on the walk.",
+ m10:"Beside your desk: seated twist (hold the chair back, turn gently), desk push-ups (hands on the desk, lower your chest), tree pose holding the desk for balance.",
+ m11:"Coach asks a would-you-rather question with two moves. Students go to the left side of the room for one and the right for the other, then act it out for 20 seconds.",
+ m12:"Play music. Everyone dances in their own space. When the music stops, freeze like a statue. Wiggle and you do 3 jumping jacks, then keep playing. Never sit anyone out.",
+ m13:"Stand on one foot. Hold 10 seconds. Now eyes closed. Now draw circles with your arms. Switch feet. Count how long you can hold each one.",
+ p1:"Everyone holds the parachute edge with both hands, spaced evenly. Small waves (wrists), medium waves (elbows), big waves (whole arms). Work together on the count.",
+ p2:"On 3, everyone lifts the parachute high overhead, takes 3 steps in, then pulls it down behind them and sits on the edge inside. Everyone is in the mushroom.",
+ p3:"Toss soft balls onto the parachute. Make waves to pop them up like popcorn without letting them fall off. Then try to pop them all off as fast as possible.",
+ p4:"Count off by 4s. Lift the parachute high. Coach calls a number; those students run under and find a new spot before it comes down. Use different moves: skip, gallop, crab walk.",
+ h1:"Both hands on the stick, low hand halfway down. Tap the ball side to side in front of you, keeping it close. Then weave through cones. Stick blades stay below the knees.",
+ h2:"Partners 5 yards apart. Push pass: sweep the ball with the blade, follow through low at your partner. Receive: blade flat, give a little as the ball arrives. Stick stays below the knees.",
+ h3:"Teams of 4-5 on two mini rinks with cone goals. Rules: sticks below the knees, no body contact, face off by tapping sticks 3 times. Switch opponents every 4 minutes.",
+ d1:"Grip: thumb on top, fingers underneath. Stand sideways, step toward your partner, swing the disc across your body and snap the wrist. Catch with a \"pancake\": one hand above, one below.",
+ d2:"Set 6 hoops as holes with cone tees. Throw from the tee, then from where the disc lands, until it lands in the hoop. Count throws per hole. Groups start at different holes.",
+ d3:"Teams of 5. Complete 5 passes in a row for a point. No running with the disc: pivot on one foot. Defenders stay an arm's length away. A drop or interception switches possession.",
+ k7:"Hold hands in a circle and try challenges together: everyone sits down and stands up without letting go, or pass a hula hoop around the circle without letting go of hands.",
+ k8:"Each team gets fewer spots than people. Cross the gym stepping only on spots. Move spots forward as you go; if a spot is left untouched, the coach takes it. Plan together first.",
+ k9:"Groups of 6-8 stand in a circle. Reach across and grab two different people's hands. Without letting go, untangle into one circle. Talk it through and move slowly.",
+ tr1:"Teams in lines. First runner goes around the cone and back, tags the next person's hand. Change the move each round: run, skip, bear crawl, backwards.",
+ tr2:"Stand at the line, one foot back. On \"set,\" lean forward. On \"go,\" push off the back foot and drive the arms for 10 yards. Walk back. Focus on the first three steps.",
+ tr3:"Run laps around the gym: walk the corners, jog the long sides, sprint the short sides. Talk about how your breathing changes.",
  m1:'Everyone stands beside their desk or in personal space. Coach gives moves: "Simon says touch your toes", "Simon says jog in place". If Simon didn\'t say it, don\'t do it. No one sits out; a miss means 3 jumping jacks, then back in.',
  m2:'Seated tall. Neck rolls slow, 3 each way. Shoulder shrugs up to the ears and drop. Reach both arms up and twist to each side. Finish with 5 slow breaths: in for 4, out for 4.',
  m3:'Students stand beside their desks. Roll a big die or call a number: 1 squats, 2 jumping jacks, 3 wall or desk push-ups, 4 march in place, 5 arm circles, 6 coach\'s choice. Do it for 20 seconds. Cue: watch your space, no touching desks.',
@@ -1054,11 +1138,71 @@ function stdLabel(c){if(c[0]==='S')return 'Standard '+c.slice(1);return tekLabel
 function stdDesc(c){if(c[0]==='S')return SHAPE[+c.slice(1)];return STRAND[parseInt(c,10)];}
 var STRAND={1:'Locomotor skills',2:'Non-locomotor skills',3:'Manipulative skills',4:'Spatial and body awareness',5:'Rhythmic activities',6:'Games and activities',7:'Outdoor and recreational pursuits',8:'Fitness principles',9:'Analyze fitness data',10:'Nutrition and hydration',11:'Safety practices',12:'Personal responsibility',13:'Conflict resolution and social interaction',14:'Perseverance',15:'Constructive feedback',16:'Lifetime wellness'};
 var SEC={k2:'§116.12–14',  '35':'§116.15–17','68':'§116.26–28'};
-var EQ={none:'No equipment',ball:'Playground balls',bb:'Basketballs',sb:'Soccer balls',vb:'Volleyballs or beach balls',cone:'Cones',spot:'Poly spots',hoop:'Hula hoops',rope:'Jump ropes',long:'Long ropes',beanbag:'Beanbags',scarf:'Scarves',pinnie:'Pinnies',noodle:'Pool noodles',net:'Net or rope line'};
-var UNITS={small:'Small space or classroom',warm:'Warm-up',loco:'Locomotor and movement',tag:'Tag and chase games',throw:'Throwing and catching',bball:'Basketball skills',soccer:'Soccer skills',vball:'Volleyball skills',rope:'Jump rope',fit:'Fitness',cool:'Cooldown'};
+var EQ={none:'No equipment',stick:'Hockey sticks',chute:'Parachute',disc:'Frisbees or discs',ball:'Playground balls',bb:'Basketballs',sb:'Soccer balls',vb:'Volleyballs or beach balls',cone:'Cones',spot:'Poly spots',hoop:'Hula hoops',rope:'Jump ropes',long:'Long ropes',beanbag:'Beanbags',scarf:'Scarves',pinnie:'Pinnies',noodle:'Pool noodles',net:'Net or rope line'};
+var UNITS={small:'Small space or classroom',coop:'Team building',track:'Running and relays',chute:'Parachute',hockey:'Floor hockey',disc:'Frisbee',warm:'Warm-up',loco:'Locomotor and movement',tag:'Tag and chase games',throw:'Throwing and catching',bball:'Basketball skills',soccer:'Soccer skills',vball:'Volleyball skills',rope:'Jump rope',fit:'Fitness',cool:'Cooldown'};
 var BANDS3=['k2','35','68'];
 /* id:[name,unit,bands,equip,grouping,steps,TEKS codes,keywords] */
 var ACT={
+ w6:["Partner tag warm-up", "warm", "35 68", "none", "pairs", "Easy partner tag inside a small area. Switch roles on every tag.", ["1A", "6A"], "tag partner"],
+ w7:["Card fitness warm-up", "warm", "35 68", "none", "whole", "Coach flips a card: hearts squats, spades jacks, diamonds high knees, clubs arm circles.", ["8C", "16A"], "card deck fitness"],
+ w8:["Mirror and move", "warm", "k2", "none", "pairs", "One partner moves slowly, the other mirrors. Switch every 30 seconds.", ["2B", "4B"], "mirror"],
+ w9:["Traffic lights", "warm", "k2 35", "none", "whole", "Green = jog, yellow = walk, red = freeze. Add \"bridge\" (crawl) and \"honk\" (jump).", ["1A", "4A", "6C"], "traffic light"],
+ w10:["Dynamic stretch circle", "warm", "35 68", "none", "whole", "Walking lunges, leg swings, arm circles and toy soldiers around a big circle.", ["8C", "16A"], "dynamic stretch"],
+ l6:["Animal locomotion", "loco", "k2", "none", "solo", "Hop like a bunny, gallop like a horse, slither like a snake, waddle like a penguin.", ["1A", "1B", "4A"], "animal hop gallop"],
+ l7:["Leap the river", "loco", "k2 35", "spot rope", "groups", "Leap over a \"river\" of two ropes that gets wider each round.", ["1B", "1C"], "leap jump"],
+ l8:["Skip and slide relay", "loco", "k2 35", "cone", "lines", "Skip to the cone, slide back. Next person goes on the high five.", ["1A", "6B"], "skip slide relay"],
+ l9:["Obstacle course", "loco", "k2 35 68", "cone hoop spot", "groups", "Weave cones, hop hoops, balance on spots, crawl under a pool noodle.", ["1A", "1C", "4C"], "obstacle course"],
+ l10:["Jump and land challenge", "loco", "35 68", "spot", "pairs", "Jump for distance and stick the landing. Partner measures with spots.", ["1B", "9B"], "jump distance land"],
+ t6:["Everybody's it", "tag", "35 68", "none", "whole", "Everyone is a tagger. Tagged: squat and count to 5, then back in.", ["6A", "4A"], "tag everyone"],
+ t7:["Toilet tag", "tag", "k2 35", "pinnie", "whole", "Tagged players kneel with an arm out; a friend sits on their knee and pushes the arm to free them.", ["6A", "13A"], "toilet tag freeze"],
+ t8:["Rock paper scissors tag", "tag", "35 68", "cone", "pairs", "Play RPS with a partner on the center line. Winner chases loser to their safe line.", ["6A", "13A"], "rock paper scissors tag"],
+ t9:["Hospital tag", "tag", "35 68", "none", "whole", "Each tag means hold that spot (bandage). Third tag: 5 jumping jacks to heal.", ["6A", "12A"], "hospital tag"],
+ c5:["Target bowling", "throw", "k2 35 68", "ball cone", "groups", "Roll a ball to knock down cone pins. Step with the opposite foot, low release.", ["3A", "4C"], "bowling roll"],
+ c6:["Catch and step back", "throw", "35 68", "ball", "pairs", "Catch 3 in a row, both step back. Drop it, step in.", ["3B", "9B"], "catch"],
+ c7:["Scarf juggling", "throw", "k2 35", "scarf", "solo", "Toss and catch one scarf, then two, then three.", ["3B", "2B"], "scarf juggle"],
+ c8:["Clean your room", "throw", "k2 35", "ball beanbag scarf", "teams", "Two teams throw everything to the other side. Most stuff on your side at the whistle loses.", ["3A", "6A"], "clean your room throw"],
+ b5:["Knockout (safe version)", "bball", "35 68", "bb", "groups", "Two balls, one line. Make it before the shooter behind you, or go to a mini-game.", ["3G", "6B"], "knockout shooting"],
+ b6:["Dribble knockout", "bball", "35 68", "bb", "whole", "Protect your dribble while trying to tap others' balls away inside the circle.", ["3C", "6A"], "dribble protect"],
+ b7:["Partner layups", "bball", "35 68", "bb", "pairs", "One shoots layups, one rebounds and passes back. Switch after 5.", ["3G", "3B"], "layup"],
+ b8:["3 vs 3 half court", "bball", "68", "bb pinnie", "teams", "Small games on side hoops. Everyone touches the ball before a shot.", ["6A", "6B", "13A"], "game 3v3"],
+ s5:["Red light, green light dribble", "soccer", "k2 35", "sb", "whole", "Dribble on green, stop the ball with the sole on red.", ["3D", "4C"], "dribble stop"],
+ s6:["Sharks and minnows soccer", "soccer", "35 68", "sb", "whole", "Minnows dribble across; sharks try to kick their balls out.", ["3D", "6A"], "sharks minnows soccer"],
+ s7:["Pass through the gates", "soccer", "35 68", "sb cone", "pairs", "Partners pass through as many cone gates as they can in 90 seconds.", ["3E", "13A"], "pass gates"],
+ s8:["Goalie throw and save", "soccer", "35 68", "sb cone", "pairs", "One throws or rolls at a cone goal, the other saves. Switch after 5.", ["3B", "4C"], "goalie keeper"],
+ v5:["Balloon volleyball", "vball", "k2 35", "vb", "pairs", "Keep a balloon (or beach ball) up with bumps and sets. Count your best streak.", ["3F", "13A"], "balloon volley"],
+ v6:["Wall sets", "vball", "35 68", "vb", "solo", "Set the ball against the wall above a line. Fingers make a triangle.", ["3F", "9B"], "set wall"],
+ v7:["Serve and catch", "vball", "35 68", "vb net", "pairs", "Partner serves underhand over the net; the other catches and serves back.", ["3G", "3B"], "serve"],
+ r4:["Jump rope challenges", "rope", "35 68", "rope", "solo", "Basic, skier, bell, criss-cross, double-under. 30 seconds each, count your best.", ["3H", "9B"], "jump rope challenge"],
+ r5:["Partner jump rope", "rope", "35 68", "rope", "pairs", "Two jumpers, one rope. Turner and partner jump together face to face.", ["3H", "13A"], "partner rope"],
+ r6:["Rope shapes", "rope", "k2", "rope", "solo", "Lay the rope in a line, circle or zigzag and jump over and around it.", ["1B", "4B"], "rope shapes jump"],
+ f6:["Fitness bingo", "fit", "35 68", "none", "groups", "Groups complete exercise squares on a bingo card. First full row wins.", ["8C", "16A", "13A"], "bingo"],
+ f7:["Deck of cards workout", "fit", "35 68", "none", "groups", "Flip a card: suit is the exercise, number is the reps.", ["8C", "16A"], "card deck workout"],
+ f8:["Partner medicine ball (soft)", "fit", "68", "ball", "pairs", "Chest passes, overhead passes and twist passes with a soft ball.", ["8C", "3A"], "partner ball fitness"],
+ f9:["Heart rate zones", "fit", "68", "none", "whole", "Check your pulse after walking, jogging and sprinting. Chart it.", ["8A", "9A", "9B"], "heart rate zones"],
+ f10:["Plank challenge circle", "fit", "35 68", "none", "whole", "Everyone holds a plank. Coach calls tricks: lift a hand, lift a foot, side plank.", ["8C", "14"], "plank challenge"],
+ k4:["Yoga cooldown", "cool", "k2 35 68", "none", "whole", "Child's pose, cat-cow, cobra and butterfly. Slow breaths.", ["8C", "12C"], "yoga cool"],
+ k5:["Stretch and share", "cool", "35 68", "none", "whole", "Circle stretch while each group shares one thing they did well.", ["8C", "15"], "stretch share"],
+ k6:["Quiet walk and talk", "cool", "k2 35 68", "none", "pairs", "Walk a lap with a partner and answer the question of the day.", ["8A", "13A"], "walk talk"],
+ m10:["Desk yoga", "small", "k2 35 68", "none", "solo", "Seated twists, desk push-ups and tree pose beside the desk.", ["2A", "8C"], "yoga desk"],
+ m11:["Would you rather move", "small", "k2 35 68", "none", "whole", "\"Would you rather run like a cheetah or swim like a dolphin?\" Act out your choice.", ["1A", "5"], "would you rather"],
+ m12:["Freeze dance", "small", "k2 35 68", "none", "whole", "Dance while the music plays; freeze when it stops.", ["5", "4A"], "freeze dance"],
+ m13:["Mini balance challenge", "small", "k2 35 68", "none", "solo", "Stand on one foot with eyes closed. Add arm moves.", ["2A", "9B"], "balance"],
+ p1:["Parachute waves", "chute", "k2 35", "chute", "whole", "Everyone holds the edge and makes small, medium and big waves.", ["2B", "5", "13A"], "parachute waves"],
+ p2:["Parachute mushroom", "chute", "k2 35", "chute", "whole", "Lift the chute high, step in and sit on the edge inside to make a mushroom.", ["13A", "2B"], "parachute mushroom"],
+ p3:["Popcorn", "chute", "k2 35", "chute ball", "whole", "Shake balls on the parachute like popcorn. Keep them on!", ["2B", "13A"], "parachute popcorn"],
+ p4:["Number swap", "chute", "k2 35", "chute", "whole", "Lift the chute; called numbers run under and swap spots.", ["1A", "4A"], "parachute swap"],
+ h1:["Hockey stickhandling", "hockey", "35 68", "stick ball cone", "solo", "Move the ball side to side with the stick, then weave cones.", ["3D", "4A"], "hockey stickhandle"],
+ h2:["Hockey passing", "hockey", "35 68", "stick ball", "pairs", "Partners pass and receive with the stick. Cushion the catch.", ["3E", "3B"], "hockey pass"],
+ h3:["Floor hockey games", "hockey", "68", "stick ball cone pinnie", "teams", "Small-sided games with cone goals. Sticks below the knees.", ["6A", "11A", "13A"], "hockey game"],
+ d1:["Frisbee backhand", "disc", "35 68", "disc", "pairs", "Backhand throw: step, swing across the body, snap the wrist. Partner catches with a pancake.", ["3A", "3B"], "frisbee disc throw"],
+ d2:["Disc golf", "disc", "35 68", "disc hoop cone", "groups", "Throw at hoop targets around the gym. Fewest throws wins.", ["3A", "6B"], "disc golf"],
+ d3:["Ultimate keep-away", "disc", "68", "disc pinnie", "teams", "5 passes in a row scores. No running with the disc.", ["6A", "6B", "13A"], "ultimate frisbee"],
+ k7:["Cooperative circle", "coop", "k2 35 68", "none", "whole", "Group challenges: sit down together, hula hoop pass, all stand on spots.", ["13A", "14"], "cooperative team"],
+ k8:["Team river crossing", "coop", "35 68", "spot", "teams", "Cross the \"river\" using only a few poly spots as stepping stones.", ["13A", "13B", "14"], "river crossing team"],
+ k9:["Human knot", "coop", "35 68", "none", "groups", "Grab two different hands across the circle, then untangle without letting go.", ["13A", "14"], "human knot"],
+ tr1:["Relay races", "track", "k2 35 68", "cone", "lines", "Run to the cone and back, tag the next runner.", ["1A", "6B", "13A"], "relay race"],
+ tr2:["Sprint starts", "track", "35 68", "cone", "lines", "Standing starts: lean, push, drive the arms for 10 yards.", ["1A", "8B"], "sprint start"],
+ tr3:["Interval laps", "track", "35 68", "cone", "whole", "Walk the corners, jog the sides, sprint the ends.", ["8B", "9A"], "interval laps"],
  m1:['Simon says moves','warm','k2 35 68','none','whole','Coach calls moves: touch toes, jog in place, arm circles. Only move when Simon says.',['1A','4A','6C'],'simon listen'],
  m2:['Seated stretch and breathe','cool','k2 35 68','none','whole','Seated at a desk or on the floor: neck rolls, shoulder shrugs, reach and twist. Slow breaths.',['8C','12C'],'stretch breathe seated'],
  m3:['Desk-side fitness dice','small','k2 35 68','none','whole','Roll the die: squats, jumping jacks, wall push-ups, march in place. Everyone beside their desk.',['8C','16A'],'dice classroom fitness'],
@@ -1113,8 +1257,8 @@ var ACT={
  k3:['Water and talk','cool','k2 35 68','none','whole','Get water. Share one thing you got better at today and why water beats soda for activity.',['10B','14'],'water hydration']
 };
 var EQON={};try{EQON=JSON.parse(localStorage.getItem('peb_equip')||'null')||{};}catch(err){}
-Object.keys(EQ).forEach(function(k){if(EQON[k]===undefined)EQON[k]=true;});
-var ROOM={m1:1,m2:1,m3:1,m4:1,m5:1,m6:1,m7:1,m8:1,m9:1,w4:1,l4:1,f4:1,f5:1,k2:1,k3:1},HALFNO={t5:1,c4:1,s4:1,v4:1,f3:1,t2:1},lSpace='full';
+Object.keys(EQ).forEach(function(k){if(EQON[k]===undefined)EQON[k]=!/^(stick|chute|disc)$/.test(k);});
+var ROOM={m10:1,m11:1,m12:1,m13:1,k6:0,k4:1,w7:1,m2:1,m3:1,m4:1,m5:1,m6:1,m7:1,m8:1,m9:1,w4:1,l4:1,f4:1,f5:1,k2:1,k3:1},HALFNO={t5:1,c4:1,s4:1,v4:1,f3:1,t2:1},lSpace='full';
 function spaceOk(k){return lSpace==='room'?!!ROOM[k]:lSpace==='half'?!HALFNO[k]:true;}
 function aOk(k){var a=ACT[k];if(a[2].split(' ').indexOf(band())<0||!spaceOk(k))return false;return a[3].split(' ').every(function(e){return EQON[e];});}
 function tekLabel(code){var m=/^(\d+)([A-Z]?)$/.exec(code);return '(b)('+m[1]+')'+(m[2]?'('+m[2]+')':'');}
@@ -1187,7 +1331,9 @@ $('lbuild').addEventListener('click',function(){lPlan=$('lplantxt').value.slice(
 $('lfilter').addEventListener('change',libDraw);
 (function(){var u=$('lunit'),f=$('lfilter');var o=document.createElement('option');o.value='auto';o.textContent='Pick from my plan';u.appendChild(o);o=document.createElement('option');o.value='all';o.textContent='All units';f.appendChild(o);Object.keys(UNITS).forEach(function(k){if(k!=='warm'&&k!=='cool'){var x=document.createElement('option');x.value=k;x.textContent=UNITS[k];u.appendChild(x);}var y=document.createElement('option');y.value=k;y.textContent=UNITS[k];f.appendChild(y);});})();
 
-function showHow(k){var a=ACT[k];if(!a)return;$('hname').textContent=a[0];
+var hK=null;function hLoop(){if($('hdlg').hidden||!hK)return;var cv=$('hcv'),r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(r.width>10){if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);}var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);drawHow(c,0,0,r.width,r.height,hK,performance.now()/1000,'#0211D9','#E2081E');}requestAnimationFrame(hLoop);}
+function showHowRaw(name,meta,text,anim){hK=anim||name;$('hname').textContent=name;$('hmeta').textContent=meta;var box=$('hbody');box.innerHTML='';var p=document.createElement('p');p.style.cssText='color:var(--ink);font-size:17px;line-height:1.45';p.textContent=text;box.appendChild(p);$('htek').textContent='';$('hdlg').hidden=false;$('hclose').focus();setTimeout(hLoop,30);}
+function showHow(k){var a=ACT[k];if(!a)return;hK=a[0]+' '+UNITS[a[1]];setTimeout(hLoop,30);$('hname').textContent=a[0];
   $('hmeta').textContent=UNITS[a[1]]+' · grades '+a[2].split(' ').map(function(b){return BANDNAME[b];}).join(', ')+' · '+grpText(a[4])+' · '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ');
   var box=$('hbody');box.innerHTML='';String(HOW[k]||a[5]).split(/(?<=\.)\s+(?=[A-Z])/).forEach(function(t){var p=document.createElement('p');p.style.cssText='color:var(--ink);font-size:17px;line-height:1.45';var m=/^([A-Z][A-Za-z\- ]{1,22}):\s/.exec(t);if(m){var b=document.createElement('b');b.textContent=m[1]+': ';b.style.color='var(--accent)';p.appendChild(b);t=t.slice(m[0].length);}p.appendChild(document.createTextNode(t));box.appendChild(p);});
   $('htek').textContent=(isTX()?'TEKS: ':'Standards: ')+stdCodes(a[6]).map(function(c){return stdLabel(c)+' '+stdDesc(c);}).join(' · ');
@@ -1195,10 +1341,77 @@ function showHow(k){var a=ACT[k];if(!a)return;$('hname').textContent=a[0];
 $('hclose').addEventListener('click',function(){$('hdlg').hidden=true;});
 $('lname').style.cursor='pointer';$('lname').title='Tap for how to do it';
 $('lname').addEventListener('click',function(){if(!lesson)return;var s=lesson.segs[lIdx()];showHow(s.k==='_set'?s.next:s.k);});
+/* ---------- how-to figure animations ---------- */
+var P0={t:0,la:-12,le:0,ra:12,re:0,lh:-4,lk:0,rh:4,rk:0,x:0,y:0};
+function PZ(o){var p={};for(var k in P0)p[k]=P0[k];for(var j in o)p[j]=o[j];return p;}
+var LIE={t:80,la:20,le:0,ra:25,re:0,lh:-78,lk:0,rh:-80,rk:0,y:-25};
+var BACK={t:-90,la:-150,le:-30,ra:-160,re:-30,lh:150,lk:-115,rh:145,rk:-110,y:-31};
+var TPL={
+ idle:{d:2.4,f:[PZ({}),PZ({la:-18,ra:18,y:.5})]},
+ jack:{d:1,f:[PZ({}),PZ({la:-165,ra:165,lh:-24,rh:24,y:3})]},
+ squat:{d:1.8,f:[PZ({la:80,ra:85}),PZ({t:28,la:85,ra:90,lh:78,lk:-95,rh:82,rk:-98,y:-13})]},
+ hold:{d:3,f:[PZ({t:5,la:85,ra:90,lh:85,lk:-90,rh:88,rk:-92,y:-15}),PZ({t:5,la:80,ra:85,lh:85,lk:-90,rh:88,rk:-92,y:-15.5})]},
+ lunge:{d:2.2,f:[PZ({}),PZ({lh:55,lk:-60,rh:-25,rk:-75,y:-10,la:-5,ra:5}),PZ({}),PZ({rh:55,rk:-60,lh:-25,lk:-75,y:-10,la:-5,ra:5})]},
+ pushup:{d:1.8,f:[PZ({t:62,la:25,ra:28,lh:-74,rh:-76,y:-23}),PZ({t:80,la:60,le:-95,ra:62,re:-95,lh:-80,rh:-82,y:-27})]},
+ plank:{d:3,f:[PZ({t:78,la:-5,le:95,ra:0,re:95,lh:-79,rh:-80,y:-26}),PZ({t:78,la:-5,le:95,ra:0,re:95,lh:-79,rh:-80,y:-25.3})]},
+ climber:{d:.9,f:[PZ({t:62,la:25,ra:28,lh:-74,rh:30,rk:-120,y:-23}),PZ({t:62,la:25,ra:28,rh:-74,lh:30,lk:-120,y:-23})]},
+ situp:{d:1.8,f:[PZ(BACK),PZ({t:-30,la:-150,le:-40,ra:-160,re:-40,lh:150,lk:-115,rh:145,rk:-110,y:-31})]},
+ legs:{d:1.6,f:[PZ({t:-90,la:-100,ra:-95,lh:95,lk:0,rh:92,rk:0,y:-31}),PZ({t:-90,la:-100,ra:-95,lh:150,lk:0,rh:140,rk:0,y:-31})]},
+ bridge:{d:2,f:[PZ({t:-90,la:-80,ra:-75,lh:150,lk:-115,rh:145,rk:-110,y:-31}),PZ({t:-70,la:-80,ra:-75,lh:110,lk:-70,rh:108,rk:-68,y:-24})]},
+ burpee:{d:2.6,f:[PZ({}),PZ({t:40,la:10,ra:12,lh:85,lk:-110,rh:88,rk:-112,y:-17}),PZ({t:62,la:25,ra:28,lh:-74,rh:-76,y:-23}),PZ({t:40,la:10,ra:12,lh:85,lk:-110,rh:88,rk:-112,y:-17}),PZ({la:-170,ra:170,y:8})]},
+ run:{d:.7,f:[PZ({t:8,la:40,le:-90,ra:-35,re:-90,lh:45,lk:-30,rh:-25,rk:-70}),PZ({t:8,ra:40,re:-90,la:-35,le:-90,rh:45,rk:-30,lh:-25,lk:-70})]},
+ knees:{d:.6,f:[PZ({la:40,le:-90,ra:-30,re:-90,lh:85,lk:-90,y:1}),PZ({ra:40,re:-90,la:-30,le:-90,rh:85,rk:-90,y:1})]},
+ hop:{d:.8,f:[PZ({la:-30,ra:30,lh:10,lk:-30,rh:-5,rk:-30,y:-3}),PZ({la:-60,ra:60,lh:15,lk:-20,rh:-10,rk:-20,y:7})]},
+ crawl:{d:1.2,f:[PZ({t:72,la:5,ra:-5,lh:-30,lk:-10,rh:-40,rk:0,y:-8}),PZ({t:72,la:-5,ra:8,lh:-40,lk:0,rh:-30,rk:-10,y:-8})]},
+ crab:{d:1.2,f:[PZ({t:-70,la:-25,ra:-30,lh:70,lk:-75,rh:65,rk:-70,y:-18}),PZ({t:-65,la:-30,ra:-22,lh:62,lk:-68,rh:72,rk:-78,y:-18})]},
+ calf:{d:1.4,f:[PZ({}),PZ({y:3,la:-10,ra:10})]},
+ balance:{d:3,f:[PZ({la:-150,ra:150,rh:35,rk:-130}),PZ({la:-155,ra:155,rh:35,rk:-130,t:2})]},
+ dance:{d:1.2,f:[PZ({la:-150,ra:40,le:0,t:-6,lh:-8,rh:12}),PZ({la:-40,ra:150,t:6,lh:-12,rh:8})]},
+ stretch:{d:3,f:[PZ({la:-170,ra:170}),PZ({t:-16,la:-175,ra:150,lh:-6,rh:6}),PZ({la:-170,ra:170}),PZ({t:16,la:-150,ra:175,lh:-6,rh:6})]},
+ dribble:{d:.6,ball:'dribble',f:[PZ({t:8,ra:30,re:-30,lh:20,lk:-30,rh:-10,rk:-20,y:-5}),PZ({t:8,ra:30,re:20,lh:20,lk:-30,rh:-10,rk:-20,y:-5})]},
+ shoot:{d:1.6,ball:'shoot',f:[PZ({la:60,le:-120,ra:50,re:-130,lh:12,lk:-40,rh:-8,rk:-40,y:-6}),PZ({la:165,le:0,ra:170,re:0,y:3})]},
+ toss:{d:1.6,ball:'toss',pair:1,f:[PZ({ra:20,re:0}),PZ({ra:80,re:-10})]},
+ throw:{d:1.4,ball:'throw',f:[PZ({t:-8,la:70,ra:-150,re:-60,lh:25,rh:-20}),PZ({t:14,la:-20,ra:75,re:0,lh:30,lk:-10,rh:-30,rk:-20})]},
+ kick:{d:1.4,ball:'kick',f:[PZ({la:30,ra:-30,rh:-40,rk:-40}),PZ({la:-30,ra:40,rh:60,rk:0,t:-6})]},
+ bump:{d:1.4,ball:'bump',f:[PZ({t:15,la:55,ra:58,lh:30,lk:-50,rh:25,rk:-45,y:-6}),PZ({t:5,la:70,ra:72,lh:10,lk:-10,rh:8,rk:-10,y:0})]},
+ rope:{d:.7,rope:1,f:[PZ({la:-35,le:60,ra:35,re:-60,y:0}),PZ({la:-35,le:60,ra:35,re:-60,y:5,lh:-2,lk:-15,rh:2,rk:-15})]},
+ chase:{d:.6,chase:1,f:[PZ({t:10,la:45,le:-90,ra:-40,re:-90,lh:50,lk:-30,rh:-30,rk:-80}),PZ({t:10,ra:45,re:-90,la:-40,le:-90,rh:50,rk:-30,lh:-30,lk:-80})]},
+ walk:{d:1.4,f:[PZ({la:20,ra:-20,lh:18,lk:-5,rh:-15,rk:-15}),PZ({la:-20,ra:20,rh:18,rk:-5,lh:-15,lk:-15})]},
+ sit:{d:3,f:[PZ({t:0,la:60,ra:65,lh:90,lk:0,rh:92,rk:0,y:-31}),PZ({t:45,la:80,ra:82,lh:90,lk:0,rh:92,rk:0,y:-31})]}
+};
+(function(){var OFF={pushup:-10,plank:-12,climber:-10,situp:8,legs:8,bridge:8,crab:10,sit:-12,crawl:-12};Object.keys(OFF).forEach(function(k){TPL[k].f.forEach(function(f){f.x+=OFF[k];});});TPL.squat.f[1].x=-9;TPL.hold.f.forEach(function(f){f.x=-9;});TPL.burpee.f[2].x=-10;})();
+var TPLKEY=[['jumping jack|seal jack|star jump','jack'],['burpee','burpee'],['mountain','climber'],['wall sit|chair','hold'],['squat|sumo','squat'],['lunge','lunge'],['push-up|up-down|shoulder tap|walk-out|dip|pike','pushup'],['plank|hollow','plank'],['crunch|sit-up|v-up|twist|toe touch|dead bug','situp'],['flutter|leg raise','legs'],['bridge','bridge'],['high knee|fast feet|butt kick','knees'],['skater|tuck|hop|gallop|skip|line hop|locomotor|hoop|ladder|pathway','hop'],['bear|crawl|inchworm|animal','crawl'],['crab','crab'],['calf','calf'],['balance|yoga|tree','balance'],['dance|mirror|rhythm|simon|follow the leader','dance'],['seated|sit and','sit'],['stretch|breathe|cool','stretch'],['jump rope|rope','rope'],['dribble|pound|crossover|wrap|red light','dribble'],['shoot|layup|around the world|free throw','shoot'],['volley|bump|serve|set|newcomb','bump'],['kick|soccer|goal|trap|dribble gates|small-sided','kick'],['overhand|target throw|throw','throw'],['pass|toss|catch|hot potato|beanbag|paper','toss'],['tag|shark|capture|chase','chase'],['pacer|jog|run|sprint|dynamic','run'],['walk|water|heart|dice|true or false|rock paper|stations','walk']];
+function tplFor(name){name=String(name||'').toLowerCase();for(var i=0;i<TPLKEY.length;i++){if(new RegExp(TPLKEY[i][0]).test(name))return TPLKEY[i][1];}return 'idle';}
+function lerpP(a,b,u){var o={};for(var k in P0)o[k]=a[k]+(b[k]-a[k])*u;return o;}
+function poseAt(T,t){var n=T.f.length,ph=(t/T.d)%1*(n===2?2:n),i=Math.floor(ph),u=ph-i;if(n===2){var a=T.f[i%2],b=T.f[(i+1)%2];return lerpP(a,b,u*u*(3-2*u));}return lerpP(T.f[i%n],T.f[(i+1)%n],u*u*(3-2*u));}
+function stick(c,p,cx,gy,s,col,flip){var d=flip?-1:1,R=Math.PI/180;function v(a,l){return[Math.sin(a*R)*l*d,Math.cos(a*R)*l];}
+  var H=[cx+p.x*s*d,gy-(32+p.y)*s],tv=[Math.sin(p.t*R)*30*d,-Math.cos(p.t*R)*30],S=[H[0]+tv[0]*s,H[1]+tv[1]*s],Hd=[S[0]+tv[0]/30*9*s,S[1]+tv[1]/30*9*s];
+  function seg(A,ang,len){var w=v(ang,len);var B=[A[0]+w[0]*s,A[1]+w[1]*s];c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke();return B;}
+  c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';c.lineJoin='round';c.lineWidth=Math.max(3,s*3.2);
+  var lk=seg(H,p.lh,16);seg(lk,p.lh+p.lk,16);var rk=seg(H,p.rh,16);seg(rk,p.rh+p.rk,16);
+  c.beginPath();c.moveTo(H[0],H[1]);c.lineTo(S[0],S[1]);c.stroke();
+  var le=seg(S,p.la,14),lhand=seg(le,p.la+p.le,13),re=seg(S,p.ra,14),rhand=seg(re,p.ra+p.re,13);
+  c.beginPath();c.arc(Hd[0],Hd[1],7*s,0,7);c.fill();return{rh:rhand,lh:lhand,head:Hd,hip:H};}
+function drawHow(c,X,Y,W,H,name,t,colA,colB){var T=TPL[tplFor(name)],gy=Y+H-12,s=Math.min((H-20)/84,W/(T.pair||T.chase?150:80));
+  c.fillStyle='#ffffff';c.fillRect(X,Y,W,H);c.strokeStyle='#d6dbe8';c.lineWidth=1;c.beginPath();c.moveTo(X+8,gy+2);c.lineTo(X+W-8,gy+2);c.stroke();
+  var cx=X+W/2,p=poseAt(T,t),u=(t/T.d)%1;
+  if(T.pair){var g=32*s,a=stick(c,p,cx-g,gy,s,colA,false);var q=poseAt(T,t+T.d/2);stick(c,q,cx+g,gy,s,colA,true);var k=(t/T.d*2)%2,uu=k<1?k:2-k;
+    c.fillStyle=colB;c.beginPath();c.arc(cx-g+14*s+(2*g-28*s)*uu,gy-48*s-Math.sin(uu*Math.PI)*16*s,4.5*s,0,7);c.fill();}
+  else if(T.chase){stick(c,p,cx+22*s+Math.sin(t*1.3)*6*s,gy,s,colA,false);stick(c,poseAt(T,t+.3),cx-26*s+Math.sin(t*1.3+.6)*6*s,gy,s,colB,false);}
+  else{var j=stick(c,p,cx,gy,s,colA,false);c.fillStyle=colB;
+    if(T.ball==='dribble'){var bu=Math.abs(Math.sin(u*Math.PI));c.beginPath();c.arc(j.rh[0]+3*s,j.rh[1]+(gy-j.rh[1]-5*s)*(1-bu)+5*s*bu,5*s,0,7);c.fill();}
+    else if(T.ball==='shoot'){if(u<.5){c.beginPath();c.arc(j.rh[0],j.rh[1]-5*s,5*s,0,7);c.fill();}else{var v2=(u-.5)*2;c.beginPath();c.arc(j.rh[0]+v2*30*s,j.rh[1]-5*s-Math.sin(v2*Math.PI)*18*s+v2*10*s,5*s,0,7);c.fill();}
+      c.strokeStyle=colB;c.lineWidth=2;c.beginPath();c.moveTo(cx+28*s,gy-70*s);c.lineTo(cx+40*s,gy-70*s);c.stroke();}
+    else if(T.ball==='throw'||T.ball==='kick'){var w=Math.max(0,(u-.5)*2),bx=T.ball==='kick'?cx+12*s+w*40*s:j.rh[0]+w*45*s,by=T.ball==='kick'?gy-5*s:j.rh[1]-Math.sin(w*Math.PI)*10*s;if(u<.5&&T.ball==='throw'){bx=j.rh[0];by=j.rh[1];}c.beginPath();c.arc(Math.min(bx,X+W-8),by,5*s,0,7);c.fill();}
+    else if(T.ball==='bump'){c.beginPath();c.arc(cx+14*s,gy-40*s-Math.abs(Math.sin(u*Math.PI))*30*s,5.5*s,0,7);c.fill();}
+    if(T.rope){c.strokeStyle=colB;c.lineWidth=2;var ang=(t/T.d)*Math.PI*2,ry=Math.cos(ang);c.beginPath();c.ellipse(cx,(j.lh[1]+gy)/2-10*s+ry*0,26*s,Math.abs((gy-j.lh[1])/2+18*s),0,0,Math.PI*2);c.stroke();}}
+}
+
 function lDiagram(k,t){var cv=$('lcv'),r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(r.width<10)return;
   if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);}
   var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,r.width,r.height);
   var pad=14,x0=pad,y0=pad,w=r.width-2*pad,h=r.height-2*pad,a=ACT[k];if(!a)return;var g=a[4],eq=a[3];
+  var dw=w>380?Math.min(w*.42,h*1.25):0;if(dw){drawHow(c,x0,y0,dw-10,h,a[0]+' '+UNITS[a[1]],performance.now()/1000,'#0211D9','#E2081E');c.fillStyle='#4A5063';c.font='600 12px IBM Plex Sans, Arial, sans-serif';c.textAlign='left';c.textBaseline='top';c.fillText('How to do it',x0+8,y0+6);x0+=dw;w-=dw;}
   c.fillStyle='#f4f4f4';c.fillRect(x0,y0,w,h);c.strokeStyle='#111';c.lineWidth=1.5;c.strokeRect(x0,y0,w,h);c.beginPath();c.moveTo(x0+w/2,y0);c.lineTo(x0+w/2,y0+h);c.stroke();
   var rad=Math.max(3,Math.min(7,h/22)),fs=Math.max(11,Math.min(15,h/9));
   function dot(x,y,col){c.beginPath();c.arc(x,y,rad,0,7);c.fillStyle=col||'#111';c.fill();c.lineWidth=1;c.strokeStyle='#fff';c.stroke();}
@@ -1225,6 +1438,45 @@ function lDiagram(k,t){var cv=$('lcv'),r=cv.getBoundingClientRect(),dpr=window.d
   var m=document.createElement('button');m.type='button';m.className='morebtn';m.textContent='More';m.setAttribute('aria-expanded','false');f.insertBefore(m,bs[3]||null);
   m.addEventListener('click',function(){var o=f.classList.toggle('open');m.textContent=o?'Less':'More';m.setAttribute('aria-expanded',o?'true':'false');});
   bs.forEach(function(b,i){if(i>2)b.addEventListener('click',function(){f.classList.remove('open');m.textContent='More';m.setAttribute('aria-expanded','false');});});});
+/* ---------- lesson editor ---------- */
+var eParts=[],eSaved=[];try{eSaved=JSON.parse(localStorage.getItem('peb_lessons_saved')||'[]')||[];}catch(err){eSaved=[];}
+function partsOf(L){return L.segs.filter(function(s){return s.k!=='_set'&&s.k!=='_water';}).map(function(s){return{k:s.k,role:s.role,d:s.d};});}
+function segsOf(parts){var segs=[];parts.forEach(function(p,i){if(i>0&&p.role!=='Cooldown'&&p.role!=='Warm-up')segs.push({k:'_set',role:'Get set',d:30,next:p.k});segs.push({k:p.k,role:p.role,d:p.d});});
+  if(waterOn()){var out=[],since=0,ev=waterEvery();segs.forEach(function(sg){if((sg.k==='_set'||sg.role==='Cooldown')&&since>=ev){out.push({k:'_water',role:'Water break',d:waterSec()});since=0;}out.push(sg);since+=sg.d;});segs=out;}
+  var t=0;segs.forEach(function(x){x.start=t;t+=x.d;});return{segs:segs,total:t};}
+var ROLES=['Warm-up','Skill 1','Skill 2','Skill 3','Game','Cooldown'];
+function eTotal(){var r=segsOf(eParts);$('etot').textContent='Lesson length: '+fmt(r.total)+' (with get-set'+(waterOn()?' and water breaks':'')+') · Time available: '+fmt(lAvail());}
+function eDraw(){var box=$('erows');box.innerHTML='';
+  eParts.forEach(function(p,i){var row=document.createElement('div');row.className='witem';row.style.alignItems='flex-end';
+    function fld(lbl,el,grow){var l=document.createElement('label');l.className='fld'+(grow?' grow':'');var sp=document.createElement('span');sp.textContent=lbl;l.appendChild(sp);l.appendChild(el);return l;}
+    var rs=document.createElement('select');rs.className='csel';rs.id='er-'+i;ROLES.forEach(function(r){var o=document.createElement('option');o.value=r;o.textContent=r;rs.appendChild(o);});if(ROLES.indexOf(p.role)<0){var o2=document.createElement('option');o2.value=p.role;o2.textContent=p.role;rs.appendChild(o2);}rs.value=p.role;rs.addEventListener('change',function(){p.role=rs.value;});
+    var as=document.createElement('select');as.className='csel';as.id='ea-'+i;as.style.width='100%';
+    Object.keys(UNITS).forEach(function(u){var og=document.createElement('optgroup');og.label=UNITS[u];Object.keys(ACT).filter(function(k){return ACT[k][1]===u&&ACT[k][2].split(' ').indexOf(band())>=0;}).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=ACT[k][0]+(aOk(k)?'':' (check equipment)');og.appendChild(o);});if(og.children.length)as.appendChild(og);});
+    as.value=p.k;as.addEventListener('change',function(){p.k=as.value;});
+    var mn=document.createElement('input');mn.type='number';mn.min=1;mn.max=40;mn.step=0.5;mn.id='em-'+i;mn.value=p.d/60;mn.style.cssText='width:90px;font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px';
+    mn.addEventListener('change',function(){var v=Math.max(1,Math.min(40,parseFloat(mn.value)||5));p.d=Math.round(v*2)*30;mn.value=p.d/60;eTotal();});
+    function b(t,lab,fn,dis){var x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-label',lab);x.disabled=!!dis;x.addEventListener('click',fn);return x;}
+    row.appendChild(fld('Part',rs));row.appendChild(fld('Activity',as,true));row.appendChild(fld('Minutes',mn));
+    row.appendChild(b('Up','Move part '+(i+1)+' up',function(){var t=eParts[i-1];eParts[i-1]=p;eParts[i]=t;eDraw();},i===0));
+    row.appendChild(b('Down','Move part '+(i+1)+' down',function(){var t=eParts[i+1];eParts[i+1]=p;eParts[i]=t;eDraw();},i===eParts.length-1));
+    row.appendChild(b('How to','How to do '+ACT[p.k][0],function(){showHow(p.k);}));
+    row.appendChild(b('Remove','Remove part '+(i+1),function(){eParts.splice(i,1);eDraw();},eParts.length<2));
+    box.appendChild(row);});
+  eTotal();eList();}
+function eList(){var box=$('elist');box.innerHTML='';if(!eSaved.length){var e=document.createElement('p');e.textContent='No saved lessons yet.';box.appendChild(e);return;}
+  eSaved.forEach(function(L,i){var row=document.createElement('div');row.className='witem';var tx=document.createElement('div');tx.className='wtxt';var nb=document.createElement('b');nb.textContent=String(L.name||'Lesson').slice(0,40);var ds=document.createElement('span');ds.textContent=(L.parts||[]).filter(function(p){return ACT[p.k];}).map(function(p){return ACT[p.k][0];}).join(', ');tx.appendChild(nb);tx.appendChild(ds);
+    var ld=document.createElement('button');ld.type='button';ld.textContent='Load';ld.addEventListener('click',function(){eParts=(L.parts||[]).filter(function(p){return ACT[p.k];}).map(function(p){return{k:p.k,role:String(p.role||'Skill 1').slice(0,20),d:Math.max(60,Math.min(2400,+p.d||300))};});if(L.unit&&UNITS[L.unit])lUnit=L.unit;$('ename').value=L.name||'';eDraw();$('emsg').textContent='Loaded "'+(L.name||'Lesson')+'". Press Use this lesson.';});
+    var dl=document.createElement('button');dl.type='button';dl.textContent='Delete';dl.addEventListener('click',function(){if(!dl.dataset.sure){dl.dataset.sure='1';dl.textContent='Confirm delete';return;}eSaved.splice(i,1);try{localStorage.setItem('peb_lessons_saved',JSON.stringify(eSaved));}catch(err){}eList();});
+    row.appendChild(tx);row.appendChild(ld);row.appendChild(dl);box.appendChild(row);});}
+$('ledit').addEventListener('click',function(){if(!lesson)buildLesson();if(lRun){lRun=false;lLabel();}eParts=partsOf(lesson);$('ename').value='';$('emsg').textContent='';eDraw();$('edlg').hidden=false;$('eapply').focus();});
+$('eadd').addEventListener('click',function(){var k=pick(lUnit,1,eParts.map(function(p){return p.k;}))[0]||Object.keys(ACT).filter(aOk)[0];var ci=eParts.length&&eParts[eParts.length-1].role==='Cooldown'?eParts.length-1:eParts.length;eParts.splice(ci,0,{k:k,role:'Skill '+Math.min(3,ci),d:300});eDraw();});
+$('efit').addEventListener('click',function(){var target=lAvail(),cur=segsOf(eParts).total,flex=eParts.filter(function(p){return p.role!=='Warm-up'&&p.role!=='Cooldown';});if(!flex.length)return;var fd=flex.reduce(function(a,p){return a+p.d;},0),extra=target-cur;flex.forEach(function(p){p.d=Math.max(60,Math.round((p.d+extra*p.d/fd)/30)*30);});eDraw();});
+$('esave').addEventListener('click',function(){var nm=($('ename').value||todayName()).slice(0,40);eSaved=eSaved.filter(function(L){return L.name!==nm;});eSaved.unshift({name:nm,unit:lUnit,parts:eParts.map(function(p){return{k:p.k,role:p.role,d:p.d};}),saved:Date.now()});eSaved=eSaved.slice(0,50);try{localStorage.setItem('peb_lessons_saved',JSON.stringify(eSaved));$('emsg').textContent='Saved "'+nm+'".';}catch(err){$('emsg').textContent='Could not save.';}eList();});
+$('ecancel').addEventListener('click',function(){$('edlg').hidden=true;$('ledit').focus();});
+$('eapply').addEventListener('click',function(){var r=segsOf(eParts);lesson.segs=r.segs;lesson.total=r.total;lesson.unit=lUnit;lE=0;lRun=false;lDone=false;lLast=-1;lDraw();$('edlg').hidden=true;$('ledit').focus();});
+$('step').addEventListener('click',function(){var st=STEPS[idxAt(elapsed())];if(!st||done)return;var nm=st.t,anim=st.m==='spread'?'dribble':st.m==='pairs'?'pass':st.m==='stations'?'shoot':st.m==='ladder'||st.m==='sprint'?'run':st.m==='water'?'walk':st.m==='huddle'?'walk':nm;showHowRaw(nm,BLOCKS[st.b].name,cueFor(st)||'Get to your spot and get ready.',anim);});
+$('step').setAttribute('title','Tap for how to do it');
+$('cgrid').addEventListener('click',function(ev){var card=ev.target.closest&&ev.target.closest('.cst');if(!card)return;var i=+card.id.replace('cst-','');var k=cSt[i];if(!k||!EX[k])return;showHowRaw(EX[k][0],'Station '+(i+1)+' · '+CATNAME[EX[k][2]],EX[k][1],EX[k][0]);});
 /* ---------- sub mode ---------- */
 $('subexit').addEventListener('click',function(){var b=this;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to exit';setTimeout(function(){delete b.dataset.sure;b.textContent='Exit sub mode';},3000);return;}document.body.classList.remove('sub');try{history.replaceState(null,'',location.pathname);}catch(err){}delete b.dataset.sure;b.textContent='Exit sub mode';});
 /* ---------- music ---------- */

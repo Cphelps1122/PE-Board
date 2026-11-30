@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fitness tests · PE Class Board</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<title>Fitness tests · Prep Duty</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg width='48' height='48' viewBox='0 0 48 48' aria-hidden='true' style='flex:none'><path d='M15 6H8v36h7M33 6h7v36h-7' stroke='%230211D9' stroke-width='5' fill='none' stroke-linejoin='round'/><path d='M16 25l6 6 11-13' stroke='%23E2081E' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
-:root{--ground:#0b0b0c;--panel:#1d1d20;--ink:#fff;--muted:#b9b9bf;--accent:#ff3b3b;--fill:#c8102e;--line:#3a3a40;--good:#4ade80;--display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow',Arial,sans-serif;color-scheme:dark}
+:root{--ground:#ffffff;--panel:#F3F5FB;--ink:#0B1020;--muted:#4A5063;--accent:#E2081E;--fill:#0211D9;--line:#D6DBE8;--good:#15803D;--display:'IBM Plex Sans',Arial,sans-serif;--body:'IBM Plex Sans',Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--ground);color:var(--ink);font-family:var(--body);line-height:1.45}
 .wrap{width:min(1000px,100% - 32px);margin:0 auto;padding:16px 0 40px}
 nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px}
@@ -27,11 +28,19 @@ td input{min-height:38px;max-width:120px}
 .up{color:var(--good);font-weight:700}.down{color:var(--accent);font-weight:700}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
 .msg{min-height:20px;font-size:14px;color:var(--muted)}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 24px 'IBM Plex Sans',Arial,sans-serif;letter-spacing:-.01em;text-transform:none}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E;margin-left:-8px}.brand span{color:inherit}
+.brand span{color:unset}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E}
+h1,h2,.tile b{text-transform:none!important;letter-spacing:-.01em}
+.btn.ghost,a.btn.ghost{color:var(--ink)!important}
+a.brand,.brand{text-transform:none!important;font-family:'IBM Plex Sans',Arial,sans-serif!important;font-size:24px!important}
+.tile.main,.tile.main b,.tile.main span{color:#fff!important}
+button.primary,.btn.primary,button[type=submit]{color:#fff!important}
+.btn:not(.ghost),.btn.primary,button.primary,button[type=submit],.tile.main,.tile.main *,.scband,.scband *{color:#fff!important;font-weight:700!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav><a class="brand" href="home.html">PE <span>Class Board</span></a><a class="btn" href="home.html">Home</a></nav>
+<nav><a class="brand" href="home.html" aria-label="Prep Duty home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M15 6H8v36h7M33 6h7v36h-7" stroke="#0211D9" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M16 25l6 6 11-13" stroke="#E2081E" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bp">Prep</span><span class="bd">Duty</span></a><a class="btn" href="home.html">Home</a></nav>
 <h1>Fitness tests</h1>
 <p class="muted">Record each student's score in the fall and again in the spring. The board shows who improved and prints a report. Tip: use first names and a last initial, not full names.</p>
 <div class="row">
@@ -50,7 +59,7 @@ td input{min-height:38px;max-width:120px}
   <p class="muted" id="tnote"></p>
   <table><thead><tr><th>Student</th><th id="colIn">Score</th><th>Fall</th><th>Spring</th><th>Change</th></tr></thead><tbody id="rows"></tbody></table>
   <p class="msg" id="avg"></p>
-  <div class="bar"><button class="primary" id="print" type="button">Print progress report</button></div>
+  <div class="bar"><button class="primary" id="print" type="button">Print progress report</button><button id="csv" type="button">Download scores (CSV)</button></div>
 </div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -92,6 +101,10 @@ $('print').addEventListener('click',function(){var c=cls(),w=window.open('','_bl
   var head='<tr><th>Student</th>'+Object.keys(TESTS).map(function(t){return '<th>'+TESTS[t].n+'<br><small>fall → spring</small></th>';}).join('')+'</tr>';
   var rows=c.students.map(function(nm){return '<tr><td>'+esc(nm)+'</td>'+Object.keys(TESTS).map(function(t){var sc=c.scores[t]||{fall:{},spring:{}},f=sc.fall[nm],s=sc.spring[nm],ch=change(f,s,t);return '<td>'+show(f,t)+' → '+show(s,t)+(ch.c?' <b style="color:'+(ch.c==='up'?'#15803d':'#b91c1c')+'">'+ch.txt+'</b>':'')+'</td>';}).join('')+'</tr>';}).join('');
   w.document.write('<!DOCTYPE html><title>Fitness report</title><style>body{font:13px Arial;margin:28px;color:#111}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px;text-align:left;vertical-align:top}th{background:#eee}</style><h1>Fitness progress: '+esc($('per').value)+'</h1><p>'+new Date().toLocaleDateString()+'</p><table>'+head+rows+'</table><script>print()<\/script>');w.document.close();});
+$('csv').addEventListener('click',function(){var c=cls(),rows=[['Student'].concat([].concat.apply([],Object.keys(TESTS).map(function(t){return[TESTS[t].n+' fall',TESTS[t].n+' spring'];})))];
+  c.students.forEach(function(nm){rows.push([nm].concat([].concat.apply([],Object.keys(TESTS).map(function(t){var sc=c.scores[t]||{fall:{},spring:{}};return[show(sc.fall[nm],t).replace('—',''),show(sc.spring[nm],t).replace('—','')];}))));});
+  var csv=rows.map(function(r){return r.map(function(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='fitness-'+$('per').value.replace(/[^A-Za-z0-9]+/g,'-')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);});
 PEB.start(function(){load();fill();rosterBox();draw();var ns=document.createElement('script');ns.src='nav.js';document.body.appendChild(ns);});
 })();
 </script>

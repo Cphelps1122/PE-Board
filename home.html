@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Home · PE Class Board</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<title>Home · Prep Duty</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg width='48' height='48' viewBox='0 0 48 48' aria-hidden='true' style='flex:none'><path d='M15 6H8v36h7M33 6h7v36h-7' stroke='%230211D9' stroke-width='5' fill='none' stroke-linejoin='round'/><path d='M16 25l6 6 11-13' stroke='%23E2081E' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
-:root{--ground:#0b0b0c;--panel:#1d1d20;--ink:#fff;--muted:#b9b9bf;--accent:#ff3b3b;--fill:#c8102e;--line:#3a3a40;--display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow',Arial,sans-serif;color-scheme:dark}
+:root{--ground:#ffffff;--panel:#F3F5FB;--ink:#0B1020;--muted:#4A5063;--accent:#E2081E;--fill:#0211D9;--line:#D6DBE8;--good:#15803D;--display:'IBM Plex Sans',Arial,sans-serif;--body:'IBM Plex Sans',Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:var(--ground);color:var(--ink);font-family:var(--body);line-height:1.45}
 .wrap{width:min(1000px,100% - 32px);margin:0 auto;padding:16px 0 40px}
@@ -43,11 +44,19 @@ td input,td select{min-height:40px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
 @media (max-width:760px){.grid2{grid-template-columns:1fr}}
 [hidden]{display:none!important}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 24px 'IBM Plex Sans',Arial,sans-serif;letter-spacing:-.01em;text-transform:none}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E;margin-left:-8px}.brand span{color:inherit}
+.brand span{color:unset}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E}
+h1,h2,.tile b{text-transform:none!important;letter-spacing:-.01em}
+.btn.ghost,a.btn.ghost{color:var(--ink)!important}
+a.brand,.brand{text-transform:none!important;font-family:'IBM Plex Sans',Arial,sans-serif!important;font-size:24px!important}
+.tile.main,.tile.main b,.tile.main span{color:#fff!important}
+button.primary,.btn.primary,button[type=submit]{color:#fff!important}
+.btn:not(.ghost),.btn.primary,button.primary,button[type=submit],.tile.main,.tile.main *,.scband,.scband *{color:#fff!important;font-weight:700!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav><a class="brand" href="home.html">PE <span>Class Board</span></a><button id="signout" type="button">Sign out</button></nav>
+<nav><a class="brand" href="home.html" aria-label="Prep Duty home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M15 6H8v36h7M33 6h7v36h-7" stroke="#0211D9" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M16 25l6 6 11-13" stroke="#E2081E" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bp">Prep</span><span class="bd">Duty</span></a><button id="signout" type="button">Sign out</button></nav>
 <p id="loading" class="muted">Loading your profile...</p>
 
 <!-- ================= SETUP WIZARD ================= -->
@@ -122,7 +131,9 @@ td input,td select{min-height:40px}
   </div>
   <div class="grid2">
     <div><h2>Today's periods</h2><div class="sched" id="sched"></div></div>
-    <div><h2>Your profile</h2><div class="card" style="gap:8px;padding:18px"><div id="prof" style="display:flex;flex-direction:column;gap:6px"></div><button id="edit" type="button">Edit profile and settings</button></div></div>
+    <div><h2>Your profile</h2><div class="card" style="gap:8px;padding:18px"><div id="prof" style="display:flex;flex-direction:column;gap:6px"></div><button id="edit" type="button">Edit profile and settings</button><button id="dl" type="button">Download my data</button><button id="delacct" type="button">Delete my account</button>
+      <div id="delbox" hidden style="display:flex;flex-direction:column;gap:8px"><p class="muted" style="font-size:14px">This deletes your account and everything saved to it: profile, lessons, workouts, circuits and fitness scores. It can't be undone. Type DELETE to confirm.</p><input id="deltxt" aria-label="Type DELETE to confirm" autocomplete="off"><button id="delgo" type="button" style="background:#E2081E;border-color:#E2081E;color:#fff;font-weight:700">Delete everything</button><p class="msg" id="delmsg" role="status"></p></div>
+      <p class="muted" style="font-size:13px"><a href="privacy.html" style="color:var(--fill)">Privacy</a> · <a href="terms.html" style="color:var(--fill)">Terms</a></p></div></div>
   </div>
 </section>
 </div>
@@ -136,7 +147,7 @@ td input,td select{min-height:40px}
 var $=function(i){return document.getElementById(i);};
 var STATES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
 var BANDS={k2:'K-2','35':'3-5','68':'6-8'};
-var EQ={ball:'Playground balls',bb:'Basketballs',sb:'Soccer balls',vb:'Volleyballs or beach balls',cone:'Cones',spot:'Poly spots',hoop:'Hula hoops',rope:'Jump ropes',long:'Long ropes',beanbag:'Beanbags',scarf:'Scarves',pinnie:'Pinnies',noodle:'Pool noodles',net:'Net or rope line'};
+var EQ={stick:'Hockey sticks',chute:'Parachute',disc:'Frisbees or discs',ball:'Playground balls',bb:'Basketballs',sb:'Soccer balls',vb:'Volleyballs or beach balls',cone:'Cones',spot:'Poly spots',hoop:'Hula hoops',rope:'Jump ropes',long:'Long ropes',beanbag:'Beanbags',scarf:'Scarves',pinnie:'Pinnies',noodle:'Pool noodles',net:'Net or rope line'};
 function get(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function hm(t){var a=t.split(':');return(+a[0])*60+(+a[1]);}
@@ -154,7 +165,7 @@ function stdNote(){var st=$('pstate').value;$('stdnote').textContent=!st?'':st==
 $('pstate').addEventListener('change',stdNote);
 function drawBands(){var b=$('bands');b.innerHTML='';Object.keys(BANDS).forEach(function(k){var l=document.createElement('label');l.className='chk';var c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=(prof.bands||['68']).indexOf(k)>=0;l.appendChild(c);l.appendChild(document.createTextNode('Grades '+BANDS[k]));b.appendChild(l);});}
 function myBands(){return[].slice.call(document.querySelectorAll('#bands input:checked')).map(function(c){return c.value;});}
-function drawEquip(){var eq=get('peb_equip',{}),b=$('equip');b.innerHTML='';Object.keys(EQ).forEach(function(k){var l=document.createElement('label');l.className='chk';var c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=eq[k]!==false;l.appendChild(c);l.appendChild(document.createTextNode(EQ[k]));b.appendChild(l);});}
+function drawEquip(){var eq=get('peb_equip',{}),b=$('equip');b.innerHTML='';Object.keys(EQ).forEach(function(k){var l=document.createElement('label');l.className='chk';var c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=eq[k]===undefined?!/^(stick|chute|disc)$/.test(k):eq[k]!==false;l.appendChild(c);l.appendChild(document.createTextNode(EQ[k]));b.appendChild(l);});}
 function drawPer(){var tb=document.querySelector('#ptable tbody');tb.innerHTML='';$('ptable').hidden=!per.length;$('addper').textContent=per.length?'Add a period':'Add periods by hand';var bs=myBands();if(!bs.length)bs=['68'];
   per.forEach(function(p,i){var tr=document.createElement('tr');
     function cell(el){var td=document.createElement('td');td.appendChild(el);tr.appendChild(td);}
@@ -206,6 +217,11 @@ function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();retur
   var w=prof.water||{},eq=get('peb_equip',{}),ne=Object.keys(EQ).filter(function(k){return eq[k]!==false;}).length;
   $('prof').innerHTML='';[['Name',prof.name||'—'],['School',prof.school||'—'],['State',STATES[prof.state]||'—'],['Standards',prof.state==='TX'?'Texas PE TEKS':'SHAPE America National PE Standards'],['Grades',(prof.bands||[]).map(function(b){return BANDS[b];}).join(', ')||'—'],['Equipment',ne+' of '+Object.keys(EQ).length+' types'],['Water breaks',w.on?'Every '+w.every+' min, '+(w.sec>=60?(w.sec/60)+' min':w.sec+' sec'):'Off']].forEach(function(r){var d=document.createElement('div');d.innerHTML='<span class="muted">'+r[0]+':</span> '+esc(r[1]);$('prof').appendChild(d);});}
 $('edit').addEventListener('click',openWizard);
+$('dl').addEventListener('click',function(){var out={exported:new Date().toISOString(),email:user&&user.email||'',data:{}};Object.keys(localStorage).forEach(function(k){if(/^peb_/.test(k)&&k!=='peb_uid'&&k!=='peb_room'){var v=localStorage.getItem(k);try{out.data[k.replace(/^peb_/,'')]=JSON.parse(v);}catch(e){out.data[k.replace(/^peb_/,'')]=v;}}});
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='prep-duty-my-data.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);});
+$('delacct').addEventListener('click',function(){$('delbox').hidden=false;$('deltxt').focus();});
+$('delgo').addEventListener('click',function(){if($('deltxt').value.trim()!=='DELETE'){$('delmsg').textContent='Type DELETE in capitals to confirm.';return;}var u=firebase.auth().currentUser;if(!u)return;$('delgo').disabled=true;$('delmsg').textContent='Deleting...';
+  firebase.database().ref('users/'+u.uid).remove().then(function(){return u.delete();}).then(function(){Object.keys(localStorage).forEach(function(k){if(/^peb_/.test(k))localStorage.removeItem(k);});location.replace('index.html');},function(er){$('delgo').disabled=false;$('delmsg').className='msg err';$('delmsg').textContent=er&&er.code==='auth/requires-recent-login'?'For safety, sign out, sign back in, then delete again.':'Could not delete. Try again.';});});
 $('signout').addEventListener('click',function(){PEB.signOut();});
 PEB.start(function(u){user=u;$('loading').hidden=true;openDash();if(location.hash==='#edit'){try{history.replaceState(null,'',location.pathname);}catch(e){}openWizard();}});
 })();

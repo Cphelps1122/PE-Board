@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sign in · PE Class Board</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<title>Sign in · Prep Duty</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg width='48' height='48' viewBox='0 0 48 48' aria-hidden='true' style='flex:none'><path d='M15 6H8v36h7M33 6h7v36h-7' stroke='%230211D9' stroke-width='5' fill='none' stroke-linejoin='round'/><path d='M16 25l6 6 11-13' stroke='%23E2081E' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
-:root{--ground:#0b0b0c;--panel:#1d1d20;--ink:#fff;--muted:#b9b9bf;--accent:#ff3b3b;--fill:#c8102e;--line:#3a3a40;--display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow',Arial,sans-serif;color-scheme:dark}
+:root{--ground:#ffffff;--panel:#F3F5FB;--ink:#0B1020;--muted:#4A5063;--accent:#E2081E;--fill:#0211D9;--line:#D6DBE8;--good:#15803D;--display:'IBM Plex Sans',Arial,sans-serif;--body:'IBM Plex Sans',Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--ground);color:var(--ink);font-family:var(--body);display:flex;align-items:center;justify-content:center;padding:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;width:min(420px,100%);display:flex;flex-direction:column;gap:14px}
 a.brand{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:22px;color:var(--ink);text-decoration:none}a.brand span{color:var(--accent)}
@@ -18,11 +19,19 @@ button{font:700 17px var(--body);color:#fff;background:var(--fill);border:0;bord
 .link{background:none;color:var(--muted);font-weight:600;font-size:15px;min-height:40px;text-decoration:underline}
 .msg{min-height:20px;font-size:14px;color:var(--muted)}.msg.err{color:var(--accent)}
 [hidden]{display:none!important}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 24px 'IBM Plex Sans',Arial,sans-serif;letter-spacing:-.01em;text-transform:none}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E;margin-left:-8px}.brand span{color:inherit}
+.brand span{color:unset}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E}
+h1,h2,.tile b{text-transform:none!important;letter-spacing:-.01em}
+.btn.ghost,a.btn.ghost{color:var(--ink)!important}
+a.brand,.brand{text-transform:none!important;font-family:'IBM Plex Sans',Arial,sans-serif!important;font-size:24px!important}
+.tile.main,.tile.main b,.tile.main span{color:#fff!important}
+button.primary,.btn.primary,button[type=submit]{color:#fff!important}
+.btn:not(.ghost),.btn.primary,button.primary,button[type=submit],.tile.main,.tile.main *,.scband,.scband *{color:#fff!important;font-weight:700!important}
 </style>
 </head>
 <body>
 <main class="card">
-  <a class="brand" href="index.html">PE <span>Class Board</span></a>
+  <a class="brand" href="index.html" aria-label="Prep Duty home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M15 6H8v36h7M33 6h7v36h-7" stroke="#0211D9" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M16 25l6 6 11-13" stroke="#E2081E" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bp">Prep</span><span class="bd">Duty</span></a>
   <h1 id="title">Sign in</h1>
   <form id="f" novalidate style="display:flex;flex-direction:column;gap:14px">
     <label id="nameRow" hidden>Your name<input id="name" autocomplete="name" maxlength="60"></label>
@@ -31,6 +40,7 @@ button{font:700 17px var(--body);color:#fff;background:var(--fill);border:0;bord
     <button id="go" type="submit">Sign in</button>
   </form>
   <p class="msg" id="msg" role="status"></p>
+  <p id="agree" style="margin:0;font-size:13px;color:var(--muted)" hidden>By creating an account you agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy policy</a>.</p>
   <button class="link" id="swap" type="button">New here? Create an account</button>
   <button class="link" id="forgot" type="button">Forgot password?</button>
 </main>
@@ -42,7 +52,7 @@ firebase.initializeApp({apiKey:"AIzaSyBGSSOSxSeFEngS64Gm4adlu9mwzdvINds",authDom
 var $=function(i){return document.getElementById(i);},mode=/#signup/.test(location.hash)?'up':'in',auth=firebase.auth();
 var ERR={'auth/invalid-email':'That email doesn\'t look right.','auth/email-already-in-use':'There is already an account with that email. Sign in instead.','auth/weak-password':'Use at least 6 characters for the password.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account with that email.','auth/too-many-requests':'Too many tries. Wait a minute and try again.','auth/network-request-failed':'No internet connection.','auth/operation-not-allowed':'Sign-ups are not turned on yet.'};
 function msg(t,err){$('msg').textContent=t;$('msg').className='msg'+(err?' err':'');}
-function view(){var up=mode==='up',re=mode==='reset';$('title').textContent=up?'Create your account':re?'Reset password':'Sign in';$('nameRow').hidden=!up;$('pwRow').hidden=re;$('go').textContent=up?'Create account':re?'Send reset email':'Sign in';$('swap').textContent=up||re?'Have an account? Sign in':'New here? Create an account';$('forgot').hidden=mode!=='in';$('pw').autocomplete=up?'new-password':'current-password';msg('');}
+function view(){var up=mode==='up',re=mode==='reset';$('title').textContent=up?'Create your account':re?'Reset password':'Sign in';$('nameRow').hidden=!up;$('pwRow').hidden=re;$('go').textContent=up?'Create account':re?'Send reset email':'Sign in';$('swap').textContent=up||re?'Have an account? Sign in':'New here? Create an account';$('forgot').hidden=mode!=='in';$('agree').hidden=mode!=='up';$('pw').autocomplete=up?'new-password':'current-password';msg('');}
 $('swap').addEventListener('click',function(){mode=mode==='in'?'up':'in';view();});
 $('forgot').addEventListener('click',function(){mode='reset';view();});
 $('f').addEventListener('submit',function(e){e.preventDefault();var em=$('email').value.trim(),pw=$('pw').value;$('go').disabled=true;msg('Working...');

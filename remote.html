@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PE Board Remote</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<title>Prep Duty Remote</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg width='48' height='48' viewBox='0 0 48 48' aria-hidden='true' style='flex:none'><path d='M15 6H8v36h7M33 6h7v36h-7' stroke='%230211D9' stroke-width='5' fill='none' stroke-linejoin='round'/><path d='M16 25l6 6 11-13' stroke='%23E2081E' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
-:root{--ground:#0b0b0c;--panel:#1d1d20;--ink:#fff;--muted:#b9b9bf;--accent:#ff3b3b;--fill:#c8102e;--line:#3a3a40;--display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow',Arial,sans-serif;color-scheme:dark}
+:root{--ground:#ffffff;--panel:#F3F5FB;--ink:#0B1020;--muted:#4A5063;--accent:#E2081E;--fill:#0211D9;--line:#D6DBE8;--good:#15803D;--display:'IBM Plex Sans',Arial,sans-serif;--body:'IBM Plex Sans',Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:var(--ground);color:var(--ink);font-family:var(--body);display:flex;flex-direction:column;gap:12px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 h1{margin:0;font-family:var(--display);text-transform:uppercase;font-size:28px;color:var(--accent)}
@@ -24,12 +25,20 @@ button.primary{background:var(--fill);border-color:var(--fill);font-weight:700}
 input{font:700 40px var(--display);letter-spacing:.15em;text-transform:uppercase;text-align:center;color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:10px;min-height:72px;width:100%}
 p{margin:0;color:var(--muted);font-size:15px;line-height:1.4}
 [hidden]{display:none!important}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 24px 'IBM Plex Sans',Arial,sans-serif;letter-spacing:-.01em;text-transform:none}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E;margin-left:-8px}.brand span{color:inherit}
+.brand span{color:unset}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E}
+h1,h2,.tile b{text-transform:none!important;letter-spacing:-.01em}
+.btn.ghost,a.btn.ghost{color:var(--ink)!important}
+a.brand,.brand{text-transform:none!important;font-family:'IBM Plex Sans',Arial,sans-serif!important;font-size:24px!important}
+.tile.main,.tile.main b,.tile.main span{color:#fff!important}
+button.primary,.btn.primary,button[type=submit]{color:#fff!important}
+.btn:not(.ghost),.btn.primary,button.primary,button[type=submit],.tile.main,.tile.main *,.scband,.scband *{color:#fff!important;font-weight:700!important}
 </style>
 </head>
 <body>
-<div class="head"><h1>PE Board Remote</h1><button id="change" type="button" style="min-height:44px;font-size:15px" hidden>Change code</button></div>
+<div class="head"><h1 style="display:flex;align-items:center;gap:8px;font-size:22px;color:var(--ink)"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M15 6H8v36h7M33 6h7v36h-7" stroke="#0211D9" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M16 25l6 6 11-13" stroke="#E2081E" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#0211D9">Prep</span><span style="color:#E2081E;margin-left:-8px">Duty</span><span style="color:var(--muted);font-weight:600;margin-left:4px">Remote</span></h1><button id="change" type="button" style="min-height:44px;font-size:15px" hidden>Change code</button></div>
 <section id="join" class="card" style="gap:12px">
-  <p>Open the board on the gym computer and press <b style="color:#fff">Phone remote</b>. Type the 5-letter code it shows.</p>
+  <p>Open the board on the gym computer and press <b style="color:var(--ink)">Phone remote</b>. Type the 5-letter code it shows.</p>
   <label for="code" style="font-weight:600">Board code</label>
   <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
   <button class="primary" id="go" type="button">Connect</button>

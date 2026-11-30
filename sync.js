@@ -1,4 +1,4 @@
-/* Shared sign-in + cloud sync for PE Class Board pages. Needs firebase app, auth and database compat scripts loaded first. */
+/* Shared sign-in + cloud sync for Prep Duty pages. Needs firebase app, auth and database compat scripts loaded first. */
 window.PEB=(function(){
   var FB={apiKey:"AIzaSyBGSSOSxSeFEngS64Gm4adlu9mwzdvINds",authDomain:"pe-board-12745.firebaseapp.com",databaseURL:"https://pe-board-12745-default-rtdb.firebaseio.com",projectId:"pe-board-12745",appId:"1:88383181416:web:c530c128074c7c7411e1dd"};
   if(!firebase.apps.length)firebase.initializeApp(FB);
