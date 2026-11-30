@@ -103,13 +103,16 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
     </div>
 
     <div data-step="5" hidden>
-      <h2>Water breaks</h2>
+      <h2>Water breaks and pacing</h2>
       <p class="muted">Build water breaks into every workout, circuit and lesson automatically.</p>
       <label class="chk"><input type="checkbox" id="won" checked> Add water breaks</label>
       <div class="row">
         <label class="f">Every<select id="wevery"><option value="10">10 minutes</option><option value="15" selected>15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></label>
         <label class="f">Break length<select id="wsec"><option value="45">45 seconds</option><option value="60" selected>1 minute</option><option value="90">1.5 minutes</option><option value="120">2 minutes</option></select></label>
       </div>
+      <h2 style="margin-top:18px">Class pacing</h2>
+      <label class="chk"><input type="checkbox" id="pace" checked> Stretch or shrink each part of the lesson to fit the time left in class</label>
+      <p class="muted" style="margin:0">When on, every activity speeds up or slows down so the lesson ends right at your stop time, even after a late start or a pause. Get-set time and water breaks stay the same length. Turn it off to keep every part at its planned minutes.</p>
     </div>
 
     <p class="msg" id="wmsg" role="status"></p>
@@ -199,10 +202,10 @@ function openWizard(){prof=get('peb_profile',{});var sn='';try{sn=localStorage.g
   var sv=get('peb_practiceBoardPeriods',null);per=sv&&sv.p?sv.p.map(function(p){return{name:p.name,start:p.start||'',end:p.end||'',n:p.n||30,band:gv(p.grade||p.band),bandSet:1};}):[];
   $('bell').value=per.filter(function(p){return p.start&&p.end;}).map(function(p){return p.name+' '+p.start+' - '+p.end;}).join('\n');
   if(sv){$('pdress').value=sv.dress!=null?sv.dress:6;$('pballs').value=sv.b||15;}
-  var w=prof.water||{on:true,every:15,sec:60};$('won').checked=!!w.on;$('wevery').value=String(w.every||15);$('wsec').value=String(w.sec||60);
+  var w=prof.water||{on:true,every:15,sec:60};$('pace').checked=prof.pace!==false;$('won').checked=!!w.on;$('wevery').value=String(w.every||15);$('wsec').value=String(w.sec||60);
   $('dash').hidden=true;$('wiz').hidden=false;show(1);}
 function finish(){var D=INV.get();[].forEach.call(document.querySelectorAll('#equip input'),function(c){var it=D.items.filter(function(x){return x.id===c.dataset.id;})[0];if(it)it.have=c.value===''?null:Math.max(0,Math.min(9999,parseInt(c.value,10)||0));});INV.save(D);var bbc=INV.counts(D).count.bb;if(bbc)$('pballs').value=Math.min(60,bbc);
-  prof={done:true,name:$('pname').value.trim().slice(0,60),school:$('pschool').value.trim().slice(0,80),state:$('pstate').value,bands:myBands(),water:{on:$('won').checked,every:+$('wevery').value,sec:+$('wsec').value}};
+  prof={done:true,name:$('pname').value.trim().slice(0,60),school:$('pschool').value.trim().slice(0,80),state:$('pstate').value,bands:myBands(),water:{on:$('won').checked,every:+$('wevery').value,sec:+$('wsec').value},pace:$('pace').checked};
   var old=get('peb_practiceBoardPeriods',{})||{};
   put('peb_profile',prof);
   put('peb_practiceBoardPeriods',{p:per.map(function(p){return{name:p.name,n:p.n,grade:p.band,band:bandOf(p.band),start:p.start,end:p.end};}),a:0,b:Math.max(1,Math.min(60,parseInt($('pballs').value,10)||15)),l:old.l||60,auto:true,dress:Math.max(0,Math.min(20,parseInt($('pdress').value,10)||0))});
@@ -218,7 +221,7 @@ function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();retur
   (sv.p||[]).forEach(function(p){var d=document.createElement('div'),on=p.start&&p.end&&t>=hm(p.start)&&t<hm(p.end);d.className='per'+(on?' now':'');
     d.innerHTML='<div>'+esc(p.name)+(on?' <span style="color:var(--accent)">· now</span>':'')+'</div><span>'+(p.start?clock(p.start)+'–'+clock(p.end)+' · ':'')+gl(p.grade||p.band)+' · '+p.n+' students</span>';box.appendChild(d);});
   var w=prof.water||{},eq=get('peb_equip',{}),ne=Object.keys(EQ).filter(function(k){return eq[k]!==false;}).length;
-  $('prof').innerHTML='';[['Name',prof.name||'—'],['School',prof.school||'—'],['State',STATES[prof.state]||'—'],['Standards',prof.state==='TX'?'Texas PE TEKS':'SHAPE America National PE Standards'],['Grades',(prof.bands||[]).map(gv).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(x,y){return(x==='K'?0:+x)-(y==='K'?0:+y);}).map(function(v){return v==='K'?'K':v;}).join(', ')||'—'],['Equipment',(function(){var D=INV.get(),c=D.items.filter(function(it){return it.have!=null;}).length,o=D.items.filter(function(it){return INV.toOrder(it)>0;}).length;return D.items.length+' items, '+c+' counted'+(o?', '+o+' to order':'');})()],['Water breaks',w.on?'Every '+w.every+' min, '+(w.sec>=60?(w.sec/60)+' min':w.sec+' sec'):'Off']].forEach(function(r){var d=document.createElement('div');d.innerHTML='<span class="muted">'+r[0]+':</span> '+esc(r[1]);$('prof').appendChild(d);});}
+  $('prof').innerHTML='';[['Name',prof.name||'—'],['School',prof.school||'—'],['State',STATES[prof.state]||'—'],['Standards',prof.state==='TX'?'Texas PE TEKS':'SHAPE America National PE Standards'],['Grades',(prof.bands||[]).map(gv).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(x,y){return(x==='K'?0:+x)-(y==='K'?0:+y);}).map(function(v){return v==='K'?'K':v;}).join(', ')||'—'],['Equipment',(function(){var D=INV.get(),c=D.items.filter(function(it){return it.have!=null;}).length,o=D.items.filter(function(it){return INV.toOrder(it)>0;}).length;return D.items.length+' items, '+c+' counted'+(o?', '+o+' to order':'');})()],['Class pacing',prof.pace===false?'Off: parts keep their planned minutes':'On: parts fit the time left in class'],['Water breaks',w.on?'Every '+w.every+' min, '+(w.sec>=60?(w.sec/60)+' min':w.sec+' sec'):'Off']].forEach(function(r){var d=document.createElement('div');d.innerHTML='<span class="muted">'+r[0]+':</span> '+esc(r[1]);$('prof').appendChild(d);});}
 $('edit').addEventListener('click',openWizard);
 $('dl').addEventListener('click',function(){var out={exported:new Date().toISOString(),email:user&&user.email||'',data:{}};Object.keys(localStorage).forEach(function(k){if(/^peb_/.test(k)&&k!=='peb_uid'&&k!=='peb_room'){var v=localStorage.getItem(k);try{out.data[k.replace(/^peb_/,'')]=JSON.parse(v);}catch(e){out.data[k.replace(/^peb_/,'')]=v;}}});
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='prep-duty-my-data.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);});

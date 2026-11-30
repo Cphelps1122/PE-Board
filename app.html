@@ -295,6 +295,7 @@ body.sub #lpage .cfoot button:not(#lplay):not(#lskip):not(#lprint){display:none!
       <textarea id="bellpaste" rows="5" style="font:500 15px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical"></textarea></label>
       <div class="prow"><button id="bellapply" type="button">Use this schedule</button><label class="fld" for="bellfile" style="flex-direction:row;align-items:center;gap:8px;min-height:44px"><span>Upload file</span><input type="file" id="bellfile" accept=".txt,.csv,text/plain,text/csv"></label></div>
       <label class="on" style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px"><input type="checkbox" id="autobell" style="width:22px;height:22px;accent-color:var(--accent-fill)"> Switch periods automatically by the clock</label>
+      <label class="on" style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px"><input type="checkbox" id="pacechk" style="width:22px;height:22px;accent-color:var(--accent-fill)"> Stretch or shrink each part to fit the time left in class</label>
       <p class="wstatus" id="bellstatus" role="status"></p>
     </div>
     <div class="rows" id="rows"></div>
@@ -376,7 +377,7 @@ body.sub #lpage .cfoot button:not(#lplay):not(#lskip):not(#lprint){display:none!
     <div class="cinfo"><div id="lname" style="font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.5em;line-height:1"></div><div id="lcue"></div><div class="sub" id="lgrp"></div></div></div>
   <div class="lmain">
   <ol class="ovlist" id="lsteps"></ol></div>
-  <p class="ovfoot" style="color:var(--muted)"><span id="ltek"></span><button id="ltekbtn" class="tekbtn" type="button" aria-expanded="false">Show standards</button></p>
+  <p class="ovfoot" style="color:var(--muted)"><span id="lpace" style="color:var(--ink);font-weight:700;margin-right:10px"></span><span id="ltek"></span><button id="ltekbtn" class="tekbtn" type="button" aria-expanded="false">Show standards</button></p>
   <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="ledit" type="button">Edit lesson</button><button id="lplanbtn" type="button">My plan and standards</button><button id="lprint" type="button">Print lesson plan</button><button class="musicbtn" type="button">Music</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
 </section>
 <div class="setup" id="ldlg" hidden style="z-index:8">
@@ -610,7 +611,8 @@ function buildRows(){
 var planE=0,lastTick=performance.now(),running=false,done=false,lastIdx=-1,lastBeep=-1,lastPart=-1,soundOn=true,ac=null;
 function elapsed(){return planE;}
 function fixedLeft(){var fr=0,i;for(i=0;i<STEPS.length;i++){var s=STEPS[i];if(s.fx){fr+=Math.max(0,Math.min(s.d,s.start+s.d-planE));}}return fr;}
-function factor(){if(endAt===null)return 1;var fr=fixedLeft(),rp=TOTAL-planE-fr;if(rp<=0)return 1;return Math.max(0.25,Math.min(1.5,((endAt-Date.now())/1000-fr)/rp));}
+function paceOn(){return PROF.pace!==false;}
+function factor(){if(endAt===null||!paceOn())return 1;var fr=fixedLeft(),rp=TOTAL-planE-fr;if(rp<=0)return 1;return Math.max(0.25,Math.min(1.5,((endAt-Date.now())/1000-fr)/rp));}
 function advance(){var now=performance.now();if(running){var cur=STEPS[idxAt(planE)];planE=Math.min(TOTAL,planE+(now-lastTick)/1000/(cur.fx?1:factor()));}lastTick=now;}
 function unitSize(){return Math.min(3,Math.ceil(N/balls));}
 function passSize(){return Math.floor(N/2)<=balls?2:3;}
@@ -694,9 +696,10 @@ $('balls').addEventListener('input',function(){if(this.value==='')return;balls=M
 $('bellapply').addEventListener('click',function(){applyBell($('bellpaste').value);});
 $('bellfile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;if(f.size>200000){$('bellstatus').textContent='That file is too big. Use a short .txt or .csv.';return;}f.text().then(function(t){$('bellpaste').value=t;applyBell(t);},function(){$('bellstatus').textContent='Could not read that file.';});});
 $('dress').addEventListener('change',function(){dressMin=Math.max(0,Math.min(20,parseInt(this.value,10)||0));this.value=dressMin;applyRoster();});
+$('pacechk').addEventListener('change',function(){PROF.pace=this.checked;try{localStorage.setItem('peb_profile',JSON.stringify(PROF));}catch(err){}});
 $('autobell').addEventListener('change',function(){autoBell=this.checked;applyRoster();if(autoBell)autoSwitch(true);});
 setInterval(function(){autoSwitch(false);},15000);
-$('setupbtn').addEventListener('click',function(){buildRows();$('autobell').checked=autoBell;$('bellpaste').value=periods.filter(function(p){return p.start&&p.end;}).map(function(p){return p.name+' '+p.start+' - '+p.end;}).join('\n');$('balls').value=balls;$('dress').value=dressMin;$('ladsec').value=ladderSec;$('setup').hidden=false;$('closep').focus();});
+$('setupbtn').addEventListener('click',function(){buildRows();$('autobell').checked=autoBell;$('pacechk').checked=paceOn();$('bellpaste').value=periods.filter(function(p){return p.start&&p.end;}).map(function(p){return p.name+' '+p.start+' - '+p.end;}).join('\n');$('balls').value=balls;$('dress').value=dressMin;$('ladsec').value=ladderSec;$('setup').hidden=false;$('closep').focus();});
 $('closep').addEventListener('click',function(){$('setup').hidden=true;if(!$('circuit').hidden){cRefresh();$('cclass').focus();return;}$('setupbtn').focus();});
 $('addp').addEventListener('click',function(){if(periods.length<10){periods.push({name:'Period '+(periods.length+1),n:30,end:'',band:'68'});applyRoster();buildRows();}});
 $('full').addEventListener('click',function(){try{if(document.fullscreenElement){document.exitFullscreen();}else{var p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(err){}});
@@ -1314,13 +1317,17 @@ function lDraw(){var box=$('lsteps');box.innerHTML='';if(!lesson)return;if(CALD)
   var codes={};lesson.segs.forEach(function(s){if(s.k!=='_set')ACT[s.k][6].forEach(function(c){codes[c]=1;});});var sc=stdCodes(Object.keys(codes));
   var nk=sc.length,src=isTX()?'TEKS '+(GSEC[lesson.grade]||SEC[lesson.band]):'National standards';lTekShort=nk+(isTX()?' TEKS':' national standards')+' covered ('+gLabel(lesson.grade||'6')+')';lTekFull=src+', '+gLabel(lesson.grade||'6')+(isTX()?'':' (grades '+BANDNAME[lesson.band]+' span)')+': '+sc.map(function(c){return isTX()?stdLabel(c):stdLabel(c)+' '+stdDesc(c);}).join(isTX()?', ':' · ');var _z=Object.keys(codes).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true});}).map(tekLabel).join(', ');$('ltek').textContent=lTekOpen?lTekFull:lTekShort;
   $('lhead').textContent=[CALD?niceDate(CALD):'',UNITS[lesson.unit],CALD?'':lesson.period,gLabel(lesson.grade||'6'),fmt(lesson.total)].filter(Boolean).join(' · ');lLabel();}
-function lRender(){if($('lpage').hidden||!lesson)return;var now=performance.now();if(lRun)lE=Math.min(lesson.total,lE+(now-lTick)/1000);lTick=now;
+function lFixed(sg){return sg.k==='_set'||sg.k==='_water';}
+function lFactor(){if(!paceOn()||endAt===null||!lesson)return 1;if(CALD){var t=new Date(),td=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);if(CALD!==td)return 1;}
+  var fr=0,fl=0;lesson.segs.forEach(function(sg){var rem=Math.max(0,Math.min(sg.d,sg.start+sg.d-lE));if(lFixed(sg))fr+=rem;else fl+=rem;});if(fl<=0)return 1;return Math.max(0.4,Math.min(1.6,((endAt-Date.now())/1000-fr)/fl));}
+function lRender(){if($('lpage').hidden||!lesson)return;var now=performance.now(),lf=lFactor();if(lRun){var cs=lesson.segs[lIdx()];lE=Math.min(lesson.total,lE+(now-lTick)/1000/(cs&&!lFixed(cs)?lf:1));}lTick=now;
   if(lRun&&lE>=lesson.total){lDone=true;lRun=false;horn(true);lLabel();}
-  var i=lIdx(),s=lesson.segs[i],left=s.d-(lE-s.start),a=s.k==='_set'?ACT[s.next]:ACT[s.k];
+  var i=lIdx(),s=lesson.segs[i],left=(s.d-(lE-s.start))*(lFixed(s)?1:lf),a=s.k==='_set'?ACT[s.next]:ACT[s.k];
   if(i!==lLast){if(lLast!==-1&&lRun)horn(s.k!=='_set');lLast=i;lBeep=-1;for(var j=0;j<lesson.segs.length;j++){var el=$('ls-'+j);if(el)el.style.outline=j===i||(lesson.segs[i].k==='_set'&&j===i+1)?'3px solid var(--accent)':'none';}}
   if(lRun&&left<=3&&left>0){var b=Math.ceil(left);if(b!==lBeep){lBeep=b;tone(880,0.12,0);}}
   $('lphase').textContent=lDone?'Done':(lE===0&&!lRun)?'Ready':s.k==='_set'?'Get set':s.role;
-  $('lclock').textContent=lDone?'0:00':fmt(lE===0&&!lRun?lesson.segs[0].d:left);
+  $('lclock').textContent=lDone?'0:00':fmt(lE===0&&!lRun?lesson.segs[0].d*lf:left);
+  var pn=$('lpace');if(pn)pn.textContent=paceOn()&&endAt!==null&&Math.abs(lf-1)>0.03&&!lDone?(lf>1?'Stretching':'Shortening')+' each part to '+Math.round(lf*100)+'% to finish by '+clockTime(endAt):'';
   $('lname').textContent=lDone?'Great work today':(s.k==='_set'?'Next: ':'')+a[0];
   $('lcue').textContent=lDone?'Get water and line up.':a[5];
   $('lgrp').textContent=lDone?'':grpText(a[4])+'  ·  '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ')+(eqNote(s.k==='_set'?s.next:s.k)?'  ·  '+eqNote(s.k==='_set'?s.next:s.k):'');
@@ -1497,18 +1504,20 @@ $('step').addEventListener('click',function(){var st=STEPS[idxAt(elapsed())];if(
 $('step').setAttribute('title','Tap for how to do it');
 $('cgrid').addEventListener('click',function(ev){var card=ev.target.closest&&ev.target.closest('.cst');if(!card)return;var i=+card.id.replace('cst-','');var k=cSt[i];if(!k||!EX[k])return;showHowRaw(EX[k][0],'Station '+(i+1)+' · '+CATNAME[EX[k][2]],EX[k][1],EX[k][0]);});
 /* ---------- calendar link ---------- */
-function getCal(){try{return JSON.parse(localStorage.getItem('peb_calendar')||'{}')||{};}catch(err){return{};}}
-function saveCal(d,g){if(!lesson)return;var C=getCal();C[d]=C[d]||{};C[d][g]={unit:lesson.unit,space:lesson.space||'full',made:Date.now(),parts:partsOf(lesson).map(function(p){return{k:p.k,role:p.role,d:p.d,n:ACT[p.k]?ACT[p.k][0]:''};})};try{localStorage.setItem('peb_calendar',JSON.stringify(C));}catch(err){}}
+var CTEAM=null,CTEAMCAL={};
+function getCal(){if(CTEAM)return CTEAMCAL;try{return JSON.parse(localStorage.getItem('peb_calendar')||'{}')||{};}catch(err){return{};}}
+function saveCal(d,g){if(!lesson)return;var obj={unit:lesson.unit,space:lesson.space||'full',made:Date.now(),parts:partsOf(lesson).map(function(p){return{k:p.k,role:p.role,d:p.d,n:ACT[p.k]?ACT[p.k][0]:''};})};if(CTEAM){CTEAMCAL[d]=CTEAMCAL[d]||{};CTEAMCAL[d][g]=obj;try{firebase.database().ref('teams/'+CTEAM+'/calendar/'+d+'/'+g).set(obj);}catch(err){}return;}var C=getCal();C[d]=C[d]||{};C[d][g]={unit:lesson.unit,space:lesson.space||'full',made:Date.now(),parts:partsOf(lesson).map(function(p){return{k:p.k,role:p.role,d:p.d,n:ACT[p.k]?ACT[p.k][0]:''};})};try{localStorage.setItem('peb_calendar',JSON.stringify(C));}catch(err){}}
 function niceDate(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
 function calStart(){var q;try{q=new URLSearchParams(location.search);}catch(err){return;}var d=q.get('d'),g=q.get('g');
+  if(/^[A-Z2-9]{8}$/.test(q.get('team')||'')&&!CTEAM&&window.firebase&&firebase.apps.length){CTEAM=q.get('team');firebase.database().ref('teams/'+CTEAM+'/calendar').once('value').then(function(sn){CTEAMCAL=sn.val()||{};calStart();},function(){CTEAM=null;calStart();});return;}
   if(q.get('auto')==='1'&&/^\d{4}-\d\d-\d\d$/.test(q.get('week')||'')){var grades=(q.get('grades')||'').split(',').filter(function(x){return GRADES.indexOf(x)>=0;});if(UNITS[q.get('unit')])lUnit=q.get('unit');var base=new Date(q.get('week')+'T12:00:00'),C=getCal(),n=0;
     for(var i=0;i<5;i++){var dt=new Date(base);dt.setDate(base.getDate()+i);var ds=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);grades.forEach(function(gg){if(C[ds]&&C[ds][gg]&&q.get('keep')==='1')return;GOVR=gg;buildLesson();saveCal(ds,gg);n++;});}
-    GOVR=null;try{if(window.PEB)PEB.flush();}catch(err){}setTimeout(function(){location.replace('calendar.html?w='+q.get('week')+'&made='+n);},900);return;}
+    GOVR=null;try{if(window.PEB)PEB.flush();}catch(err){}setTimeout(function(){location.replace('calendar.html?w='+q.get('week')+'&made='+n+(CTEAM?'&team='+CTEAM:''));},1500);return;}
   if(!/^\d{4}-\d\d-\d\d$/.test(d||'')||GRADES.indexOf(g)<0)return;GOVR=g;CALD=d;var C2=getCal(),L=C2[d]&&C2[d][g];
   showLesson(false);$('circuit').hidden=true;$('lpage').hidden=false;
   if(L&&Array.isArray(L.parts)&&L.parts.length){if(UNITS[L.unit])lUnit=L.unit;var ps=L.parts.filter(function(p){return ACT[p.k];}).map(function(p){return{k:p.k,role:String(p.role||'Skill 1').slice(0,20),d:Math.max(60,Math.min(2400,+p.d||300))};});var r=segsOf(ps);lesson={segs:r.segs,total:r.total,unit:lUnit,space:L.space||'full',period:gLabel(g),band:band(),grade:g,made:Date.now()};lE=0;lRun=false;lDone=false;lLast=-1;lDraw();}
   else buildLesson();
-  var hd=document.createElement('a');hd.href='calendar.html?w='+d;hd.id='lcal';hd.textContent='Back to calendar';hd.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);color:#fff;font-weight:600;text-decoration:none';$('lpage').querySelector('.cfoot').insertBefore(hd,$('lpage').querySelector('.cfoot').firstChild);
+  var hd=document.createElement('a');hd.href='calendar.html?w='+d+(CTEAM?'&team='+CTEAM:'');hd.id='lcal';hd.textContent='Back to calendar';hd.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);color:#fff;font-weight:600;text-decoration:none';$('lpage').querySelector('.cfoot').insertBefore(hd,$('lpage').querySelector('.cfoot').firstChild);
   if(q.get('edit')==='1')setTimeout(function(){$('ledit').click();},300);}
 /* ---------- sub mode ---------- */
 $('subexit').addEventListener('click',function(){var b=this;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to exit';setTimeout(function(){delete b.dataset.sure;b.textContent='Exit sub mode';},3000);return;}document.body.classList.remove('sub');try{history.replaceState(null,'',location.pathname);}catch(err){}delete b.dataset.sure;b.textContent='Exit sub mode';});

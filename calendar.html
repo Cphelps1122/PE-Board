@@ -56,6 +56,7 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
 a.btnl{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;text-decoration:none;font-weight:700}
 a.go{background:var(--fill);color:#fff}a.sec{border:1px solid var(--line);color:var(--ink);background:#fff;font-weight:600}
 @media (max-width:700px){.grid{gap:3px}.day{min-height:64px;padding:5px}.chip{font-size:10px;padding:1px 3px}.dow{font-size:11px}.week .day{min-height:120px}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -68,6 +69,15 @@ a.go{background:var(--fill);color:#fff}a.sec{border:1px solid var(--line);color:
   <h2 id="title"></h2>
   <span class="seg row" role="group" aria-label="View"><button id="vweek" type="button" aria-pressed="false">Week</button><button id="vmonth" type="button" aria-pressed="true">Month</button></span>
 </div>
+<div class="row" style="margin:4px 0 8px"><label class="f" style="min-width:240px">Showing<select id="teamsel"><option value="mine">My calendar</option></select></label><button id="teambtn" type="button" style="align-self:flex-end">Shared team plans</button></div>
+<section class="panel" id="teampanel" hidden>
+  <h2 style="margin:0;font-size:22px">Shared team plans</h2>
+  <p class="muted" style="margin:0">Teachers on the same team see and edit the same lesson calendar. Create a team and give the join code to the other PE teachers at your school, or join one with a code you were given.</p>
+  <div class="row"><label class="f" style="min-width:220px">New team name<input id="tname" maxlength="60" placeholder="Melissa Middle School PE"></label><button class="primary" id="tcreate" type="button" style="align-self:flex-end">Create team</button></div>
+  <div class="row"><label class="f" style="min-width:220px">Join code<input id="tcode" maxlength="8" autocomplete="off" style="text-transform:uppercase;letter-spacing:.1em"></label><button id="tjoin" type="button" style="align-self:flex-end">Join team</button></div>
+  <div id="tlist" style="display:flex;flex-direction:column;gap:8px"></div>
+  <p class="msg" id="tmsg" role="status"></p>
+</section>
 <p class="msg" id="msg" role="status"></p>
 <div id="dows" class="grid"></div>
 <div id="grid" class="grid" style="margin-top:6px"></div>
@@ -92,7 +102,11 @@ function ds(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+(
 function get(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 var view='month',cur=new Date(),sel=ds(new Date());cur.setHours(12,0,0,0);
 function grades(){var p=get('peb_profile',{}),per=get('peb_practiceBoardPeriods',{p:[]}),set={};(p.bands||[]).forEach(function(b){set[gv(b)]=1;});((per&&per.p)||[]).forEach(function(x){set[gv(x.grade||x.band)]=1;});var o=Object.keys(set);if(!o.length)o=['6'];return o.sort(function(a,b){return(a==='K'?0:+a)-(b==='K'?0:+b);});}
-function cal(){return get('peb_calendar',{});}
+var TEAM=null,TEAMCAL={},TEAMS={},teamRef=null;
+function cal(){return TEAM?TEAMCAL:get('peb_calendar',{});}
+function putL(d,g,L){if(TEAM){firebase.database().ref('teams/'+TEAM+'/calendar/'+d+'/'+g).set(L).catch(function(){$('msg').textContent='Could not save to the team plan.';});return;}var C=get('peb_calendar',{});C[d]=C[d]||{};C[d][g]=L;localStorage.setItem('peb_calendar',JSON.stringify(C));}
+function delL(d,g){if(TEAM){firebase.database().ref('teams/'+TEAM+'/calendar/'+d+'/'+g).remove();return;}var C=get('peb_calendar',{});if(C[d]){delete C[d][g];if(!Object.keys(C[d]).length)delete C[d];}localStorage.setItem('peb_calendar',JSON.stringify(C));}
+function tq(){return TEAM?'&team='+TEAM:'';}
 function monday(d){var x=new Date(d);var w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x;}
 function draw(){var C=cal(),G=grades(),t=ds(new Date()),grid=$('grid'),dows=$('dows');grid.innerHTML='';dows.innerHTML='';
   $('vweek').setAttribute('aria-pressed',view==='week');$('vmonth').setAttribute('aria-pressed',view==='month');
@@ -113,12 +127,13 @@ function draw(){var C=cal(),G=grades(),t=ds(new Date()),grid=$('grid'),dows=$('d
 function detail(){var box=$('detail'),C=cal(),plans=C[sel]||{},G=grades();box.innerHTML='';var h=document.createElement('h2');h.style.cssText='margin:0;font-size:24px';h.textContent=new Date(sel+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});box.appendChild(h);
   var all=G.slice();Object.keys(plans).forEach(function(g){if(all.indexOf(g)<0)all.push(g);});
   all.forEach(function(g){var L=plans[g],card=document.createElement('div');card.className='lesson';var t=document.createElement('b');t.style.fontSize='18px';t.textContent=gl(g)+(L?' · '+(UNITS[L.unit]||'Lesson'):'');card.appendChild(t);
-    var base='app.html?d='+sel+'&g='+encodeURIComponent(g);
+    var base='app.html?d='+sel+'&g='+encodeURIComponent(g)+tq();
     if(L){var ol=document.createElement('ol');var tot=0;(L.parts||[]).forEach(function(p){var li=document.createElement('li');li.textContent=(p.role?p.role+': ':'')+(p.n||'Activity')+' · '+Math.round(p.d/60)+' min';ol.appendChild(li);tot+=p.d;});card.appendChild(ol);
       var r=document.createElement('div');r.className='row';r.innerHTML='<a class="btnl go" href="'+base+'#lesson">Open and run</a><a class="btnl sec" href="'+base+'&edit=1#lesson">Edit</a>';
-      var cp=document.createElement('input');cp.type='date';cp.setAttribute('aria-label','Copy to date');cp.style.maxWidth='170px';var cb=document.createElement('button');cb.type='button';cb.textContent='Copy to date';cb.addEventListener('click',function(){if(!cp.value){$('msg').textContent='Pick a date to copy to.';return;}var C2=cal();C2[cp.value]=C2[cp.value]||{};C2[cp.value][g]=JSON.parse(JSON.stringify(L));localStorage.setItem('peb_calendar',JSON.stringify(C2));$('msg').textContent='Copied to '+cp.value+'.';draw();});
-      var rm=document.createElement('button');rm.type='button';rm.textContent='Remove';rm.addEventListener('click',function(){if(!rm.dataset.sure){rm.dataset.sure='1';rm.textContent='Sure?';return;}var C3=cal();if(C3[sel]){delete C3[sel][g];if(!Object.keys(C3[sel]).length)delete C3[sel];}localStorage.setItem('peb_calendar',JSON.stringify(C3));draw();});
-      r.appendChild(cp);r.appendChild(cb);r.appendChild(rm);card.appendChild(r);}
+      var cp=document.createElement('input');cp.type='date';cp.setAttribute('aria-label','Copy to date');cp.style.maxWidth='170px';var cb=document.createElement('button');cb.type='button';cb.textContent='Copy to date';cb.addEventListener('click',function(){if(!cp.value){$('msg').textContent='Pick a date to copy to.';return;}putL(cp.value,g,JSON.parse(JSON.stringify(L)));$('msg').textContent='Copied to '+cp.value+'.';draw();});
+      var rm=document.createElement('button');rm.type='button';rm.textContent='Remove';rm.addEventListener('click',function(){if(!rm.dataset.sure){rm.dataset.sure='1';rm.textContent='Sure?';return;}delL(sel,g);draw();});
+      var sh=document.createElement('button');sh.type='button';if(TEAM){sh.textContent='Copy to my calendar';sh.addEventListener('click',function(){var C=get('peb_calendar',{});C[sel]=C[sel]||{};C[sel][g]=JSON.parse(JSON.stringify(L));localStorage.setItem('peb_calendar',JSON.stringify(C));$('msg').textContent='Copied to your own calendar.';});}else{sh.textContent='Share to team';sh.hidden=!Object.keys(TEAMS).length;sh.addEventListener('click',function(){var t=Object.keys(TEAMS)[0];if(Object.keys(TEAMS).length>1){t=$('teamsel').value||t;}if(!t||t==='mine'){t=Object.keys(TEAMS)[0];}firebase.database().ref('teams/'+t+'/calendar/'+sel+'/'+g).set(JSON.parse(JSON.stringify(L))).then(function(){$('msg').textContent='Shared to '+(TEAMS[t]||'your team')+'.';},function(){$('msg').textContent='Could not share. Check that you are still on that team.';});});}
+      r.appendChild(cp);r.appendChild(cb);r.appendChild(sh);r.appendChild(rm);card.appendChild(r);}
     else{var pnote=document.createElement('p');pnote.className='muted';pnote.style.margin='0';pnote.textContent='No lesson planned yet.';card.appendChild(pnote);var r2=document.createElement('div');r2.className='row';r2.innerHTML='<a class="btnl go" href="'+base+'#lesson">Plan this lesson</a>';card.appendChild(r2);}
     box.appendChild(card);});}
 $('prev').addEventListener('click',function(){if(view==='month')cur.setMonth(cur.getMonth()-1);else cur.setDate(cur.getDate()-7);draw();});
@@ -126,8 +141,24 @@ $('next').addEventListener('click',function(){if(view==='month')cur.setMonth(cur
 $('today').addEventListener('click',function(){cur=new Date();cur.setHours(12,0,0,0);sel=ds(cur);draw();});
 $('vweek').addEventListener('click',function(){view='week';draw();});$('vmonth').addEventListener('click',function(){view='month';draw();});
 (function(){var u=$('unit');Object.keys(UNITS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=UNITS[k];u.appendChild(o);});})();
-$('autoweek').addEventListener('click',function(e){e.preventDefault();var m=monday(view==='week'?cur:new Date(sel+'T12:00:00'));location.href='app.html?auto=1&keep=1&week='+ds(m)+'&grades='+grades().join(',')+'&unit='+$('unit').value;});
-PEB.start(function(){var q=new URLSearchParams(location.search),w=q.get('w');if(/^\d{4}-\d\d-\d\d$/.test(w||'')){cur=new Date(w+'T12:00:00');sel=w;}if(q.get('made'))$('msg').textContent='Planned '+q.get('made')+' lessons for that week.';if(q.get('made')||q.get('wk'))view='week';draw();var ns=document.createElement('script');ns.src='nav.js';document.body.appendChild(ns);});
+$('autoweek').addEventListener('click',function(e){e.preventDefault();var m=monday(view==='week'?cur:new Date(sel+'T12:00:00'));location.href='app.html?auto=1&keep=1&week='+ds(m)+'&grades='+grades().join(',')+'&unit='+$('unit').value+tq();});
+var ME=null,CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function myName(){var p=get('peb_profile',{});return String(p.name||(ME&&ME.email)||'Teacher').slice(0,80);}
+function saveTeams(){try{localStorage.setItem('peb_teams',JSON.stringify(TEAMS));}catch(e){}}
+function teamUI(){var sel=$('teamsel'),v=TEAM||'mine';sel.innerHTML='<option value="mine">My calendar</option>';Object.keys(TEAMS).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent='Team: '+TEAMS[c];sel.appendChild(o);});sel.value=v;
+  var box=$('tlist');box.innerHTML='';Object.keys(TEAMS).forEach(function(c){var row=document.createElement('div');row.className='lesson';row.style.flexDirection='row';row.style.flexWrap='wrap';row.style.alignItems='center';var t=document.createElement('div');t.style.flex='1 1 220px';t.innerHTML='<b></b><div class="muted" style="font-size:14px"></div>';t.firstChild.textContent=TEAMS[c];t.lastChild.textContent='Join code: '+c;row.appendChild(t);
+    var mem=document.createElement('div');mem.className='muted';mem.style.cssText='font-size:13px;flex:1 1 100%';row.appendChild(mem);firebase.database().ref('teams/'+c+'/members').once('value').then(function(sn){var m=sn.val()||{};mem.textContent='Members: '+Object.keys(m).map(function(k){return m[k].name;}).join(', ');},function(){mem.textContent='You are no longer on this team.';});
+    var lv=document.createElement('button');lv.type='button';lv.textContent='Leave team';lv.addEventListener('click',function(){if(!lv.dataset.sure){lv.dataset.sure='1';lv.textContent='Sure?';return;}firebase.database().ref('teams/'+c+'/members/'+ME.uid).remove().then(function(){delete TEAMS[c];saveTeams();if(TEAM===c)useTeam(null);teamUI();});});row.appendChild(lv);
+    var del=document.createElement('button');del.type='button';del.textContent='Delete team for everyone';del.hidden=true;firebase.database().ref('teams/'+c+'/owner').once('value').then(function(sn){del.hidden=sn.val()!==ME.uid;},function(){});
+    del.addEventListener('click',function(){if(!del.dataset.sure){del.dataset.sure='1';del.textContent='Deletes the shared calendar for all members. Tap again';return;}firebase.database().ref('teams/'+c).remove().then(function(){delete TEAMS[c];saveTeams();if(TEAM===c)useTeam(null);teamUI();$('tmsg').textContent='Team deleted.';},function(){$('tmsg').textContent='Could not delete the team.';});});row.appendChild(del);box.appendChild(row);});}
+function useTeam(c){if(teamRef){teamRef.off();teamRef=null;}TEAM=c;TEAMCAL={};if(c){teamRef=firebase.database().ref('teams/'+c+'/calendar');teamRef.on('value',function(sn){TEAMCAL=sn.val()||{};draw();},function(){$('msg').textContent='Could not open that team plan.';});}draw();}
+$('teambtn').addEventListener('click',function(){$('teampanel').hidden=!$('teampanel').hidden;});
+$('teamsel').addEventListener('change',function(){useTeam(this.value==='mine'?null:this.value);});
+$('tcreate').addEventListener('click',function(){var nm=$('tname').value.trim().slice(0,60);if(!nm){$('tmsg').textContent='Give the team a name.';return;}var c='';for(var i=0;i<8;i++)c+=CH[Math.floor(Math.random()*CH.length)];var r=firebase.database().ref('teams/'+c);
+  r.child('owner').set(ME.uid).then(function(){return r.child('members/'+ME.uid).set({name:myName()});}).then(function(){return r.child('name').set(nm);}).then(function(){TEAMS[c]=nm;saveTeams();teamUI();$('tmsg').textContent='Team created. Share this join code with your teammates: '+c;useTeam(c);$('teamsel').value=c;},function(){$('tmsg').textContent='Could not create the team. Try again.';});});
+$('tjoin').addEventListener('click',function(){var c=$('tcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z2-9]{8}$/.test(c)){$('tmsg').textContent='Join codes are 8 letters and numbers.';return;}var r=firebase.database().ref('teams/'+c);
+  r.child('members/'+ME.uid).set({name:myName()}).then(function(){return r.child('name').once('value');}).then(function(sn){if(!sn.exists()){r.child('members/'+ME.uid).remove();throw new Error('none');}TEAMS[c]=sn.val();saveTeams();teamUI();useTeam(c);$('teamsel').value=c;$('tmsg').textContent='Joined '+sn.val()+'.';},function(){$('tmsg').textContent='No team found with that code.';});});
+PEB.start(function(u){ME=u;TEAMS=get('peb_teams',{})||{};teamUI();var q0=new URLSearchParams(location.search);if(q0.get('team')&&TEAMS[q0.get('team')])useTeam(q0.get('team'));teamUI();var q=new URLSearchParams(location.search),w=q.get('w');if(/^\d{4}-\d\d-\d\d$/.test(w||'')){cur=new Date(w+'T12:00:00');sel=w;}if(q.get('made'))$('msg').textContent='Planned '+q.get('made')+' lessons for that week.';if(q.get('made')||q.get('wk'))view='week';draw();var ns=document.createElement('script');ns.src='nav.js';document.body.appendChild(ns);});
 })();
 </script>
 </body>
