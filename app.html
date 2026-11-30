@@ -420,7 +420,7 @@ body.sub #lpage .cfoot button:not(#lplay):not(#lskip):not(#lprint){display:none!
     <label class="fld" for="welbell"><span>1. Paste your bell schedule, one period per line (like "2nd Period 9:05 - 9:55")</span>
       <textarea id="welbell" rows="5" style="font:500 15px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical"></textarea></label>
     <div class="prow"><label class="fld" for="welplayers"><span>2. Students per class</span><input type="number" id="welplayers" min="1" max="40" value="30"></label>
-      <label class="fld" for="welband"><span>3. Grades</span><select id="welband" class="csel"><option value="k2">K-2</option><option value="35">3-5</option><option value="68" selected>6-8</option></select></label>
+      <label class="fld" for="welband"><span>3. Grade</span><select id="welband" class="csel"><option value="K">K</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6" selected>6</option><option value="7">7</option><option value="8">8</option></select></label>
       <label class="fld" for="welballs"><span>4. Good balls on hand</span><input type="number" id="welballs" min="1" max="60" value="15"></label></div>
     <p class="wstatus" id="welmsg" role="status"></p>
     <div class="cardbtns"><button id="welskip" type="button">Skip for now</button><button class="primary" id="welgo" type="button">Save and start</button></div>
@@ -459,10 +459,19 @@ var PROF={};try{PROF=JSON.parse(localStorage.getItem('peb_profile')||'{}')||{};}
 function waterOn(){return PROF.water&&PROF.water.on;}function waterEvery(){return Math.max(5,Math.min(40,+(PROF.water&&PROF.water.every)||15))*60;}function waterSec(){return Math.max(30,Math.min(180,+(PROF.water&&PROF.water.sec)||60));}
 var WATERCUE='Water break. Walk to the fountain, get a drink and come right back to your spot.';
 var BANDNAME={k2:'K-2','35':'3-5','68':'6-8'};
-function band(){try{return periods[active].band||'68';}catch(e){return'68';}}
+var GRADES=['K','1','2','3','4','5','6','7','8'],GOLD={k2:'1','35':'4','68':'6'};
+function gNum(g){return g==='K'?0:+g;}
+function gradeOfP(p){return p&&GRADES.indexOf(p.grade)>=0?p.grade:(p&&GOLD[p.band])||'6';}
+function grade(){try{return gradeOfP(periods[active]);}catch(e){return'6';}}
+function gLabel(g){return g==='K'?'Kindergarten':'Grade '+g;}
+function band(){var n=gNum(grade());return n<=2?'k2':n<=5?'35':'68';}
+var GMIN={b4:4,b5:4,s3:4,v3:4,t3:4,l10:4,r4:4,c2:3,f3:4,c4:6,d3:7,h3:7,f9:7,b8:7,m8:3,t5:6};
+function gRange(k){var bs=ACT[k][2].split(' ').filter(Boolean);if(!bs.length)return[99,-1];var lo=bs.indexOf('k2')>=0?0:bs.indexOf('35')>=0?3:6,hi=bs.indexOf('68')>=0?8:bs.indexOf('35')>=0?5:2;if(GMIN[k])lo=Math.max(lo,GMIN[k]);return[lo,hi];}
+function gOk(k){var r=gRange(k),n=gNum(grade());return n>=r[0]&&n<=r[1];}
+function gRangeTxt(k){var r=gRange(k);function l(n){return n===0?'K':String(n);}return r[0]===r[1]?'grade '+l(r[0]):'grades '+l(r[0])+'–'+l(r[1]);}
 var HARD_BH={bl:1,bb:1,f8:1,io:1},HARD_EX={bu:1,tj:1,dp:1,pp:1,vu:1,hl:1,td:1,ud:1,lr:1},MID_EX={dp:1,pp:1};
 function bhPool(){var o={};Object.keys(BH).forEach(function(k){if(band()!=='k2'||!HARD_BH[k])o[k]=BH[k];});return o;}
-function exOk(k){var b=band();return b==='68'||(b==='k2'?!HARD_EX[k]:!MID_EX[k]);}
+function exOk(k){var n=gNum(grade());return n>=6||(n<=2?!HARD_EX[k]:!MID_EX[k]);}
 var BH={
  rp:{t:'Right-hand pound',cue:'Find your own space. Fingertips, not palms.',v:'right'},
  lp:{t:'Left-hand pound',cue:'Hard dribbles at knee height. Eyes up.',v:'left'},
@@ -542,7 +551,7 @@ var segs=[];BLOCKS.forEach(function(b){var d=document.createElement('div');segs.
 
 var autoBell=true,dressMin=6,cReady=false;
 var periods=[{name:'Period 1',n:30,band:'68'},{name:'Period 2',n:30,band:'68'},{name:'Period 3',n:30,band:'68'}],active=0,balls=15,endAt=null,N=30,GS=[6,6,6,6,6],G=5,WV=[10,10,10];
-try{var sv=JSON.parse(localStorage.getItem('peb_practiceBoardPeriods')||'null');if(sv&&sv.p&&sv.p.length){periods=sv.p.map(function(p){return{name:String(p.name||'Period').slice(0,24),n:clampN(p.n),band:/^(k2|35|68)$/.test(p.band)?p.band:'68',end:/^\d\d:\d\d$/.test(p.end||'')?p.end:'',start:/^\d\d:\d\d$/.test(p.start||'')?p.start:''};});if(sv&&sv.auto===false)autoBell=false;if(sv&&sv.dress!=null)dressMin=Math.max(0,Math.min(20,parseInt(sv.dress,10)||0));active=Math.min(periods.length-1,Math.max(0,sv.a|0));}if(sv&&sv.l){ladderSec=Math.max(30,Math.min(150,parseInt(sv.l,10)||60));rebuild();}if(sv&&sv.b){balls=Math.max(1,Math.min(60,parseInt(sv.b,10)||15));}}catch(err){}
+try{var sv=JSON.parse(localStorage.getItem('peb_practiceBoardPeriods')||'null');if(sv&&sv.p&&sv.p.length){periods=sv.p.map(function(p){return{name:String(p.name||'Period').slice(0,24),n:clampN(p.n),band:/^(k2|35|68)$/.test(p.band)?p.band:'68',grade:gradeOfP(p),end:/^\d\d:\d\d$/.test(p.end||'')?p.end:'',start:/^\d\d:\d\d$/.test(p.start||'')?p.start:''};});if(sv&&sv.auto===false)autoBell=false;if(sv&&sv.dress!=null)dressMin=Math.max(0,Math.min(20,parseInt(sv.dress,10)||0));active=Math.min(periods.length-1,Math.max(0,sv.a|0));}if(sv&&sv.l){ladderSec=Math.max(30,Math.min(150,parseInt(sv.l,10)||60));rebuild();}if(sv&&sv.b){balls=Math.max(1,Math.min(60,parseInt(sv.b,10)||15));}}catch(err){}
 function clampN(n){n=parseInt(n,10);if(isNaN(n))n=30;return Math.max(1,Math.min(40,n));}
 function split(n,g){var out=[],b=Math.floor(n/g),r=n%g,i;for(i=0;i<g;i++)out.push(b+(i<r?1:0));return out.filter(function(x){return x>0;});}
 function groupsFor(n){var g=n>=20?5:n>=12?4:n>=8?3:n>=4?2:1;return split(n,g);}
@@ -559,7 +568,7 @@ function parseBell(text){
   return out.sort(function(a,b){return hm(a.start)-hm(b.start);});
 }
 function applyBell(text){var list=parseBell(text);if(!list.length){$('bellstatus').textContent='No periods found. Each line needs a start and end time, like 9:05 - 9:55.';return;}
-  var old=periods;periods=list.map(function(b,i){var m=old.filter(function(p){return p.name.toLowerCase()===b.name.toLowerCase();})[0]||old[i];return{name:b.name,n:m?m.n:30,band:m&&m.band?m.band:'68',start:b.start,end:b.end};});
+  var old=periods;periods=list.map(function(b,i){var m=old.filter(function(p){return p.name.toLowerCase()===b.name.toLowerCase();})[0]||old[i];return{name:b.name,n:m?m.n:30,band:m&&m.band?m.band:'68',grade:m?gradeOfP(m):'6',start:b.start,end:b.end};});
   active=0;autoSwitch(true);applyRoster();buildRows();$('bellstatus').textContent='Loaded '+list.length+' periods. Check the player counts below.';}
 function periodNow(){var t=nowMin(),i,best=-1;for(i=0;i<periods.length;i++){var p=periods[i];if(!p.start||!p.end)continue;if(t>=hm(p.start)&&t<hm(p.end))return i;}
   for(i=0;i<periods.length;i++){var q=periods[i];if(q.start&&t<hm(q.start)){if(best<0||hm(q.start)<hm(periods[best].start))best=i;}}return best;}
@@ -567,7 +576,7 @@ function autoSwitch(force){if(!autoBell||running||cRunning)return;var i=periodNo
 function applyRoster(){
   var p=periods[active];N=p.n;endAt=null;if(p.end){var hm=p.end.split(':'),dt=new Date();dt.setHours(+hm[0],+hm[1],0,0);endAt=dt.getTime()-dressMin*60000;var st0=null;if(p.start){var sa=p.start.split(':');st0=new Date();st0.setHours(+sa[0],+sa[1],0,0);}if(Date.now()>dt.getTime()+15*60000||(st0&&Date.now()<st0.getTime()-3*3600000))endAt=null;}GS=groupsFor(N);G=GS.length;WV=split(N,Math.min(3,N));
   var el=$('roster');el.innerHTML='';var b=document.createElement('b');b.textContent=p.name;el.appendChild(b);
-  el.appendChild(document.createTextNode('  Grades '+BANDNAME[band()]+'  ·  '+N+' players  ·  '+G+(G===1?' group of ':' groups of ')+GS.join(', ')+'  ·  '+balls+' balls'));
+  el.appendChild(document.createTextNode('  '+gLabel(grade())+'  ·  '+N+' players  ·  '+G+(G===1?' group of ':' groups of ')+GS.join(', ')+'  ·  '+balls+' balls'));
   segs.forEach(function(d,k){d.style.flex=BLOCKS[k].dur+' 1 0';});buildOverview();if(typeof cRefresh==='function'&&cReady)cRefresh();
   try{localStorage.setItem('peb_practiceBoardPeriods',JSON.stringify({p:periods,a:active,b:balls,l:ladderSec,auto:autoBell,dress:dressMin}));}catch(err){}
   lastIdx=-1;
@@ -591,9 +600,9 @@ function buildRows(){
     var tm=document.createElement('input');tm.type='time';tm.id='pend-'+i;tm.value=p.end||'';
     tm.addEventListener('input',function(){p.end=/^\d\d:\d\d/.test(tm.value)?tm.value.slice(0,5):'';applyRoster();});
     function fld(txt,inp,grow){var l=document.createElement('label');l.className='fld'+(grow?' grow':'');l.htmlFor=inp.id;var sp=document.createElement('span');sp.textContent=txt;l.appendChild(sp);l.appendChild(inp);return l;}
-    var bs=document.createElement('select');bs.id='pband-'+i;bs.className='csel';[['k2','K-2'],['35','3-5'],['68','6-8']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if((p.band||'68')===o[0])op.selected=true;bs.appendChild(op);});
-    bs.addEventListener('change',function(){p.band=bs.value;applyRoster();});
-    showGroups();row.appendChild(lab);row.appendChild(fld('Grades',bs));row.appendChild(fld('Period',nm,true));row.appendChild(fld('Players',num));row.appendChild(fld('Starts',ts));row.appendChild(fld('Class ends',tm));row.appendChild(rm);row.appendChild(grp);box.appendChild(row);
+    var bs=document.createElement('select');bs.id='pband-'+i;bs.className='csel';GRADES.forEach(function(g){var op=document.createElement('option');op.value=g;op.textContent=g==='K'?'K':g;if(gradeOfP(p)===g)op.selected=true;bs.appendChild(op);});
+    bs.addEventListener('change',function(){p.grade=bs.value;applyRoster();});
+    showGroups();row.appendChild(lab);row.appendChild(fld('Grade',bs));row.appendChild(fld('Period',nm,true));row.appendChild(fld('Players',num));row.appendChild(fld('Starts',ts));row.appendChild(fld('Class ends',tm));row.appendChild(rm);row.appendChild(grp);box.appendChild(row);
   });
 }
 var planE=0,lastTick=performance.now(),running=false,done=false,lastIdx=-1,lastBeep=-1,lastPart=-1,soundOn=true,ac=null;
@@ -1137,7 +1146,7 @@ function stdCodes(codes){var o={};codes.forEach(function(c){o[isTX()?c:'S'+S_OF[
 function stdLabel(c){if(c[0]==='S')return 'Standard '+c.slice(1);return tekLabel(c);}
 function stdDesc(c){if(c[0]==='S')return SHAPE[+c.slice(1)];return STRAND[parseInt(c,10)];}
 var STRAND={1:'Locomotor skills',2:'Non-locomotor skills',3:'Manipulative skills',4:'Spatial and body awareness',5:'Rhythmic activities',6:'Games and activities',7:'Outdoor and recreational pursuits',8:'Fitness principles',9:'Analyze fitness data',10:'Nutrition and hydration',11:'Safety practices',12:'Personal responsibility',13:'Conflict resolution and social interaction',14:'Perseverance',15:'Constructive feedback',16:'Lifetime wellness'};
-var SEC={k2:'§116.12–14',  '35':'§116.15–17','68':'§116.26–28'};
+var SEC={k2:'§116.12–14',  '35':'§116.15–17','68':'§116.26–28'},GSEC={K:'§116.12','1':'§116.13','2':'§116.14','3':'§116.15','4':'§116.16','5':'§116.17','6':'§116.26','7':'§116.27','8':'§116.28'};
 var EQ={none:'No equipment',stick:'Hockey sticks',chute:'Parachute',disc:'Frisbees or discs',ball:'Playground balls',bb:'Basketballs',sb:'Soccer balls',vb:'Volleyballs or beach balls',cone:'Cones',spot:'Poly spots',hoop:'Hula hoops',rope:'Jump ropes',long:'Long ropes',beanbag:'Beanbags',scarf:'Scarves',pinnie:'Pinnies',noodle:'Pool noodles',net:'Net or rope line'};
 var UNITS={small:'Small space or classroom',coop:'Team building',track:'Running and relays',chute:'Parachute',hockey:'Floor hockey',disc:'Frisbee',warm:'Warm-up',loco:'Locomotor and movement',tag:'Tag and chase games',throw:'Throwing and catching',bball:'Basketball skills',soccer:'Soccer skills',vball:'Volleyball skills',rope:'Jump rope',fit:'Fitness',cool:'Cooldown'};
 var BANDS3=['k2','35','68'];
@@ -1260,7 +1269,7 @@ var EQON={};try{EQON=JSON.parse(localStorage.getItem('peb_equip')||'null')||{};}
 Object.keys(EQ).forEach(function(k){if(EQON[k]===undefined)EQON[k]=!/^(stick|chute|disc)$/.test(k);});
 var ROOM={m10:1,m11:1,m12:1,m13:1,k6:0,k4:1,w7:1,m2:1,m3:1,m4:1,m5:1,m6:1,m7:1,m8:1,m9:1,w4:1,l4:1,f4:1,f5:1,k2:1,k3:1},HALFNO={t5:1,c4:1,s4:1,v4:1,f3:1,t2:1},lSpace='full';
 function spaceOk(k){return lSpace==='room'?!!ROOM[k]:lSpace==='half'?!HALFNO[k]:true;}
-function aOk(k){var a=ACT[k];if(a[2].split(' ').indexOf(band())<0||!spaceOk(k))return false;return a[3].split(' ').every(function(e){return EQON[e];});}
+function aOk(k){var a=ACT[k];if(!gOk(k)||!spaceOk(k))return false;return a[3].split(' ').every(function(e){return EQON[e];});}
 function tekLabel(code){var m=/^(\d+)([A-Z]?)$/.exec(code);return '(b)('+m[1]+')'+(m[2]?'('+m[2]+')':'');}
 function grpText(g){var gs;if(g==='pairs')return 'Partners ('+Math.floor(N/2)+' pairs'+(N%2?', one group of 3':'')+')';if(g==='groups'){gs=split(N,Math.max(1,Math.round(N/6)));return gs.length+' groups of '+gs.join(', ');}if(g==='teams'){gs=split(N,N>=24?4:2);return gs.length+' teams of '+gs.join(', ');}if(g==='lines')return split(N,Math.max(1,Math.round(N/6))).length+' lines';if(g==='solo')return 'On your own in personal space';return 'Whole class together';}
 var lTekShort='',lTekFull='',lTekOpen=false,lesson=null,lE=0,lTick=performance.now(),lRun=false,lDone=false,lLast=-1,lBeep=-1,lPlan='',lUnit='soccer',lStr={};
@@ -1282,7 +1291,7 @@ function buildLesson(){
   if(c[0])segs.push({k:c[0],role:'Cooldown',d:cool});
   if(waterOn()){var out=[],since=0,ev=waterEvery();segs.forEach(function(sg,i){if(sg.k==='_set'&&since>=ev){out.push({k:'_water',role:'Water break',d:waterSec()});since=0;}out.push(sg);since+=sg.d;});segs=out;}
   var t=0;segs.forEach(function(s){s.start=t;t+=s.d;});
-  lesson={segs:segs,total:t,unit:lUnit,space:lSpace,period:periods[active].name,band:band(),made:Date.now()};lE=0;lRun=false;lDone=false;lLast=-1;
+  lesson={segs:segs,total:t,unit:lUnit,space:lSpace,period:periods[active].name,band:band(),grade:grade(),made:Date.now()};lE=0;lRun=false;lDone=false;lLast=-1;
   try{localStorage.setItem('peb_lesson',JSON.stringify({plan:lPlan,unit:lUnit,str:Object.keys(lStr),space:lSpace}));}catch(err){}
   lDraw();}
 function lIdx(){if(!lesson)return 0;for(var i=lesson.segs.length-1;i>=0;i--)if(lE>=lesson.segs[i].start)return i;return 0;}
@@ -1293,8 +1302,8 @@ function lDraw(){var box=$('lsteps');box.innerHTML='';if(!lesson)return;
     var tm=document.createElement('div');tm.className='ovtime';tm.textContent=fmt(s.d);var nm=document.createElement('div');nm.className='ovnum';if(s.k==='_water')nm.style.fontSize='min(1.8vw,2.8vh)';nm.textContent=s.k==='_water'?'H2O':s.role==='Warm-up'?'W':s.role==='Cooldown'?'C':s.role==='Game'?'G':'S'+s.role.slice(-1);
     var mid=document.createElement('div');mid.appendChild(h);mid.appendChild(r);li.style.cursor='pointer';li.tabIndex=0;li.setAttribute('role','button');li.title='Tap for how to do it';li.addEventListener('click',function(){showHow(s.k);});li.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();showHow(s.k);}});li.appendChild(nm);li.appendChild(mid);li.appendChild(tm);box.appendChild(li);});
   var codes={};lesson.segs.forEach(function(s){if(s.k!=='_set')ACT[s.k][6].forEach(function(c){codes[c]=1;});});var sc=stdCodes(Object.keys(codes));
-  var nk=sc.length,src=isTX()?'TEKS '+SEC[lesson.band]:'National standards';lTekShort=nk+(isTX()?' TEKS':' national standards')+' covered (grades '+BANDNAME[lesson.band]+')';lTekFull=src+', grades '+BANDNAME[lesson.band]+': '+sc.map(function(c){return isTX()?stdLabel(c):stdLabel(c)+' '+stdDesc(c);}).join(isTX()?', ':' · ');var _z=Object.keys(codes).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true});}).map(tekLabel).join(', ');$('ltek').textContent=lTekOpen?lTekFull:lTekShort;
-  $('lhead').textContent=UNITS[lesson.unit]+' · '+lesson.period+' · grades '+BANDNAME[lesson.band]+' · '+fmt(lesson.total);lLabel();}
+  var nk=sc.length,src=isTX()?'TEKS '+(GSEC[lesson.grade]||SEC[lesson.band]):'National standards';lTekShort=nk+(isTX()?' TEKS':' national standards')+' covered ('+gLabel(lesson.grade||'6')+')';lTekFull=src+', '+gLabel(lesson.grade||'6')+(isTX()?'':' (grades '+BANDNAME[lesson.band]+' span)')+': '+sc.map(function(c){return isTX()?stdLabel(c):stdLabel(c)+' '+stdDesc(c);}).join(isTX()?', ':' · ');var _z=Object.keys(codes).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true});}).map(tekLabel).join(', ');$('ltek').textContent=lTekOpen?lTekFull:lTekShort;
+  $('lhead').textContent=UNITS[lesson.unit]+' · '+lesson.period+' · '+gLabel(lesson.grade||'6')+' · '+fmt(lesson.total);lLabel();}
 function lRender(){if($('lpage').hidden||!lesson)return;var now=performance.now();if(lRun)lE=Math.min(lesson.total,lE+(now-lTick)/1000);lTick=now;
   if(lRun&&lE>=lesson.total){lDone=true;lRun=false;horn(true);lLabel();}
   var i=lIdx(),s=lesson.segs[i],left=s.d-(lE-s.start),a=s.k==='_set'?ACT[s.next]:ACT[s.k];
@@ -1309,7 +1318,7 @@ function lRender(){if($('lpage').hidden||!lesson)return;var now=performance.now(
   $('lband').className='cband'+(lRun&&s.k!=='_set'?' work':s.k==='_set'&&lRun?' move':'');}
 function showLesson(v){if(v){if(running)pause();if(cRunning)cPause();$('circuit').hidden=true;}else if(lRun){lRun=false;lLabel();}$('lpage').hidden=!v;if(v){if(!lesson)buildLesson();else lDraw();}}
 function libDraw(){var box=$('llib');box.innerHTML='';var f=$('lfilter').value;
-  Object.keys(ACT).filter(function(k){return(f==='all'||ACT[k][1]===f)&&ACT[k][2].split(' ').indexOf(band())>=0;}).forEach(function(k){var a=ACT[k],d=document.createElement('div');d.className='witem';
+  Object.keys(ACT).filter(function(k){return(f==='all'||ACT[k][1]===f)&&gOk(k);}).forEach(function(k){var a=ACT[k],d=document.createElement('div');d.className='witem';
     var t=document.createElement('div');t.className='wtxt';var b=document.createElement('b');b.textContent=a[0]+(aOk(k)?'':' (missing equipment)');var sp=document.createElement('span');sp.textContent=UNITS[a[1]]+' · '+a[5]+' '+(isTX()?'TEKS ':'')+stdCodes(a[6]).map(stdLabel).join(', ');t.appendChild(b);t.appendChild(sp);d.appendChild(t);var hb=document.createElement('button');hb.type='button';hb.textContent='How to';hb.addEventListener('click',function(){showHow(k);});d.appendChild(hb);box.appendChild(d);});}
 function eqDraw(){var box=$('leq');box.innerHTML='';Object.keys(EQ).forEach(function(k){if(k==='none')return;var l=document.createElement('label');l.className='on';l.style.cssText='display:flex;align-items:center;gap:6px;font-weight:600;min-height:40px';var c=document.createElement('input');c.type='checkbox';c.checked=!!EQON[k];c.style.cssText='width:22px;height:22px;accent-color:var(--accent-fill)';c.addEventListener('change',function(){EQON[k]=c.checked;try{localStorage.setItem('peb_equip',JSON.stringify(EQON));}catch(err){}libDraw();});l.appendChild(c);l.appendChild(document.createTextNode(EQ[k]));box.appendChild(l);});}
 function strDraw(){var box=$('lstr');box.innerHTML='';if(!isTX()){Object.keys(SHAPE).forEach(function(sn){var ns=Object.keys(S_OF).filter(function(n){return S_OF[n]==sn;}),on=ns.some(function(n){return lStr[n];}),b=document.createElement('button');b.type='button';b.textContent='Standard '+sn+': '+SHAPE[sn];b.setAttribute('aria-pressed',on?'true':'false');b.addEventListener('click',function(){ns.forEach(function(n){if(on)delete lStr[n];else lStr[n]=1;});strDraw();});box.appendChild(b);});return;}Object.keys(STRAND).forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent='('+n+') '+STRAND[n];b.setAttribute('aria-pressed',lStr[n]?'true':'false');b.addEventListener('click',function(){if(lStr[n])delete lStr[n];else lStr[n]=1;strDraw();});box.appendChild(b);});}
@@ -1317,7 +1326,7 @@ function printPlan(){if(!lesson)return;var w=window.open('','_blank');if(!w)retu
   var rows=lesson.segs.filter(function(s){return s.k!=='_set';}).map(function(s){var a=ACT[s.k];a[6].forEach(function(c){codes[c]=1;});return '<tr><td>'+s.role+'</td><td><b>'+a[0]+'</b><br>'+a[5]+'</td><td>'+grpText(a[4])+'</td><td>'+a[3].split(' ').map(function(e){return EQ[e];}).join(', ')+'</td><td>'+fmt(s.d)+'</td><td>'+stdCodes(a[6]).map(stdLabel).join(', ')+'</td></tr>';}).join('');
   var std=stdCodes(Object.keys(codes)).map(function(c){return '<li>'+stdLabel(c)+' '+stdDesc(c)+'</li>';}).join('');
   var esc=function(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});};
-  w.document.write('<!DOCTYPE html><title>Lesson plan</title><style>body{font:14px Arial;margin:32px;color:#111}h1{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #999;padding:6px;vertical-align:top;text-align:left}th{background:#eee}</style><h1>PE Lesson Plan: '+UNITS[lesson.unit]+'</h1><p>'+new Date(lesson.made).toLocaleDateString()+' · '+esc(lesson.period)+' · Grades '+BANDNAME[lesson.band]+' · '+N+' students · '+fmt(lesson.total)+'</p>'+(lPlan?'<p><b>Teacher plan:</b> '+esc(lPlan)+'</p>':'')+'<h3>'+stdName()+(isTX()?' ('+SEC[lesson.band]+')':'')+'</h3>'+(PROF.state&&!isTX()?'<p style="font-size:12px">'+(STATES[PROF.state]||'')+' teachers: many states base their PE standards on these. Check your state framework for its exact codes.</p>':'')+'<ul>'+std+'</ul><table><tr><th>Part</th><th>Activity</th><th>Grouping</th><th>Equipment</th><th>Time</th><th>'+(isTX()?'TEKS':'Standards')+'</th></tr>'+rows+'</table><script>print()<\/script>');w.document.close();}
+  w.document.write('<!DOCTYPE html><title>Lesson plan</title><style>body{font:14px Arial;margin:32px;color:#111}h1{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #999;padding:6px;vertical-align:top;text-align:left}th{background:#eee}</style><h1>PE Lesson Plan: '+UNITS[lesson.unit]+'</h1><p>'+new Date(lesson.made).toLocaleDateString()+' · '+esc(lesson.period)+' · '+gLabel(lesson.grade||'6')+' · '+N+' students · '+fmt(lesson.total)+'</p>'+(lPlan?'<p><b>Teacher plan:</b> '+esc(lPlan)+'</p>':'')+'<h3>'+stdName()+(isTX()?' ('+(GSEC[lesson.grade]||SEC[lesson.band])+', '+gLabel(lesson.grade||'6')+')':' (grades '+BANDNAME[lesson.band]+')')+'</h3>'+(PROF.state&&!isTX()?'<p style="font-size:12px">'+(STATES[PROF.state]||'')+' teachers: many states base their PE standards on these. Check your state framework for its exact codes.</p>':'')+'<ul>'+std+'</ul><table><tr><th>Part</th><th>Activity</th><th>Grouping</th><th>Equipment</th><th>Time</th><th>'+(isTX()?'TEKS':'Standards')+'</th></tr>'+rows+'</table><script>print()<\/script>');w.document.close();}
 $('tolesson').addEventListener('click',function(){showLesson(true);});$('ctolesson').addEventListener('click',function(){showLesson(true);});
 $('lback').addEventListener('click',function(){showLesson(false);});
 $('lplay').addEventListener('click',function(){if(lDone){lE=0;lDone=false;lLast=-1;}if(lRun){lRun=false;}else{wake();lTick=performance.now();lRun=true;}lLabel();});
@@ -1334,7 +1343,7 @@ $('lfilter').addEventListener('change',libDraw);
 var hK=null;function hLoop(){if($('hdlg').hidden||!hK)return;var cv=$('hcv'),r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(r.width>10){if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);}var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);drawHow(c,0,0,r.width,r.height,hK,performance.now()/1000,'#0211D9','#E2081E');}requestAnimationFrame(hLoop);}
 function showHowRaw(name,meta,text,anim){hK=anim||name;$('hname').textContent=name;$('hmeta').textContent=meta;var box=$('hbody');box.innerHTML='';var p=document.createElement('p');p.style.cssText='color:var(--ink);font-size:17px;line-height:1.45';p.textContent=text;box.appendChild(p);$('htek').textContent='';$('hdlg').hidden=false;$('hclose').focus();setTimeout(hLoop,30);}
 function showHow(k){var a=ACT[k];if(!a)return;hK=a[0]+' '+UNITS[a[1]];setTimeout(hLoop,30);$('hname').textContent=a[0];
-  $('hmeta').textContent=UNITS[a[1]]+' · grades '+a[2].split(' ').map(function(b){return BANDNAME[b];}).join(', ')+' · '+grpText(a[4])+' · '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ');
+  $('hmeta').textContent=UNITS[a[1]]+' · '+gRangeTxt(k)+' · '+grpText(a[4])+' · '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ');
   var box=$('hbody');box.innerHTML='';String(HOW[k]||a[5]).split(/(?<=\.)\s+(?=[A-Z])/).forEach(function(t){var p=document.createElement('p');p.style.cssText='color:var(--ink);font-size:17px;line-height:1.45';var m=/^([A-Z][A-Za-z\- ]{1,22}):\s/.exec(t);if(m){var b=document.createElement('b');b.textContent=m[1]+': ';b.style.color='var(--accent)';p.appendChild(b);t=t.slice(m[0].length);}p.appendChild(document.createTextNode(t));box.appendChild(p);});
   $('htek').textContent=(isTX()?'TEKS: ':'Standards: ')+stdCodes(a[6]).map(function(c){return stdLabel(c)+' '+stdDesc(c);}).join(' · ');
   $('hdlg').hidden=false;$('hclose').focus();}
@@ -1451,7 +1460,7 @@ function eDraw(){var box=$('erows');box.innerHTML='';
     function fld(lbl,el,grow){var l=document.createElement('label');l.className='fld'+(grow?' grow':'');var sp=document.createElement('span');sp.textContent=lbl;l.appendChild(sp);l.appendChild(el);return l;}
     var rs=document.createElement('select');rs.className='csel';rs.id='er-'+i;ROLES.forEach(function(r){var o=document.createElement('option');o.value=r;o.textContent=r;rs.appendChild(o);});if(ROLES.indexOf(p.role)<0){var o2=document.createElement('option');o2.value=p.role;o2.textContent=p.role;rs.appendChild(o2);}rs.value=p.role;rs.addEventListener('change',function(){p.role=rs.value;});
     var as=document.createElement('select');as.className='csel';as.id='ea-'+i;as.style.width='100%';
-    Object.keys(UNITS).forEach(function(u){var og=document.createElement('optgroup');og.label=UNITS[u];Object.keys(ACT).filter(function(k){return ACT[k][1]===u&&ACT[k][2].split(' ').indexOf(band())>=0;}).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=ACT[k][0]+(aOk(k)?'':' (check equipment)');og.appendChild(o);});if(og.children.length)as.appendChild(og);});
+    Object.keys(UNITS).forEach(function(u){var og=document.createElement('optgroup');og.label=UNITS[u];Object.keys(ACT).filter(function(k){return ACT[k][1]===u&&gOk(k);}).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=ACT[k][0]+(aOk(k)?'':' (check equipment)');og.appendChild(o);});if(og.children.length)as.appendChild(og);});
     as.value=p.k;as.addEventListener('change',function(){p.k=as.value;});
     var mn=document.createElement('input');mn.type='number';mn.min=1;mn.max=40;mn.step=0.5;mn.id='em-'+i;mn.value=p.d/60;mn.style.cssText='width:90px;font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px';
     mn.addEventListener('change',function(){var v=Math.max(1,Math.min(40,parseFloat(mn.value)||5));p.d=Math.round(v*2)*30;mn.value=p.d/60;eTotal();});
@@ -1500,7 +1509,7 @@ $('welskip').addEventListener('click',welcomeDone);
 $('welgo').addEventListener('click',function(){var n=clampN($('welplayers').value),bd=$('welband').value,t=$('welbell').value;
   balls=Math.max(1,Math.min(60,parseInt($('welballs').value,10)||15));
   if(t.trim()){var list=parseBell(t);if(!list.length){$('welmsg').textContent='No periods found. Each line needs a start and end time, like 9:05 - 9:55. Or press Skip for now.';return;}applyBell(t);}
-  periods.forEach(function(p){p.n=n;p.band=bd;});applyRoster();autoSwitch(true);welcomeDone();showOverview(true);});
+  periods.forEach(function(p){p.n=n;p.grade=bd;});applyRoster();autoSwitch(true);welcomeDone();showOverview(true);});
 if(firstRun)setTimeout(function(){$('welc').hidden=false;$('welbell').focus();},300);
 /* ================= phone remote (Firebase) ================= */
 var FB={apiKey:"AIzaSyBGSSOSxSeFEngS64Gm4adlu9mwzdvINds",authDomain:"pe-board-12745.firebaseapp.com",databaseURL:"https://pe-board-12745-default-rtdb.firebaseio.com",projectId:"pe-board-12745",appId:"1:88383181416:web:c530c128074c7c7411e1dd"};
