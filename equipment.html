@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Equipment · Prep Duty</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg width='48' height='48' viewBox='0 0 48 48' aria-hidden='true' style='flex:none'><path d='M15 6H8v36h7M33 6h7v36h-7' stroke='%230211D9' stroke-width='5' fill='none' stroke-linejoin='round'/><path d='M16 25l6 6 11-13' stroke='%23E2081E' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+:root{--ground:#ffffff;--panel:#F3F5FB;--ink:#0B1020;--muted:#4A5063;--accent:#E2081E;--fill:#0211D9;--line:#D6DBE8;--good:#15803D;--display:'IBM Plex Sans',Arial,sans-serif;--body:'IBM Plex Sans',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--ground);color:var(--ink);font-family:var(--body);line-height:1.45}
+.wrap{width:min(1000px,100% - 32px);margin:0 auto;padding:16px 0 40px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px}
+.brand{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:24px;color:var(--ink);text-decoration:none}.brand span{color:var(--accent)}
+h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(34px,5vw,50px);line-height:1;margin:0 0 6px}
+h2{font-family:var(--display);text-transform:uppercase;font-size:26px;margin:0 0 8px}
+p{margin:0}.muted{color:var(--muted)}
+button,.btn{font:600 16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.primary{background:var(--fill);border-color:var(--fill);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;width:100%}
+textarea{padding:8px 10px;font-weight:500}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:14px 0}
+.card{background:var(--panel);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;margin-top:14px}
+table{width:100%;border-collapse:collapse}th,td{padding:6px;text-align:left;font-size:15px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+td input{min-height:38px;max-width:120px}
+.up{color:var(--good);font-weight:700}.down{color:var(--accent);font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.msg{min-height:20px;font-size:14px;color:var(--muted)}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 24px 'IBM Plex Sans',Arial,sans-serif;letter-spacing:-.01em;text-transform:none}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E;margin-left:-8px}.brand span{color:inherit}
+.brand span{color:unset}.brand .bp{color:#0211D9}.brand .bd{color:#E2081E}
+h1,h2,.tile b{text-transform:none!important;letter-spacing:-.01em}
+.btn.ghost,a.btn.ghost{color:var(--ink)!important}
+a.brand,.brand{text-transform:none!important;font-family:'IBM Plex Sans',Arial,sans-serif!important;font-size:24px!important}
+.tile.main,.tile.main b,.tile.main span{color:#fff!important}
+button.primary,.btn.primary,button[type=submit]{color:#fff!important}
+.btn:not(.ghost),.btn.primary,button.primary,button[type=submit],.tile.main,.tile.main *,.scband,.scband *{color:#fff!important;font-weight:700!important}
+.eqt{width:100%;border-collapse:collapse;min-width:860px}.eqt th,.eqt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:middle}
+.eqt input,.eqt select{min-height:40px;font-size:15px}.eqt input.num{max-width:84px}.eqt td:first-child input{min-width:170px}.eqt td.calc{font-weight:700;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}.order{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="brand" href="home.html" aria-label="Prep Duty home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M15 6H8v36h7M33 6h7v36h-7" stroke="#0211D9" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M16 25l6 6 11-13" stroke="#E2081E" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bp">Prep</span><span class="bd">Duty</span></a><a class="btn ghost" href="home.html">Home</a></nav>
+<h1>Equipment and inventory</h1>
+<p class="muted">Keep a count of what you have. Lessons use these numbers to plan groups (for example, 20 soccer balls for 30 students means partners share), and at the end of the year the "To order" column tells you what to ask for. Leave Have blank if you haven't counted yet.</p>
+<div class="card">
+  <div class="bar"><button class="primary" id="add" type="button">Add an item</button><button id="counted" type="button">Mark counted today</button><button id="csv" type="button">Download inventory (CSV)</button><button id="print" type="button">Print order list</button></div>
+  <p class="msg" id="last" role="status"></p>
+  <div class="scroll"><table class="eqt"><thead><tr><th>Item</th><th>Used for</th><th>Have</th><th>Worn or broken</th><th>Usable</th><th>Want next year</th><th>To order</th><th>Notes</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Remove</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="msg" id="sum"></p>
+</div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="sync.js"></script>
+<script src="inv.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);},D=null;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function save(){INV.save(D);summary();}
+function summary(){var order=D.items.filter(function(it){return INV.toOrder(it)>0;}),unc=D.items.filter(function(it){return it.have==null;}).length;
+  $('sum').textContent=D.items.length+' items · '+(unc?unc+' not counted yet · ':'')+(order.length?'To order: '+order.map(function(it){return INV.toOrder(it)+' '+it.name;}).join(', '):'Nothing to order yet. Set "Want next year" to build your order list.');
+  $('last').textContent=D.counted?'Last counted '+new Date(D.counted+'T12:00:00').toLocaleDateString():'Not counted yet.';}
+function cellNum(it,f,lab){var i=document.createElement('input');i.type='number';i.min=0;i.max=9999;i.className='num';i.inputMode='numeric';i.value=it[f]==null?'':it[f];i.setAttribute('aria-label',lab+' for '+it.name);
+  i.addEventListener('change',function(){var v=i.value===''?null:Math.max(0,Math.min(9999,parseInt(i.value,10)||0));it[f]=f==='worn'?(v||0):v;save();draw();});return i;}
+function draw(){var tb=$('rows');tb.innerHTML='';
+  D.items.forEach(function(it,idx){var tr=document.createElement('tr');function td(el){var c=document.createElement('td');if(el)c.appendChild(el);tr.appendChild(c);return c;}
+    var nm=document.createElement('input');nm.value=it.name;nm.maxLength=60;nm.setAttribute('aria-label','Item name');nm.addEventListener('change',function(){it.name=nm.value.trim()||'Item';save();});td(nm);
+    var sel=document.createElement('select');sel.setAttribute('aria-label','Used for '+it.name);var o0=document.createElement('option');o0.value='';o0.textContent='Other (not in lessons)';sel.appendChild(o0);
+    Object.keys(INV.TYPES).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=INV.TYPES[k];sel.appendChild(o);});sel.value=it.key||'';sel.addEventListener('change',function(){it.key=sel.value||null;save();});td(sel);
+    td(cellNum(it,'have','Have'));td(cellNum(it,'worn','Worn or broken'));
+    var u=INV.usable(it),c1=td();c1.className='calc';c1.textContent=u==null?'—':u;
+    td(cellNum(it,'want','Want next year'));
+    var o=INV.toOrder(it),c2=td();c2.className='calc'+(o?' order':'');c2.textContent=o?o:'—';
+    var nt=document.createElement('input');nt.value=it.notes;nt.maxLength=200;nt.placeholder='Size, color, where stored';nt.setAttribute('aria-label','Notes for '+it.name);nt.addEventListener('change',function(){it.notes=nt.value;save();});td(nt);
+    var rm=document.createElement('button');rm.type='button';rm.textContent='Remove';rm.setAttribute('aria-label','Remove '+it.name);rm.addEventListener('click',function(){if(!rm.dataset.sure){rm.dataset.sure='1';rm.textContent='Sure?';return;}D.items.splice(idx,1);save();draw();});td(rm);
+    tb.appendChild(tr);});summary();}
+$('add').addEventListener('click',function(){D.items.push({id:'i'+Date.now().toString(36),name:'New item',key:null,have:null,worn:0,want:null,notes:''});save();draw();var r=$('rows').lastElementChild;if(r){var i=r.querySelector('input');i.focus();i.select();}});
+$('counted').addEventListener('click',function(){var d=new Date();D.counted=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);save();});
+$('csv').addEventListener('click',function(){var rows=[['Item','Used for','Have','Worn or broken','Usable','Want next year','To order','Notes']].concat(D.items.map(function(it){var u=INV.usable(it);return[it.name,it.key?INV.TYPES[it.key]:'Other',it.have==null?'':it.have,it.worn,u==null?'':u,it.want==null?'':it.want,INV.toOrder(it),it.notes];}));
+  var csv=rows.map(function(r){return r.map(function(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='prep-duty-inventory.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);});
+$('print').addEventListener('click',function(){var w=window.open('','_blank');if(!w)return;var list=D.items.filter(function(it){return INV.toOrder(it)>0;});var prof={};try{prof=JSON.parse(localStorage.getItem('peb_profile')||'{}')||{};}catch(e){}
+  w.document.write('<!DOCTYPE html><title>Equipment order list</title><style>body{font:14px Arial;margin:32px;color:#111}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px;text-align:left}th{background:#eee}</style><h1>PE equipment order list</h1><p>'+esc(prof.school||'')+(prof.name?' · '+esc(prof.name):'')+' · '+new Date().toLocaleDateString()+(D.counted?' · Inventory counted '+esc(D.counted):'')+'</p>'+
+   (list.length?'<table><tr><th>Item</th><th>Usable now</th><th>Want</th><th>To order</th><th>Notes</th></tr>'+list.map(function(it){return '<tr><td>'+esc(it.name)+'</td><td>'+(INV.usable(it)||0)+'</td><td>'+it.want+'</td><td><b>'+INV.toOrder(it)+'</b></td><td>'+esc(it.notes)+'</td></tr>';}).join('')+'</table>':'<p>Nothing to order. Set "Want next year" on the Equipment page.</p>')+
+   '<h2>Full inventory</h2><table><tr><th>Item</th><th>Have</th><th>Worn or broken</th><th>Usable</th></tr>'+D.items.map(function(it){var u=INV.usable(it);return '<tr><td>'+esc(it.name)+'</td><td>'+(it.have==null?'':it.have)+'</td><td>'+it.worn+'</td><td>'+(u==null?'':u)+'</td></tr>';}).join('')+'</table><script>print()<\/script>');w.document.close();});
+PEB.start(function(){D=INV.get();INV.save(D);draw();var ns=document.createElement('script');ns.src='nav.js';document.body.appendChild(ns);});
+})();
+</script>
+</body>
+</html>

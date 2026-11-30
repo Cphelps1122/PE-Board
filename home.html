@@ -97,8 +97,8 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
 
     <div data-step="4" hidden>
       <h2>Your equipment</h2>
-      <p class="muted">Check what you have. Lessons only use activities you can run.</p>
-      <label class="f" style="max-width:220px">Good balls (basketballs or playground balls)<input id="pballs" type="number" min="1" max="60" value="15"></label>
+      <p class="muted">Type how many of each you have (0 if none). Lessons use these counts to plan groups, and the Equipment page keeps your inventory. Leave a box blank if you haven't counted yet. You can add your own items later on the Equipment page.</p>
+      <input id="pballs" type="hidden" value="15">
       <div class="checks" id="equip"></div>
     </div>
 
@@ -127,6 +127,7 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
     <a class="tile" href="app.html#circuit"><b>Fitness circuit</b><span>Bodyweight stations with timed rotations</span></a>
     <a class="tile" href="app.html#remote"><b>Phone remote</b><span>Opens the board and shows your remote code</span></a>
     <a class="tile" href="app.html#sub"><b>Sub mode</b><span>A ready-made lesson a substitute runs with one button</span></a>
+    <a class="tile" href="equipment.html"><b>Equipment</b><span>Counts for planning, plus your end-of-year inventory and order list</span></a>
     <a class="tile" href="fitness.html"><b>Fitness tests</b><span>Record PACER, push-ups, curl-ups and more; print progress reports</span></a>
   </div>
   <div class="grid2">
@@ -142,6 +143,7 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="sync.js"></script>
+<script src="inv.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i);};
@@ -166,7 +168,7 @@ function stdNote(){var st=$('pstate').value;$('stdnote').textContent=!st?'':st==
 $('pstate').addEventListener('change',stdNote);
 function drawBands(){var b=$('bands');b.innerHTML='';Object.keys(BANDS).forEach(function(k){var l=document.createElement('label');l.className='chk';var c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=(prof.bands||['6']).map(gv).indexOf(k)>=0;l.appendChild(c);l.appendChild(document.createTextNode(gl(k)));b.appendChild(l);});}
 function myBands(){return[].slice.call(document.querySelectorAll('#bands input:checked')).map(function(c){return c.value;});}
-function drawEquip(){var eq=get('peb_equip',{}),b=$('equip');b.innerHTML='';Object.keys(EQ).forEach(function(k){var l=document.createElement('label');l.className='chk';var c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=eq[k]===undefined?!/^(stick|chute|disc)$/.test(k):eq[k]!==false;l.appendChild(c);l.appendChild(document.createTextNode(EQ[k]));b.appendChild(l);});}
+function drawEquip(){var D=INV.get(),b=$('equip');b.innerHTML='';b.style.gridTemplateColumns='repeat(auto-fill,minmax(230px,1fr))';D.items.forEach(function(it){var l=document.createElement('label');l.className='f';l.style.cssText='flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px';var i=document.createElement('input');i.type='number';i.min=0;i.max=9999;i.inputMode='numeric';i.dataset.id=it.id;i.value=it.have==null?'':it.have;i.style.cssText='width:90px;flex:none';var sp=document.createElement('span');sp.textContent=it.name;l.appendChild(i);l.appendChild(sp);b.appendChild(l);});}
 function drawPer(){var tb=document.querySelector('#ptable tbody');tb.innerHTML='';$('ptable').hidden=!per.length;$('addper').textContent=per.length?'Add a period':'Add periods by hand';var bs=myBands();if(!bs.length)bs=['6'];
   per.forEach(function(p,i){var tr=document.createElement('tr');
     function cell(el){var td=document.createElement('td');td.appendChild(el);tr.appendChild(td);}
@@ -199,10 +201,10 @@ function openWizard(){prof=get('peb_profile',{});var sn='';try{sn=localStorage.g
   if(sv){$('pdress').value=sv.dress!=null?sv.dress:6;$('pballs').value=sv.b||15;}
   var w=prof.water||{on:true,every:15,sec:60};$('won').checked=!!w.on;$('wevery').value=String(w.every||15);$('wsec').value=String(w.sec||60);
   $('dash').hidden=true;$('wiz').hidden=false;show(1);}
-function finish(){var eq={};[].forEach.call(document.querySelectorAll('#equip input'),function(c){eq[c.value]=c.checked;});eq.none=true;
+function finish(){var D=INV.get();[].forEach.call(document.querySelectorAll('#equip input'),function(c){var it=D.items.filter(function(x){return x.id===c.dataset.id;})[0];if(it)it.have=c.value===''?null:Math.max(0,Math.min(9999,parseInt(c.value,10)||0));});INV.save(D);var bbc=INV.counts(D).count.bb;if(bbc)$('pballs').value=Math.min(60,bbc);
   prof={done:true,name:$('pname').value.trim().slice(0,60),school:$('pschool').value.trim().slice(0,80),state:$('pstate').value,bands:myBands(),water:{on:$('won').checked,every:+$('wevery').value,sec:+$('wsec').value}};
   var old=get('peb_practiceBoardPeriods',{})||{};
-  put('peb_profile',prof);put('peb_equip',eq);
+  put('peb_profile',prof);
   put('peb_practiceBoardPeriods',{p:per.map(function(p){return{name:p.name,n:p.n,grade:p.band,band:bandOf(p.band),start:p.start,end:p.end};}),a:0,b:Math.max(1,Math.min(60,parseInt($('pballs').value,10)||15)),l:old.l||60,auto:true,dress:Math.max(0,Math.min(20,parseInt($('pdress').value,10)||0))});
   try{localStorage.setItem('peb_welcomed','1');}catch(e){}
   PEB.flush();openDash();}
@@ -216,7 +218,7 @@ function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();retur
   (sv.p||[]).forEach(function(p){var d=document.createElement('div'),on=p.start&&p.end&&t>=hm(p.start)&&t<hm(p.end);d.className='per'+(on?' now':'');
     d.innerHTML='<div>'+esc(p.name)+(on?' <span style="color:var(--accent)">· now</span>':'')+'</div><span>'+(p.start?clock(p.start)+'–'+clock(p.end)+' · ':'')+gl(p.grade||p.band)+' · '+p.n+' students</span>';box.appendChild(d);});
   var w=prof.water||{},eq=get('peb_equip',{}),ne=Object.keys(EQ).filter(function(k){return eq[k]!==false;}).length;
-  $('prof').innerHTML='';[['Name',prof.name||'—'],['School',prof.school||'—'],['State',STATES[prof.state]||'—'],['Standards',prof.state==='TX'?'Texas PE TEKS':'SHAPE America National PE Standards'],['Grades',(prof.bands||[]).map(gv).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(x,y){return(x==='K'?0:+x)-(y==='K'?0:+y);}).map(function(v){return v==='K'?'K':v;}).join(', ')||'—'],['Equipment',ne+' of '+Object.keys(EQ).length+' types'],['Water breaks',w.on?'Every '+w.every+' min, '+(w.sec>=60?(w.sec/60)+' min':w.sec+' sec'):'Off']].forEach(function(r){var d=document.createElement('div');d.innerHTML='<span class="muted">'+r[0]+':</span> '+esc(r[1]);$('prof').appendChild(d);});}
+  $('prof').innerHTML='';[['Name',prof.name||'—'],['School',prof.school||'—'],['State',STATES[prof.state]||'—'],['Standards',prof.state==='TX'?'Texas PE TEKS':'SHAPE America National PE Standards'],['Grades',(prof.bands||[]).map(gv).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(x,y){return(x==='K'?0:+x)-(y==='K'?0:+y);}).map(function(v){return v==='K'?'K':v;}).join(', ')||'—'],['Equipment',(function(){var D=INV.get(),c=D.items.filter(function(it){return it.have!=null;}).length,o=D.items.filter(function(it){return INV.toOrder(it)>0;}).length;return D.items.length+' items, '+c+' counted'+(o?', '+o+' to order':'');})()],['Water breaks',w.on?'Every '+w.every+' min, '+(w.sec>=60?(w.sec/60)+' min':w.sec+' sec'):'Off']].forEach(function(r){var d=document.createElement('div');d.innerHTML='<span class="muted">'+r[0]+':</span> '+esc(r[1]);$('prof').appendChild(d);});}
 $('edit').addEventListener('click',openWizard);
 $('dl').addEventListener('click',function(){var out={exported:new Date().toISOString(),email:user&&user.email||'',data:{}};Object.keys(localStorage).forEach(function(k){if(/^peb_/.test(k)&&k!=='peb_uid'&&k!=='peb_room'){var v=localStorage.getItem(k);try{out.data[k.replace(/^peb_/,'')]=JSON.parse(v);}catch(e){out.data[k.replace(/^peb_/,'')]=v;}}});
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='prep-duty-my-data.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);});
