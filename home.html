@@ -130,13 +130,17 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
     <a class="tile main" href="calendar.html"><b>Lesson calendar</b><span>See your week or month, plan each day's lessons and open today's to run</span></a>
     <a class="tile peonly" href="app.html#bball"><b>Basketball board</b><span>Ball-handling, shooting stations, passing and conditioning</span></a>
     <a class="tile" href="app.html#circuit"><b>Stations and circuits</b><span>Timed station rotations: fitness circuits, centers, labs</span></a>
+    <a class="tile" href="roster.html"><b>Roster and seating</b><span>Class lists, seating charts, random picker and group maker</span></a>
     <a class="tile" href="app.html#remote"><b>Phone remote</b><span>Opens the board and shows your remote code</span></a>
     <a class="tile" href="app.html#sub"><b>Sub mode</b><span>A ready-made lesson a substitute runs with one button</span></a>
-    <a class="tile" href="equipment.html"><b>Equipment</b><span>Counts for planning, plus your end-of-year inventory and order list</span></a>
+    <a class="tile peonly" href="equipment.html"><b>Equipment</b><span>Counts for planning, plus your end-of-year inventory and order list</span></a>
     <a class="tile peonly" href="fitness.html"><b>Fitness tests</b><span>Record PACER, push-ups, curl-ups and more; print progress reports</span></a>
   </div>
   <div class="grid2">
-    <div><h2>Today's periods</h2><div class="sched" id="sched"></div></div>
+    <div><h2>Today's periods</h2>
+      <div class="card" style="gap:8px;padding:14px;margin-bottom:10px"><label class="f" for="bellsel" style="display:flex;flex-direction:column;gap:4px"><b>Bell schedule today</b><select id="bellsel"></select></label><p class="muted" id="bellmsg" style="font-size:13px;margin:0">Other schedules last for today only. Tomorrow goes back to your regular day.</p><button id="belledit" type="button">Set up other schedules</button>
+      <div id="bellbox" hidden style="display:flex;flex-direction:column;gap:8px"><label class="f" for="bellwhich" style="display:flex;flex-direction:column;gap:4px">Schedule<select id="bellwhich"></select></label><label class="f" for="belltxt" style="display:flex;flex-direction:column;gap:4px">Paste times, one period per line, using the same period names<textarea id="belltxt" rows="6" maxlength="2000" placeholder="1st Period 8:00 - 8:30"></textarea></label><button id="bellsave" class="primary" type="button">Save schedule</button></div></div>
+      <div class="sched" id="sched"></div></div>
     <div><h2>Your profile</h2><div class="card" style="gap:8px;padding:18px"><div id="prof" style="display:flex;flex-direction:column;gap:6px"></div><button id="edit" type="button">Edit profile and settings</button><button id="dl" type="button">Download my data</button><button id="delacct" type="button">Delete my account</button>
       <div id="delbox" hidden style="display:flex;flex-direction:column;gap:8px"><p class="muted" style="font-size:14px">This deletes your account and everything saved to it: profile, lessons, workouts, circuits and fitness scores. It can't be undone. Type DELETE to confirm.</p><input id="deltxt" aria-label="Type DELETE to confirm" autocomplete="off"><button id="delgo" type="button" style="background:#E2081E;border-color:#E2081E;color:#fff;font-weight:700">Delete everything</button><p class="msg" id="delmsg" role="status"></p></div>
       <p class="muted" style="font-size:13px"><a href="privacy.html" style="color:var(--fill)">Privacy</a> · <a href="terms.html" style="color:var(--fill)">Terms</a></p></div></div>
@@ -147,6 +151,7 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="bells.js"></script>
 <script src="sync.js"></script>
 <script src="inv.js"></script>
 <script>
@@ -219,7 +224,13 @@ function finish(){var D=INV.get();[].forEach.call(document.querySelectorAll('#eq
   try{localStorage.setItem('peb_welcomed','1');}catch(e){}
   PEB.flush();openDash();}
 /* ---------- dashboard ---------- */
-function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();return;}var svp=get('peb_practiceBoardPeriods',{p:[]}),hasPE=prof.subjects?prof.subjects.indexOf('pe')>=0:(!(svp.p&&svp.p.length)||svp.p.some(function(x){return !x.subject||x.subject==='pe';}));[].forEach.call(document.querySelectorAll('.peonly'),function(t){t.hidden=!hasPE;});
+
+function bellUI(){if(!window.PEBELLS)return;var B=PEBELLS.data(),sel=$('bellsel'),wh=$('bellwhich');sel.innerHTML='';wh.innerHTML='';Object.keys(PEBELLS.NAMES).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=PEBELLS.NAMES[k]+(k!=='regular'&&!B.sets[k]?' (not set up)':'');sel.appendChild(o);if(k!=='regular'){var w=document.createElement('option');w.value=k;w.textContent=PEBELLS.NAMES[k];wh.appendChild(w);}});sel.value=B.active;$('belltxt').value=B.sets[wh.value]||'';}
+$('bellsel').addEventListener('change',function(){var v=this.value,n=PEBELLS.apply(v);if(n<0){$('bellmsg').textContent='Set up '+PEBELLS.NAMES[v]+' first: tap "Set up other schedules".';this.value=PEBELLS.data().active;$('bellbox').hidden=false;$('bellwhich').value=v;$('belltxt').value='';$('belltxt').focus();return;}$('bellmsg').textContent=PEBELLS.NAMES[v]+' is on for today. '+n+' period'+(n===1?'':'s')+' updated; lessons fit the new times.';openDash();});
+$('belledit').addEventListener('click',function(){$('bellbox').hidden=!$('bellbox').hidden;if(!$('belltxt').value){var sv=get('peb_practiceBoardPeriods',{p:[]});$('belltxt').placeholder=((sv&&sv.p)||[]).map(function(p){return p.name+' 8:00 - 8:30';}).slice(0,3).join('\n');}});
+$('bellwhich').addEventListener('change',function(){$('belltxt').value=PEBELLS.data().sets[this.value]||'';});
+$('bellsave').addEventListener('click',function(){var t=$('belltxt').value,n=PEBELLS.parse(t).length;if(!n){$('bellmsg').textContent='No times found. Use lines like "1st Period 8:00 - 8:30".';return;}PEBELLS.save($('bellwhich').value,t);$('bellmsg').textContent=PEBELLS.NAMES[$('bellwhich').value]+' saved ('+n+' periods). Pick it above on that day.';$('bellbox').hidden=true;bellUI();});
+function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();return;}try{bellUI();}catch(e){}var svp=get('peb_practiceBoardPeriods',{p:[]}),hasPE=prof.subjects?prof.subjects.indexOf('pe')>=0:(!(svp.p&&svp.p.length)||svp.p.some(function(x){return !x.subject||x.subject==='pe';}));[].forEach.call(document.querySelectorAll('.peonly'),function(t){t.hidden=!hasPE;});
   $('wiz').hidden=true;$('dash').hidden=false;var hr=new Date().getHours();
   $('hello').textContent=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(prof.name?', '+prof.name:'');
   $('sub').textContent=(prof.school?prof.school+' · ':'')+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});

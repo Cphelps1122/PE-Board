@@ -14,7 +14,8 @@
   'body.sub #pebtab{display:none}@media (prefers-reduced-motion:reduce){#pebnav{transition:none}}';
   document.head.appendChild(css);
   var onApp=/app\.html$/.test(location.pathname)||/app\.html/.test(location.href.split('#')[0]);
-  var items=[['home.html','Home'],['calendar.html','Lesson calendar'],['app.html#lesson','Lesson builder','lesson'],['app.html#bball','Basketball board','bball'],['app.html#circuit','Stations and circuits','circuit'],['app.html#sub','Sub mode','sub'],['app.html#remote','Phone remote','remote'],['fitness.html','Fitness tests'],['equipment.html','Equipment'],['home.html#edit','Profile and settings']];
+  var items=[['home.html','Home'],['calendar.html','Lesson calendar'],['app.html#lesson','Lesson builder','lesson'],['app.html#bball','Basketball board','bball'],['app.html#circuit','Stations and circuits','circuit'],['roster.html','Roster and seating'],['app.html#sub','Sub mode','sub'],['app.html#remote','Phone remote','remote'],['fitness.html','Fitness tests'],['equipment.html','Equipment'],['home.html#edit','Profile and settings']];
+  try{var _pf=JSON.parse(localStorage.getItem('peb_profile')||'{}');if(_pf.subjects&&_pf.subjects.indexOf('pe')<0)items=items.filter(function(x){return['app.html#bball','fitness.html','equipment.html'].indexOf(x[0])<0;});}catch(e){}
   var tab=document.createElement('button');tab.id='pebtab';tab.type='button';tab.textContent='☰';tab.setAttribute('aria-label','Open menu');tab.setAttribute('aria-expanded','false');tab.setAttribute('aria-controls','pebnav');
   var shade=document.createElement('div');shade.id='pebshade';shade.hidden=true;
   var nav=document.createElement('nav');nav.id='pebnav';nav.setAttribute('aria-label','Main menu');nav.inert=true;

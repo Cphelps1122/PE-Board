@@ -14,7 +14,7 @@ window.PEB=(function(){
     if(started)return;started=true;
     if(localStorage.getItem('peb_uid')!==u.uid){Object.keys(localStorage).forEach(function(k){if(/^peb_/.test(k))del.call(localStorage,k);});set.call(localStorage,'peb_uid',u.uid);}
     uref=firebase.database().ref('users/'+u.uid);
-    uref.child('store').once('value').then(function(sn){var d=sn.val()||{};Object.keys(d).forEach(function(e){var x=d[e];if(x&&typeof x.k==='string'&&/^peb_/.test(x.k))set.call(localStorage,x.k,x.v);});},function(){}).then(function(){cb(u);});
+    uref.child('store').once('value').then(function(sn){var d=sn.val()||{};Object.keys(d).forEach(function(e){var x=d[e];if(x&&typeof x.k==='string'&&/^peb_/.test(x.k))set.call(localStorage,x.k,x.v);});},function(){}).then(function(){try{window.PEBELLS&&PEBELLS.check();}catch(e){}cb(u);});
   });}
   function signOut(){return flush().then(function(){return firebase.auth().signOut();}).then(function(){Object.keys(localStorage).forEach(function(k){if(/^peb_/.test(k)&&k!=='peb_room')del.call(localStorage,k);});location.replace('index.html');});}
   return{start:start,signOut:signOut,flush:flush};

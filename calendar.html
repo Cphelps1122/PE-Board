@@ -67,7 +67,7 @@ a.go{background:var(--fill);color:#fff}a.sec{border:1px solid var(--line);color:
 <div class="calbar">
   <button id="prev" type="button" aria-label="Previous">‹</button><button id="today" type="button">Today</button><button id="next" type="button" aria-label="Next">›</button>
   <h2 id="title"></h2>
-  <span class="seg row" role="group" aria-label="View"><button id="vweek" type="button" aria-pressed="false">Week</button><button id="vmonth" type="button" aria-pressed="true">Month</button></span>
+  <span class="seg row" role="group" aria-label="View"><button id="vweek" type="button" aria-pressed="false">Week</button><button id="wkprint" type="button">Print week</button><button id="vmonth" type="button" aria-pressed="true">Month</button></span>
 </div>
 <div class="row" style="margin:4px 0 8px"><label class="f" style="min-width:240px">Showing<select id="teamsel"><option value="mine">My calendar</option></select></label><button id="teambtn" type="button" style="align-self:flex-end">Shared team plans</button></div>
 <section class="panel" id="teampanel" hidden>
@@ -91,6 +91,7 @@ a.go{background:var(--fill);color:#fff}a.sec{border:1px solid var(--line);color:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="bells.js"></script>
 <script src="sync.js"></script>
 <script>
 (function(){
@@ -152,6 +153,19 @@ function teamUI(){var sel=$('teamsel'),v=TEAM||'mine';sel.innerHTML='<option val
     var del=document.createElement('button');del.type='button';del.textContent='Delete team for everyone';del.hidden=true;firebase.database().ref('teams/'+c+'/owner').once('value').then(function(sn){del.hidden=sn.val()!==ME.uid;},function(){});
     del.addEventListener('click',function(){if(!del.dataset.sure){del.dataset.sure='1';del.textContent='Deletes the shared calendar for all members. Tap again';return;}firebase.database().ref('teams/'+c).remove().then(function(){delete TEAMS[c];saveTeams();if(TEAM===c)useTeam(null);teamUI();$('tmsg').textContent='Team deleted.';},function(){$('tmsg').textContent='Could not delete the team.';});});row.appendChild(del);box.appendChild(row);});}
 function useTeam(c){if(teamRef){teamRef.off();teamRef=null;}TEAM=c;TEAMCAL={};if(c){teamRef=firebase.database().ref('teams/'+c+'/calendar');teamRef.on('value',function(sn){TEAMCAL=sn.val()||{};draw();},function(){$('msg').textContent='Could not open that team plan.';});}draw();}
+
+var SJN={pe:'PE',math:'Math',ela:'English / Reading',sci:'Science',ss:'Social Studies',elem:'Elementary',other:'Other'};
+function wkPrint(){var C=cal(),G=grades(),m=monday(view==='week'?cur:new Date(ds(new Date())+'T12:00')),pf=get('peb_profile',{}),per=(get('peb_practiceBoardPeriods',{p:[]}).p)||[];
+  var e=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var days=[];for(var i=0;i<5;i++){var d=new Date(m);d.setDate(m.getDate()+i);days.push(d);}
+  var h='<h1>Weekly lesson plans</h1><p>'+e(pf.name||'')+(pf.school?' · '+e(pf.school):'')+' · Week of '+days[0].toLocaleDateString()+' to '+days[4].toLocaleDateString()+(TEAM?' · Team plan':'')+'</p>';
+  G.forEach(function(g){var gp=per.filter(function(p){return gv(p.grade||p.band)===g;});var sub=gp.length?Array.from(new Set(gp.map(function(p){return SJN[p.subject||'pe'];}))).join(', '):'';
+    h+='<h2>'+e(gl(g))+(sub?' · '+e(sub):'')+(gp.length?' · '+e(gp.map(function(p){return p.name;}).join(', ')):'')+'</h2><table><tr>'+days.map(function(d){return '<th>'+d.toLocaleDateString(undefined,{weekday:'long',month:'numeric',day:'numeric'})+'</th>';}).join('')+'</tr><tr>';
+    days.forEach(function(d){var L=(C[ds(d)]||{})[g];h+='<td>';if(L){if(L.topic)h+='<b>'+e(L.topic)+'</b><br>';if(L.std)h+='<i>Standards: '+e(L.std)+'</i><br>';h+='<ol>'+(L.parts||[]).map(function(x){return '<li>'+e(x.n||x.t||x.role)+' <span>('+Math.round((x.d||0)/60)+' min)</span>'+(x.note?'<br><small>'+e(x.note)+'</small>':'')+'</li>';}).join('')+'</ol>';}else h+='<span class="none">No lesson planned</span>';h+='</td>';});
+    h+='</tr></table>';});
+  var w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the week.');return;}
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Weekly plans</title><style>@page{size:landscape;margin:.4in}body{font:12px Arial,sans-serif;color:#000;margin:16px}h1{margin:0;font-size:20px;color:#0211D9}h2{font-size:15px;margin:16px 0 6px;border-bottom:2px solid #0211D9}table{border-collapse:collapse;width:100%;table-layout:fixed;page-break-inside:avoid}th,td{border:1px solid #999;padding:6px;vertical-align:top;text-align:left}th{background:#EEF0FB}ol{margin:4px 0 0;padding-left:16px}li{margin-bottom:3px}span{color:#555}small{color:#333}.none{color:#888}.ft{margin-top:14px;font-size:10px;color:#666}@media print{.np{display:none}}</style></head><body><button class="np" onclick="print()" style="font-size:15px;padding:8px 14px;margin-bottom:10px">Print / Save as PDF</button>'+h+'<div class="ft">Made with Prep Duty</div><\/body><\/html>');w.document.close();}
+$('wkprint').addEventListener('click',wkPrint);
 $('teambtn').addEventListener('click',function(){$('teampanel').hidden=!$('teampanel').hidden;});
 $('teamsel').addEventListener('change',function(){useTeam(this.value==='mine'?null:this.value);});
 $('tcreate').addEventListener('click',function(){var nm=$('tname').value.trim().slice(0,60);if(!nm){$('tmsg').textContent='Give the team a name.';return;}var c='';for(var i=0;i<8;i++)c+=CH[Math.floor(Math.random()*CH.length)];var r=firebase.database().ref('teams/'+c);
