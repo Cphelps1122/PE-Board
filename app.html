@@ -233,6 +233,8 @@ html.dark .ovnum{color:#7C86FF!important}
 html.dark .blockname span{color:#7C86FF}
 html.dark .flash{animation:flash3 1.2s ease-out}@keyframes flash3{0%{background:#1B2350}100%{background:transparent}}
 html.dark .cst .cg{background:#ffffff!important;color:#0B1020!important}
+body.cls #ltekbtn,body.cls #ltek,body.cls #circuit .ccourt,body.cls #cnew,body.cls #cnew2{display:none!important}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}.ovl[hidden]{display:none!important}.ovbox{background:var(--ground);color:var(--ink);border-radius:14px;padding:20px;width:100%;max-height:90vh;overflow:auto}.resa{display:block;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none}.resa b{color:#0211D9;display:block}html.dark .resa b{color:#8FA0FF}.resa small{opacity:.8}.restag{font:700 11px var(--body);text-transform:uppercase;letter-spacing:.06em;color:#E2081E}
 /* QA fixes */
 .morebtn{display:none}
 @media (max-width:820px),(max-aspect-ratio:1/1){
@@ -244,13 +246,14 @@ html.dark .cst .cg{background:#ffffff!important;color:#0B1020!important}
   #rows .prow>*{min-width:0}
   #rows .prow .fld input,#rows .prow .fld select{width:100%}
   #rows .prow>:nth-child(1){grid-column:5 / span 2;grid-row:1;align-self:end}
-  #rows .prow>:nth-child(3){grid-column:1 / span 4;grid-row:1}
-  #rows .prow>:nth-child(2){grid-column:1 / span 2;grid-row:2}
-  #rows .prow>:nth-child(4){grid-column:3 / span 2;grid-row:2}
-  #rows .prow>:nth-child(7){grid-column:5 / span 2;grid-row:2;align-self:end}
-  #rows .prow>:nth-child(5){grid-column:1 / span 3;grid-row:3}
-  #rows .prow>:nth-child(6){grid-column:4 / span 3;grid-row:3}
-  #rows .prow>:nth-child(8){grid-column:1 / -1;grid-row:4;font-size:13px}
+  #rows .prow>:nth-child(4){grid-column:1 / span 4;grid-row:1}
+  #rows .prow>:nth-child(2){grid-column:1 / span 3;grid-row:2}
+  #rows .prow>:nth-child(3){grid-column:4 / span 1;grid-row:2}
+  #rows .prow>:nth-child(5){grid-column:5 / span 2;grid-row:2}
+  #rows .prow>:nth-child(6){grid-column:1 / span 3;grid-row:3}
+  #rows .prow>:nth-child(7){grid-column:4 / span 3;grid-row:3}
+  #rows .prow>:nth-child(8){grid-column:1 / span 2;grid-row:4;align-self:end}
+  #rows .prow>:nth-child(9){grid-column:3 / -1;grid-row:4;font-size:13px}
 }
 .lmain{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 #lsteps{flex:1;min-height:0;overflow:auto}
@@ -373,8 +376,8 @@ html.dark .cst .cg{background:#ffffff!important;color:#0B1020!important}
     <p id="croster"></p>
     <div class="fld"><span>Work time at each station</span><div class="seglist" id="cwork"></div></div>
     <div class="prow">
-      <label class="fld" for="cworkc"><span>Custom work (sec)</span><input type="number" id="cworkc" min="10" max="180"></label>
-      <label class="fld" for="crest"><span>Move between (sec)</span><input type="number" id="crest" min="5" max="60"></label>
+      <label class="fld" for="cworkc"><span>Custom work (sec)</span><input type="number" id="cworkc" min="10" max="1800"></label>
+      <label class="fld" for="crest"><span>Move between (sec)</span><input type="number" id="crest" min="5" max="300"></label>
       <label class="fld" for="cset"><span>Get set (sec)</span><input type="number" id="cset" min="0" max="120"></label>
     </div>
     <div class="prow">
@@ -391,6 +394,9 @@ html.dark .cst .cg{background:#ffffff!important;color:#0B1020!important}
     <div class="cardbtns"><button id="cnew2" type="button">New circuit</button><button class="primary" id="cclose" type="button">Done</button></div>
   </div>
 </div>
+<div id="tourdlg" class="ovl" hidden role="dialog" aria-label="Quick tips"><div class="ovbox" style="max-width:520px"><h2 style="margin:0 0 8px">Quick tips</h2><ol style="margin:0 0 10px;padding-left:20px;line-height:1.5"><li><b>Start lesson</b> runs the timer and moves through each part by itself.</li><li><b>Edit lesson</b> lets you change parts, minutes, titles and instructions, or make your own activity.</li><li><b>Worksheets</b> prints notes, exit slips, station cards and a sub plan.</li><li><b>Student screen</b> opens a clean view for the projector.</li><li>The side menu (top left) has your calendar, stations, phone remote and settings.</li></ol><button type="button" id="tourx" class="primary">Got it</button></div></div>
+<div id="sheetdlg" class="ovl" hidden role="dialog" aria-label="Worksheets"><div class="ovbox" style="max-width:560px"><h2 style="margin:0 0 8px">Worksheets</h2><p style="margin:0 0 10px">Built from today's lesson. Prints or saves as PDF.</p><div id="sheetbtns" style="display:grid;gap:8px"></div><label class="fld grow" for="shq" style="margin-top:12px"><span>Question for slips (bell ringer / exit ticket)</span><input id="shq" type="text" maxlength="200" class="csel" placeholder="Write today's question"></label><label class="fld grow" for="subnotes" style="margin-top:10px"><span>Notes for the sub (used on the sub plan)</span><textarea id="subnotes" rows="3" maxlength="1500" class="csel" style="min-height:70px" placeholder="Seating chart location, helpful students, fire drill route..."></textarea></label><button type="button" id="sheetx" style="margin-top:12px">Close</button></div></div>
+<div id="resdlg" class="ovl" hidden role="dialog" aria-label="Resources"><div class="ovbox" style="max-width:600px"><h2 style="margin:0 0 4px">Free teaching resources</h2><p id="resfor" style="margin:0 0 10px"></p><div id="reslist" style="display:grid;gap:8px"></div><p style="font-size:13px;margin:10px 0 0">Links open the publisher's own site. Prep Duty is not affiliated with these sources.</p><button type="button" id="resx" style="margin-top:12px">Close</button></div></div>
 <section class="cpage" id="lpage" hidden aria-label="Lesson builder" style="z-index:5">
   <div id="subbar"><span>SUB MODE: press Start and the board runs class. Tap the activity name for how to do it.</span><button id="subexit" type="button" style="min-height:40px">Exit sub mode</button></div>
   <div class="toprow"><div class="blockname"><span>Lesson</span> <b id="lhead"></b></div></div>
@@ -399,7 +405,7 @@ html.dark .cst .cg{background:#ffffff!important;color:#0B1020!important}
   <div class="lmain">
   <ol class="ovlist" id="lsteps"></ol></div>
   <p class="ovfoot" style="color:var(--muted)"><span id="lpace" style="color:var(--ink);font-weight:700;margin-right:10px"></span><span id="ltek"></span><button id="ltekbtn" class="tekbtn" type="button" aria-expanded="false">Show standards</button></p>
-  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="ledit" type="button">Edit lesson</button><button id="lplanbtn" type="button">My plan and standards</button><button id="lprint" type="button">Print lesson plan</button><button class="musicbtn" type="button">Music</button><button class="themebtn" type="button" aria-pressed="false">Dark mode</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
+  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="ledit" type="button">Edit lesson</button><button id="lshare" type="button">Use in my other matching periods</button><button id="lview" type="button">Student screen</button><button id="lplanbtn" type="button">My plan and standards</button><button id="lprint" type="button">Print lesson plan</button><button id="lsheets" type="button">Worksheets</button><button id="lres" type="button">Resources</button><button class="musicbtn" type="button">Music</button><button class="themebtn" type="button" aria-pressed="false">Dark mode</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
 </section>
 <div class="setup" id="ldlg" hidden style="z-index:8">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="lh">
@@ -420,7 +426,7 @@ html.dark .cst .cg{background:#ffffff!important;color:#0B1020!important}
     <h2 id="eh">Edit lesson</h2>
     <p>Swap any activity, change its minutes, move it up or down, remove it or add a new part. Get-set time and water breaks are added for you.</p>
     <div id="erows" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="prow"><button id="eadd" type="button">Add a part</button><button id="efit" type="button">Fit to class time</button></div>
+    <div class="prow"><button id="eadd" type="button">Add a part</button><button id="efit" type="button">Fit to class time</button><button id="enewact" type="button">New activity</button></div>
     <p class="wstatus" id="etot" role="status"></p>
     <div class="prow"><label class="fld grow" for="ename"><span>Save this lesson as</span><input type="text" id="ename" maxlength="40" style="font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px"></label><button id="esave" type="button">Save lesson</button></div>
     <p class="wstatus" id="emsg" role="status"></p>
@@ -442,6 +448,7 @@ html.dark .cst .cg{background:#ffffff!important;color:#0B1020!important}
     <label class="fld" for="welbell"><span>1. Paste your bell schedule, one period per line (like "2nd Period 9:05 - 9:55")</span>
       <textarea id="welbell" rows="5" style="font:500 15px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical"></textarea></label>
     <div class="prow"><label class="fld" for="welplayers"><span>2. Students per class</span><input type="number" id="welplayers" min="1" max="40" value="30"></label>
+      <label class="fld" for="welsub"><span>Subject</span><select id="welsub" class="csel"><option value="pe">PE</option><option value="math">Math</option><option value="ela">English / Reading</option><option value="sci">Science</option><option value="ss">Social Studies</option><option value="elem">Elementary (all subjects)</option><option value="other">Other / Electives</option></select></label>
       <label class="fld" for="welband"><span>3. Grade</span><select id="welband" class="csel"><option value="K">K</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6" selected>6</option><option value="7">7</option><option value="8">8</option></select></label>
       <label class="fld" for="welballs"><span>4. Good balls on hand</span><input type="number" id="welballs" min="1" max="60" value="15"></label></div>
     <p class="wstatus" id="welmsg" role="status"></p>
@@ -478,19 +485,24 @@ html.dark .cst .cg{background:#ffffff!important;color:#0B1020!important}
 <script>
 window.startBoard=function(){
 var PROF={};try{PROF=JSON.parse(localStorage.getItem('peb_profile')||'{}')||{};}catch(err){PROF={};}
-function waterOn(){return PROF.water&&PROF.water.on;}function waterEvery(){return Math.max(5,Math.min(40,+(PROF.water&&PROF.water.every)||15))*60;}function waterSec(){return Math.max(30,Math.min(180,+(PROF.water&&PROF.water.sec)||60));}
+function waterOn(){return !!(PROF.water&&PROF.water.on)&&(typeof isPE!=='function'||isPE());}function waterEvery(){return Math.max(5,Math.min(40,+(PROF.water&&PROF.water.every)||15))*60;}function waterSec(){return Math.max(30,Math.min(180,+(PROF.water&&PROF.water.sec)||60));}
 var WATERCUE='Water break. Walk to the fountain, get a drink and come right back to your spot.';
 var BANDNAME={k2:'K-2','35':'3-5','68':'6-8'};
 var GRADES=['K','1','2','3','4','5','6','7','8'],GOLD={k2:'1','35':'4','68':'6'};
 function gNum(g){return g==='K'?0:+g;}
 function gradeOfP(p){return p&&GRADES.indexOf(p.grade)>=0?p.grade:(p&&GOLD[p.band])||'6';}
+function myActs(){try{return JSON.parse(localStorage.getItem('peb_myacts')||'[]').slice(0,200);}catch(e){return[];}}
+function loadMyActs(){myActs().forEach(function(m,i){var k='my_'+(m.id||i);ACT[k]=[String(m.n||'My activity').slice(0,60),'mine','k2 35 68','none',m.g||'whole',String(m.c||'').slice(0,300),[],''];HOW[k]=String(m.c||'');});}
+var SUBJECTS={"pe": "PE", "math": "Math", "ela": "English / Reading", "sci": "Science", "ss": "Social Studies", "elem": "Elementary (all subjects)", "other": "Other / Electives"},CTPL={"math": [["Bell ringer", "cls_bell", 5], ["Mini-lesson", "cls_mini", 15], ["Guided practice", "cls_guided", 10], ["Stations", "cls_stations", 15], ["Exit ticket", "cls_exit", 5]], "ela": [["Journal", "cls_journal", 5], ["Mini-lesson", "cls_mini", 12], ["Independent reading", "cls_read", 15], ["Writing time", "cls_write", 12], ["Share", "cls_share", 5]], "sci": [["Bell ringer", "cls_bell", 5], ["Mini-lesson", "cls_mini", 10], ["Lab", "cls_lab", 20], ["Clean-up", "cls_clean", 5], ["Exit ticket", "cls_exit", 5]], "ss": [["Bell ringer", "cls_bell", 5], ["Mini-lesson", "cls_mini", 15], ["Primary source", "cls_source", 15], ["Discussion", "cls_disc", 8], ["Exit ticket", "cls_exit", 5]], "elem": [["Morning meeting", "cls_meet", 10], ["Mini-lesson", "cls_mini", 10], ["Centers", "cls_centers", 20], ["Clean-up", "cls_clean", 5], ["Closing circle", "cls_close", 5]], "other": [["Warm-up", "cls_bell", 5], ["Instruction", "cls_mini", 15], ["Work time", "cls_work", 20], ["Closing", "cls_exit", 5]]};
+function subject(){try{var v=periods[active].subject;return SUBJECTS[v]?v:'pe';}catch(e){return'pe';}}
+function isPE(){return subject()==='pe';}
 var GOVR=null,CALD=null;
 function grade(){if(GOVR)return GOVR;try{return gradeOfP(periods[active]);}catch(e){return'6';}}
 function gLabel(g){return g==='K'?'Kindergarten':'Grade '+g;}
 function band(){var n=gNum(grade());return n<=2?'k2':n<=5?'35':'68';}
 var GMIN={b4:4,b5:4,s3:4,v3:4,t3:4,l10:4,r4:4,c2:3,f3:4,c4:6,d3:7,h3:7,f9:7,b8:7,m8:3,t5:6};
 function gRange(k){var bs=ACT[k][2].split(' ').filter(Boolean);if(!bs.length)return[99,-1];var lo=bs.indexOf('k2')>=0?0:bs.indexOf('35')>=0?3:6,hi=bs.indexOf('68')>=0?8:bs.indexOf('35')>=0?5:2;if(GMIN[k])lo=Math.max(lo,GMIN[k]);return[lo,hi];}
-function gOk(k){var r=gRange(k),n=gNum(grade());return n>=r[0]&&n<=r[1];}
+function gOk(k){if(ACT[k]&&(ACT[k][1]==='class'||ACT[k][1]==='mine'))return true;var r=gRange(k),n=gNum(grade());return n>=r[0]&&n<=r[1];}
 function gRangeTxt(k){var r=gRange(k);function l(n){return n===0?'K':String(n);}return r[0]===r[1]?'grade '+l(r[0]):'grades '+l(r[0])+'–'+l(r[1]);}
 var HARD_BH={bl:1,bb:1,f8:1,io:1},HARD_EX={bu:1,tj:1,dp:1,pp:1,vu:1,hl:1,td:1,ud:1,lr:1},MID_EX={dp:1,pp:1};
 function bhPool(){var o={};Object.keys(BH).forEach(function(k){if(band()!=='k2'||!HARD_BH[k])o[k]=BH[k];});return o;}
@@ -574,8 +586,9 @@ var segs=[];BLOCKS.forEach(function(b){var d=document.createElement('div');segs.
 
 var autoBell=true,dressMin=6,cReady=false;
 var periods=[{name:'Period 1',n:30,band:'68'},{name:'Period 2',n:30,band:'68'},{name:'Period 3',n:30,band:'68'}],active=0,balls=15,endAt=null,N=30,GS=[6,6,6,6,6],G=5,WV=[10,10,10];
-try{var sv=JSON.parse(localStorage.getItem('peb_practiceBoardPeriods')||'null');if(sv&&sv.p&&sv.p.length){periods=sv.p.map(function(p){return{name:String(p.name||'Period').slice(0,24),n:clampN(p.n),band:/^(k2|35|68)$/.test(p.band)?p.band:'68',grade:gradeOfP(p),end:/^\d\d:\d\d$/.test(p.end||'')?p.end:'',start:/^\d\d:\d\d$/.test(p.start||'')?p.start:''};});if(sv&&sv.auto===false)autoBell=false;if(sv&&sv.dress!=null)dressMin=Math.max(0,Math.min(20,parseInt(sv.dress,10)||0));active=Math.min(periods.length-1,Math.max(0,sv.a|0));}if(sv&&sv.l){ladderSec=Math.max(30,Math.min(150,parseInt(sv.l,10)||60));rebuild();}if(sv&&sv.b){balls=Math.max(1,Math.min(60,parseInt(sv.b,10)||15));}}catch(err){}
+try{var sv=JSON.parse(localStorage.getItem('peb_practiceBoardPeriods')||'null');if(sv&&sv.p&&sv.p.length){periods=sv.p.map(function(p){return{name:String(p.name||'Period').slice(0,24),n:clampN(p.n),band:/^(k2|35|68)$/.test(p.band)?p.band:'68',grade:gradeOfP(p),subject:SUBJ_OK(p.subject),end:/^\d\d:\d\d$/.test(p.end||'')?p.end:'',start:/^\d\d:\d\d$/.test(p.start||'')?p.start:''};});if(sv&&sv.auto===false)autoBell=false;if(sv&&sv.dress!=null)dressMin=Math.max(0,Math.min(20,parseInt(sv.dress,10)||0));active=Math.min(periods.length-1,Math.max(0,sv.a|0));}if(sv&&sv.l){ladderSec=Math.max(30,Math.min(150,parseInt(sv.l,10)||60));rebuild();}if(sv&&sv.b){balls=Math.max(1,Math.min(60,parseInt(sv.b,10)||15));}}catch(err){}
 try{(function(){var d=JSON.parse(localStorage.getItem('peb_inventory')||'null'),t=0,any=false;if(d&&Array.isArray(d.items))d.items.forEach(function(it){if(it&&it.key==='bb'&&it.have!=null&&it.have!==''){any=true;t+=Math.max(0,(+it.have||0)-(+it.worn||0));}});if(any&&t>0)balls=Math.min(60,t);})();}catch(err){}
+function SUBJ_OK(v){return /^(pe|math|ela|sci|ss|elem|other)$/.test(v)?v:'pe';}
 function clampN(n){n=parseInt(n,10);if(isNaN(n))n=30;return Math.max(1,Math.min(40,n));}
 function split(n,g){var out=[],b=Math.floor(n/g),r=n%g,i;for(i=0;i<g;i++)out.push(b+(i<r?1:0));return out.filter(function(x){return x>0;});}
 function groupsFor(n){var g=n>=20?5:n>=12?4:n>=8?3:n>=4?2:1;return split(n,g);}
@@ -598,6 +611,7 @@ function periodNow(){var t=nowMin(),i,best=-1;for(i=0;i<periods.length;i++){var 
   for(i=0;i<periods.length;i++){var q=periods[i];if(q.start&&t<hm(q.start)){if(best<0||hm(q.start)<hm(periods[best].start))best=i;}}return best;}
 function autoSwitch(force){if(!autoBell||running||cRunning)return;var i=periodNow();if(i<0||(i===active&&!force))return;active=i;planE=0;done=false;lastIdx=-1;applyRoster();showOverview(true);setPlayLabel();cReset();if(!$('setup').hidden)buildRows();}
 function applyRoster(){
+  try{document.body.classList.toggle('cls',subject()!=='pe');var cb=document.querySelector('#circuit .blockname span');if(cb)cb.textContent=subject()==='pe'?'Circuit':'Stations';}catch(err){}
   var p=periods[active];N=p.n;endAt=null;if(p.end){var hm=p.end.split(':'),dt=new Date();dt.setHours(+hm[0],+hm[1],0,0);endAt=dt.getTime()-dressMin*60000;var st0=null;if(p.start){var sa=p.start.split(':');st0=new Date();st0.setHours(+sa[0],+sa[1],0,0);}if(Date.now()>dt.getTime()+15*60000||(st0&&Date.now()<st0.getTime()-3*3600000))endAt=null;}GS=groupsFor(N);G=GS.length;WV=split(N,Math.min(3,N));
   var el=$('roster');el.innerHTML='';var b=document.createElement('b');b.textContent=p.name;el.appendChild(b);
   el.appendChild(document.createTextNode('  '+gLabel(grade())+'  ·  '+N+' players  ·  '+G+(G===1?' group of ':' groups of ')+GS.join(', ')+'  ·  '+balls+' balls'));
@@ -626,7 +640,8 @@ function buildRows(){
     function fld(txt,inp,grow){var l=document.createElement('label');l.className='fld'+(grow?' grow':'');l.htmlFor=inp.id;var sp=document.createElement('span');sp.textContent=txt;l.appendChild(sp);l.appendChild(inp);return l;}
     var bs=document.createElement('select');bs.id='pband-'+i;bs.className='csel';GRADES.forEach(function(g){var op=document.createElement('option');op.value=g;op.textContent=g==='K'?'K':g;if(gradeOfP(p)===g)op.selected=true;bs.appendChild(op);});
     bs.addEventListener('change',function(){p.grade=bs.value;applyRoster();});
-    showGroups();row.appendChild(lab);row.appendChild(fld('Grade',bs));row.appendChild(fld('Period',nm,true));row.appendChild(fld('Players',num));row.appendChild(fld('Starts',ts));row.appendChild(fld('Class ends',tm));row.appendChild(rm);row.appendChild(grp);box.appendChild(row);
+    var sj=document.createElement('select');sj.id='psub-'+i;sj.className='csel';Object.keys(SUBJECTS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=SUBJECTS[k];sj.appendChild(o);});sj.value=SUBJ_OK(p.subject);sj.addEventListener('change',function(){p.subject=sj.value;applyRoster();lesson=null;});
+    showGroups();row.appendChild(lab);row.appendChild(fld('Subject',sj));row.appendChild(fld('Grade',bs));row.appendChild(fld('Period',nm,true));row.appendChild(fld('Players',num));row.appendChild(fld('Starts',ts));row.appendChild(fld('Class ends',tm));row.appendChild(rm);row.appendChild(grp);box.appendChild(row);
   });
 }
 var planE=0,lastTick=performance.now(),running=false,done=false,lastIdx=-1,lastBeep=-1,lastPart=-1,soundOn=true,ac=null;
@@ -894,11 +909,11 @@ var EX={
 };
 var CATS=['cardio','upper','lower','core'],CATNAME={cardio:'Cardio and calisthenics',upper:'Upper body',lower:'Lower body',core:'Abs and core'};
 function cl(v,a,b,d){v=parseInt(v,10);if(isNaN(v))v=d;return Math.max(a,Math.min(b,v));}
-function cleanCfg(c){c=c||{};return{work:cl(c.work,10,180,45),rest:cl(c.rest,5,60,15),set:cl(c.set,0,120,30),num:cl(c.num,3,10,6),laps:/^(1|2|3|4|auto)$/.test(c.laps)?c.laps:'2'};}
-var cfg=cleanCfg(null),cSt=[],cName='',cId=null,cSaved=[],cCloud=null;
-try{var cs=JSON.parse(localStorage.getItem('peb_circuitBoard')||'null');if(cs){cfg=cleanCfg(cs.cfg);if(Array.isArray(cs.st))cSt=cs.st.filter(function(k){return EX.hasOwnProperty(k);});cName=String(cs.name||'').slice(0,40);cId=typeof cs.id==='string'?cs.id:null;}
+function cleanCfg(c){c=c||{};return{work:cl(c.work,10,1800,45),rest:cl(c.rest,5,300,15),set:cl(c.set,0,120,30),num:cl(c.num,3,10,6),laps:/^(1|2|3|4|auto)$/.test(c.laps)?c.laps:'2'};}
+var cTxt=[],cfg=cleanCfg(null),cSt=[],cName='',cId=null,cSaved=[],cCloud=null;
+try{var cs=JSON.parse(localStorage.getItem('peb_circuitBoard')||'null');if(cs){cfg=cleanCfg(cs.cfg);if(Array.isArray(cs.st))cSt=cs.st.filter(function(k){return EX.hasOwnProperty(k);});cName=String(cs.name||'').slice(0,40);if(Array.isArray(cs.txt))cTxt=cs.txt.map(function(x){return String(x||'').slice(0,60);}).slice(0,10);cId=typeof cs.id==='string'?cs.id:null;}
   var csl=JSON.parse(localStorage.getItem('peb_circuitSaved')||'[]');if(Array.isArray(csl))cSaved=csl;}catch(err){}
-function cKeep(){try{localStorage.setItem('peb_circuitBoard',JSON.stringify({cfg:cfg,st:cSt,name:cName,id:cId}));}catch(err){}}
+function cKeep(){try{localStorage.setItem('peb_circuitBoard',JSON.stringify({cfg:cfg,st:cSt,name:cName,id:cId,txt:cTxt}));}catch(err){}}
 function genCircuit(n,avoid){
   var pat=shuffle(CATS),cats=[],i,t;for(i=0;i<n;i++)cats.push(pat[i%4]);
   if(n>4)cats[4]='core';if(n>5)cats[5]=shuffle(['cardio','upper','lower'])[0];
@@ -922,13 +937,13 @@ function cPlay(){if(cDone)cReset();if(cE===0)cBuild();wake();cTick=performance.n
 function cPause(){cAdvance();cRunning=false;cLabel();}
 function cJump(e){cE=Math.max(0,Math.min(e,cTotal-0.01));cTick=performance.now();cDone=false;cBeep=-1;cLabel();}
 function cFinish(msg){cDone=true;cRunning=false;cEndMsg=msg;horn(true);cLabel();}
-function cRefresh(){fitStations();if(!cRunning&&cE===0)cBuild();cDraw();cSetupInfo();}
+function cRefresh(){if(!isPE()&&cfg.work<120){cfg.work=600;cfg.rest=60;cfg.num=Math.min(cfg.num,5);cfg.laps='1';fitStations();cKeep();}fitStations();if(!cRunning&&cE===0)cBuild();cDraw();cSetupInfo();}
 function cDraw(){
   var g=$('cgrid');g.innerHTML='';g.style.setProperty('--cols',cfg.num<=4?2:cfg.num<=6?3:cfg.num<=8?4:5);
   cSt.forEach(function(k,i){var d=document.createElement('div');d.className='cst';d.id='cst-'+i;
     var n=document.createElement('div');n.className='cn';n.textContent='Station '+(i+1);
-    var x=document.createElement('div');x.className='cx';x.textContent=EX[k][0];
-    var c=document.createElement('div');c.className='cc';c.textContent=EX[k][1];
+    var x=document.createElement('div');x.className='cx';x.textContent=isPE()?EX[k][0]:(cTxt[i]||'Station '+(i+1));
+    var c=document.createElement('div');c.className='cc';c.textContent=isPE()?EX[k][1]:'';
     var fg=document.createElement('canvas');fg.id='cf-'+i;fg.className='cfig';fg.style.cssText='border-radius:8px;background:#fff';fg.setAttribute('aria-hidden','true');
     var gp=document.createElement('div');gp.className='cg';gp.id='cg-'+i;
     var b=document.createElement('div');b.className='cbar';b.id='cb-'+i;
@@ -977,11 +992,11 @@ function cRender(){
   if(cRunning&&left<=3&&left>0){var sb=Math.ceil(left);if(sb!==cBeep){cBeep=sb;tone(880,0.12,0);}}
   if(cDone){phase='Done';msg=cEndMsg;band.className='cband';$('cclock').textContent='0:00';}
   else if(!cRunning&&cE===0){phase='Ready';band.className='cband';$('cclock').textContent=fmt(cfg.set>0?cfg.set:cfg.work);msg='Find your group number. Go to that station.';
-    sub=S+' stations · '+cfg.work+'s work · '+cfg.rest+'s move · '+(cfg.laps==='auto'?'until stop time':cfg.laps+(cfg.laps==='1'?' time':' times')+' through')+' · '+fmt(cTotal)+' total';}
+    sub=S+' stations · '+(cfg.work>=120?fmt(cfg.work):cfg.work+'s')+' work · '+(cfg.rest>=120?fmt(cfg.rest):cfg.rest+'s')+' move · '+(cfg.laps==='auto'?'until stop time':cfg.laps+(cfg.laps==='1'?' time':' times')+' through')+' · '+fmt(cTotal)+' total';}
   else{$('cclock').textContent=fmt(left);
-    band.className='cband'+(p.k==='work'?' work':p.k==='move'||p.k==='water'?' move':'');phase=p.k==='work'?'Work':p.k==='move'?'Move':p.k==='water'?'Water':'Get set';
+    band.className='cband'+(p.k==='work'?' work':p.k==='move'||p.k==='water'?' move':'');phase=p.k==='work'?(isPE()?'Work':'Work time'):p.k==='move'?'Move':p.k==='water'?'Water':'Get set';
     var lap=Math.floor(p.turn/S)+1,laps=Math.ceil((cPlan.length?cPlan[cPlan.length-1].turn+1:S)/S);
-    msg=p.k==='water'?WATERCUE:p.k==='move'?'Rotate to the next station. Station '+S+' group: go around the top of the court to station 1.':p.k==='set'?'Go to your station. Read the exercise.':'Go hard. Good form.';
+    msg=p.k==='water'?WATERCUE:p.k==='move'?(isPE()?'Rotate to the next station. Station '+S+' group: go around the top of the court to station 1.':'Clean up and rotate to the next station.'):p.k==='set'?(isPE()?'Go to your station. Read the exercise.':'Go to your station and read the task.'):(isPE()?'Go hard. Good form.':'Work together at your station.');
     sub='Time through '+lap+' of '+laps+' · station '+((p.turn%S)+1)+' of '+S+(cRunning?'':' · Paused');}
   $('cphase').textContent=phase;$('cmsg').textContent=msg;$('csub').textContent=sub;
   var turn=p.turn||0,s;
@@ -999,11 +1014,12 @@ function cRender(){
 }
 function cSetupInfo(){if($('cdlg').hidden)return;
   var gs=cGroups();$('croster').textContent=periods[active].name+': '+N+' players in '+gs.length+' groups of '+gs.join(', ')+'. Change players or bell times in Class setup.';
-  var wb=$('cwork');wb.innerHTML='';[30,45,60].forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=v+' sec';b.setAttribute('aria-pressed',cfg.work===v?'true':'false');b.addEventListener('click',function(){setCfg('work',v);});wb.appendChild(b);});
+  var wb=$('cwork');wb.innerHTML='';(isPE()?[30,45,60]:[300,600,900,1200]).forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=v>=300?(v/60)+' min':v+' sec';b.setAttribute('aria-pressed',cfg.work===v?'true':'false');b.addEventListener('click',function(){setCfg('work',v);});wb.appendChild(b);});
   var vals={cworkc:cfg.work,crest:cfg.rest,cset:cfg.set,cnum:cfg.num,claps:cfg.laps};Object.keys(vals).forEach(function(id){if(document.activeElement!==$(id))$(id).value=vals[id];});
   $('clen').textContent=(cfg.laps==='auto'?'Keeps rotating until the stop time'+(endAt===null?' (no bell set, so 2 times through).':'.'):'One time through takes '+fmt(cfg.num*(cfg.work+cfg.rest)-cfg.rest)+'.')+' Total with get-set: '+fmt(cTotal)+'.';
   var ed=$('cedit');ed.innerHTML='';
-  cSt.forEach(function(k,i){var row=document.createElement('div');row.className='prow';var lb=document.createElement('label');lb.className='fld grow';lb.htmlFor='csel-'+i;var sp=document.createElement('span');sp.textContent='Station '+(i+1);
+  if(!isPE()){for(var ti=0;ti<cfg.num;ti++)(function(i){var row=document.createElement('div');row.className='prow';var lb=document.createElement('label');lb.className='fld grow';lb.htmlFor='ctxt-'+i;var sp=document.createElement('span');sp.textContent='Station '+(i+1);var inp=document.createElement('input');inp.type='text';inp.id='ctxt-'+i;inp.maxLength=60;inp.placeholder='Station '+(i+1)+' activity';inp.value=cTxt[i]||'';inp.className='csel';inp.addEventListener('change',function(){cTxt[i]=inp.value.trim().slice(0,60);cKeep();cDraw();});lb.appendChild(sp);lb.appendChild(inp);row.appendChild(lb);ed.appendChild(row);})(ti);}
+  else cSt.forEach(function(k,i){var row=document.createElement('div');row.className='prow';var lb=document.createElement('label');lb.className='fld grow';lb.htmlFor='csel-'+i;var sp=document.createElement('span');sp.textContent='Station '+(i+1);
     var sel=document.createElement('select');sel.id='csel-'+i;sel.className='csel';
     CATS.forEach(function(c){var og=document.createElement('optgroup');og.label=CATNAME[c];Object.keys(EX).filter(function(x){return EX[x][2]===c;}).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=EX[x][0];if(x===k)o.selected=true;og.appendChild(o);});sel.appendChild(og);});
     sel.addEventListener('change',function(){cSt[i]=sel.value;cChanged();});
@@ -1038,8 +1054,8 @@ $('cclass').addEventListener('click',function(){$('setupbtn').click();});
 $('tobball').addEventListener('click',function(){showCircuit(false);});
 $('cfull').addEventListener('click',function(){$('full').click();});
 $('csave').addEventListener('click',cSave);
-$('cworkc').addEventListener('change',function(){setCfg('work',cl(this.value,10,180,45));});
-$('crest').addEventListener('change',function(){setCfg('rest',cl(this.value,5,60,15));});
+$('cworkc').addEventListener('change',function(){setCfg('work',cl(this.value,10,1800,45));});
+$('crest').addEventListener('change',function(){setCfg('rest',cl(this.value,5,300,15));});
 $('cset').addEventListener('change',function(){setCfg('set',cl(this.value,0,120,30));});
 $('cnum').addEventListener('change',function(){setCfg('num',cl(this.value,3,10,6));});
 $('claps').addEventListener('change',function(){setCfg('laps',/^(1|2|3|4|auto)$/.test(this.value)?this.value:'2');});
@@ -1049,6 +1065,28 @@ cBuild();cDraw();
 
 /* ================= activity library + lesson builder ================= */
 var HOW={
+ cls_bell:"Students come in and start right away. Post one short question or problem that reviews yesterday or previews today. Work silently on your own. Take attendance while they work.",
+ cls_mini:"Teacher models the skill or idea for today. Keep it short and focused: one goal, one example, one check for understanding (thumbs up, whiteboards, or a quick question).",
+ cls_guided:"Students try problems or tasks like the model with a partner while the teacher circulates. Stop the class to fix a common mistake if you see one more than twice.",
+ cls_ind:"Students practice the skill on their own. Use this time to pull a small group or check in with students who struggled during guided practice.",
+ cls_stations:"Set up stations around the room. Each group starts at its number and rotates on the horn. Use the Stations board to time the rotations.",
+ cls_exit:"One or two questions that show whether students met today's goal. Collect them at the door, sort into got it / almost / not yet, and use them to plan tomorrow.",
+ cls_journal:"Post a prompt. Students write without stopping for the whole time. Spelling does not count; ideas do.",
+ cls_read:"Students read a book at their level. Confer with two or three students while the class reads.",
+ cls_write:"Students draft or revise their current writing piece using today's mini-lesson skill. Conference with students as they write.",
+ cls_share:"Two or three students share their work or thinking. Classmates give one specific compliment or question.",
+ cls_lab:"Groups follow the procedure, record observations and data, and answer the lab questions. Review safety rules before starting.",
+ cls_clean:"Every group cleans its station and returns materials to their place. Check the area before anyone sits down.",
+ cls_source:"Groups examine a document, image or map. Ask: who made it, when, why, and what does it tell us? Record evidence.",
+ cls_disc:"Pose an open question. Use talk moves: agree and add, respectfully disagree, ask a question. Aim for every student to speak once.",
+ cls_meet:"Circle up. Greet each other by name, a couple of students share, then go over today's schedule and goals.",
+ cls_centers:"Small groups rotate through learning centers. Use the Stations board to time rotations; one center can be a teacher table.",
+ cls_close:"Circle up. Each student shares a highlight or something they learned. End with tomorrow's plan.",
+ cls_work:"Students work on the main task for the day. Circulate and conference.",
+ cls_group:"Groups of 3-4 with roles (leader, recorder, materials, reporter). Post the task and the time limit.",
+ cls_review:"Teams answer review questions for points. Keep every student involved: rotate who answers.",
+ cls_quiz:"Hand out the quiz. Students work silently on their own.",
+ cls_break:"A one- or two-minute movement break: stretch, Simon says, or a quick dance. Then reset for learning.",
  w6:"Partners stand together inside a coned area. One chases at a jog, one flees. On a tag, the tagged partner spins once and becomes the chaser. Keep it light: a jog, not a sprint.",
  w7:"Coach holds up a playing card. The suit picks the move: hearts = squats, spades = jumping jacks, diamonds = high knees, clubs = arm circles. The number is the count (face cards = 10). Everyone does it together.",
  w8:"Partners face each other. The leader makes slow moves: reach high, squat, wiggle, balance on one foot. The partner copies at the same time like a mirror. Switch leaders on the whistle.",
@@ -1174,10 +1212,32 @@ function stdDesc(c){if(c[0]==='S')return SHAPE[+c.slice(1)];return STRAND[parseI
 var STRAND={1:'Locomotor skills',2:'Non-locomotor skills',3:'Manipulative skills',4:'Spatial and body awareness',5:'Rhythmic activities',6:'Games and activities',7:'Outdoor and recreational pursuits',8:'Fitness principles',9:'Analyze fitness data',10:'Nutrition and hydration',11:'Safety practices',12:'Personal responsibility',13:'Conflict resolution and social interaction',14:'Perseverance',15:'Constructive feedback',16:'Lifetime wellness'};
 var SEC={k2:'§116.12–14',  '35':'§116.15–17','68':'§116.26–28'},GSEC={K:'§116.12','1':'§116.13','2':'§116.14','3':'§116.15','4':'§116.16','5':'§116.17','6':'§116.26','7':'§116.27','8':'§116.28'};
 var EQ={none:'No equipment',stick:'Hockey sticks',chute:'Parachute',disc:'Frisbees or discs',ball:'Playground balls',bb:'Basketballs',sb:'Soccer balls',vb:'Volleyballs or beach balls',cone:'Cones',spot:'Poly spots',hoop:'Hula hoops',rope:'Jump ropes',long:'Long ropes',beanbag:'Beanbags',scarf:'Scarves',pinnie:'Pinnies',noodle:'Pool noodles',net:'Net or rope line'};
-var UNITS={small:'Small space or classroom',coop:'Team building',track:'Running and relays',chute:'Parachute',hockey:'Floor hockey',disc:'Frisbee',warm:'Warm-up',loco:'Locomotor and movement',tag:'Tag and chase games',throw:'Throwing and catching',bball:'Basketball skills',soccer:'Soccer skills',vball:'Volleyball skills',rope:'Jump rope',fit:'Fitness',cool:'Cooldown'};
+var UNITS={mine:'My activities',class:'Classroom',small:'Small space or classroom',coop:'Team building',track:'Running and relays',chute:'Parachute',hockey:'Floor hockey',disc:'Frisbee',warm:'Warm-up',loco:'Locomotor and movement',tag:'Tag and chase games',throw:'Throwing and catching',bball:'Basketball skills',soccer:'Soccer skills',vball:'Volleyball skills',rope:'Jump rope',fit:'Fitness',cool:'Cooldown'};
 var BANDS3=['k2','35','68'];
 /* id:[name,unit,bands,equip,grouping,steps,TEKS codes,keywords] */
 var ACT={
+ cls_bell:["Bell ringer", "class", "k2 35 68", "none", "solo", "Answer the warm-up question on the board on your own.", [], ""],
+ cls_mini:["Mini-lesson", "class", "k2 35 68", "none", "whole", "Eyes up front. Take notes on today's key idea.", [], ""],
+ cls_guided:["Guided practice", "class", "k2 35 68", "none", "pairs", "Work the examples with your partner. Ask for help when stuck.", [], ""],
+ cls_ind:["Independent practice", "class", "k2 35 68", "none", "solo", "Work on your own. Raise your hand if you need help.", [], ""],
+ cls_stations:["Stations", "class", "k2 35 68", "none", "groups", "Go to your group's station. Rotate on the horn.", [], ""],
+ cls_exit:["Exit ticket", "class", "k2 35 68", "none", "solo", "Answer the exit question before you leave.", [], ""],
+ cls_journal:["Journal", "class", "k2 35 68", "none", "solo", "Write in your journal about the prompt on the board.", [], ""],
+ cls_read:["Independent reading", "class", "k2 35 68", "none", "solo", "Read your book quietly. Track your pages.", [], ""],
+ cls_write:["Writing time", "class", "k2 35 68", "none", "solo", "Work on your writing piece.", [], ""],
+ cls_share:["Share", "class", "k2 35 68", "none", "whole", "Share one thing you learned or wrote today.", [], ""],
+ cls_lab:["Lab or investigation", "class", "k2 35 68", "none", "groups", "Follow the lab steps with your group. Safety first.", [], ""],
+ cls_clean:["Clean-up", "class", "k2 35 68", "none", "whole", "Clean your area and return materials.", [], ""],
+ cls_source:["Primary source analysis", "class", "k2 35 68", "none", "groups", "Read the source with your group and answer the questions.", [], ""],
+ cls_disc:["Class discussion", "class", "k2 35 68", "none", "whole", "Share your ideas. One voice at a time.", [], ""],
+ cls_meet:["Morning meeting", "class", "k2 35 68", "none", "whole", "Greeting, share and today's plan.", [], ""],
+ cls_centers:["Centers", "class", "k2 35 68", "none", "groups", "Go to your center. Rotate on the horn.", [], ""],
+ cls_close:["Closing circle", "class", "k2 35 68", "none", "whole", "Share one highlight from today.", [], ""],
+ cls_work:["Work time", "class", "k2 35 68", "none", "solo", "Work on today's task.", [], ""],
+ cls_group:["Group work", "class", "k2 35 68", "none", "groups", "Work with your group on the task. Everyone has a job.", [], ""],
+ cls_review:["Review game", "class", "k2 35 68", "none", "teams", "Play the review game with your team.", [], ""],
+ cls_quiz:["Quiz", "class", "k2 35 68", "none", "solo", "Quiz time. Eyes on your own paper.", [], ""],
+ cls_break:["Brain break", "class", "k2 35 68", "none", "whole", "Stand up and move for a minute.", [], ""],
  w6:["Partner tag warm-up", "warm", "35 68", "none", "pairs", "Easy partner tag inside a small area. Switch roles on every tag.", ["1A", "6A"], "tag partner"],
  w7:["Card fitness warm-up", "warm", "35 68", "none", "whole", "Coach flips a card: hearts squats, spades jacks, diamonds high knees, clubs arm circles.", ["8C", "16A"], "card deck fitness"],
  w8:["Mirror and move", "warm", "k2", "none", "pairs", "One partner moves slowly, the other mirrors. Switch every 30 seconds.", ["2B", "4B"], "mirror"],
@@ -1314,6 +1374,9 @@ function score(k){var a=ACT[k],s=Math.random(),words=lPlan.toLowerCase().split(/
 function pick(unit,n,avoid){return Object.keys(ACT).filter(function(k){return ACT[k][1]===unit&&aOk(k)&&avoid.indexOf(k)<0;}).sort(function(a,b){return score(b)-score(a);}).slice(0,n);}
 function guessUnit(){var best=lUnit,bs=0;Object.keys(UNITS).forEach(function(u){if(u==='warm'||u==='cool')return;var s=0,t=lPlan.toLowerCase();Object.keys(ACT).forEach(function(k){if(ACT[k][1]===u)ACT[k][7].split(' ').forEach(function(w){if(w.length>3&&t.indexOf(w)>=0)s++;});});if(t.indexOf(UNITS[u].toLowerCase().split(' ')[0])>=0)s+=3;if(s>bs){bs=s;best=u;}});return best;}
 function buildLesson(){
+  try{var dl=JSON.parse(localStorage.getItem('peb_daylesson')||'{}'),dk=subject()+'_'+grade();if(!CALD&&dl.date===new Date().toDateString()&&dl[dk]&&dl[dk].segs){lesson=JSON.parse(JSON.stringify(dl[dk]));lesson.period=periods[active].name;lE=0;lRun=false;lDone=false;lLast=-1;lDraw();return;}}catch(err){}
+  if(!isPE()){var tp=CTPL[subject()]||CTPL.other,tot0=lAvail(),sum=tp.reduce(function(a,x){return a+x[2]*60;},0),fl=tp.slice(1,-1).reduce(function(a,x){return a+x[2]*60;},0),k0=fl?Math.max(.3,(tot0-(sum-fl))/fl):1;
+    var parts=tp.map(function(x,i){var d=x[2]*60;if(i>0&&i<tp.length-1)d=Math.max(60,Math.round(d*k0/30)*30);return{k:x[1],role:x[0],d:d};});var rr=segsOf(parts);lesson={segs:rr.segs,total:rr.total,unit:'class',space:'full',period:periods[active].name,band:band(),grade:grade(),subject:subject(),made:Date.now()};lE=0;lRun=false;lDone=false;lLast=-1;lDraw();return;}
   var tot=lAvail(),used=[],segs=[],w=pick('warm',1,used),c=pick('cool',1,used),sk=pick(lUnit,9,used);
   if(!sk.length)sk=pick(lSpace==='room'?'small':'fit',9,used);
   var isG=function(k){return ACT[k][4]==='teams'||ACT[k][4]==='whole';},games=sk.filter(isG).slice(0,1),drills=sk.filter(function(k){return!isG(k);}).slice(0,2);
@@ -1330,14 +1393,15 @@ function buildLesson(){
   lDraw();}
 function lIdx(){if(!lesson)return 0;for(var i=lesson.segs.length-1;i>=0;i--)if(lE>=lesson.segs[i].start)return i;return 0;}
 function lLabel(){$('lplay').textContent=lDone?'Run it again':lRun?'Pause':(lE>0?'Resume':'Start lesson');document.body.classList.toggle('running',lRun||running||cRunning);}
+function segIdx(sg){var n=0,res=0;lesson.segs.forEach(function(x){if(x.k!=='_set'&&x.k!=='_water'){n++;if(x===sg)res=n;}});return res;}
 function lDraw(){var box=$('lsteps');box.innerHTML='';if(!lesson)return;if(CALD)saveCal(CALD,lesson.grade||grade());
   lesson.segs.forEach(function(s,i){if(s.k==='_set')return;var a=ACT[s.k],li=document.createElement('li');li.id='ls-'+i;
-    var h=document.createElement('div');h.className='ovname';h.textContent=a[0];var r=document.createElement('div');r.className='ovdesc';var en=eqNote(s.k);r.textContent=s.role+' · '+grpText(a[4])+' · '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ')+(en?' · '+en:'');
-    var tm=document.createElement('div');tm.className='ovtime';tm.textContent=fmt(s.d);var nm=document.createElement('div');nm.className='ovnum';if(s.k==='_water')nm.style.fontSize='min(1.8vw,2.8vh)';nm.textContent=s.k==='_water'?'H2O':s.role==='Warm-up'?'W':s.role==='Cooldown'?'C':s.role==='Game'?'G':'S'+s.role.slice(-1);
+    var h=document.createElement('div');h.className='ovname';h.textContent=s.t||a[0];var r=document.createElement('div');r.className='ovdesc';var en=isPE()?eqNote(s.k):'';r.textContent=a[1]==='class'?s.role+' · '+grpText(a[4])+(s.note?' · '+s.note:''):s.role+' · '+grpText(a[4])+' · '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ')+(en?' · '+en:'');
+    var tm=document.createElement('div');tm.className='ovtime';tm.textContent=fmt(s.d);var nm=document.createElement('div');nm.className='ovnum';if(s.k==='_water')nm.style.fontSize='min(1.8vw,2.8vh)';nm.textContent=!isPE()&&s.k!=='_water'?String(segIdx(s)):s.k==='_water'?'H2O':s.role==='Warm-up'?'W':s.role==='Cooldown'?'C':s.role==='Game'?'G':'S'+s.role.slice(-1);
     var mid=document.createElement('div');mid.appendChild(h);mid.appendChild(r);li.style.cursor='pointer';li.tabIndex=0;li.setAttribute('role','button');li.title='Tap for how to do it';li.addEventListener('click',function(){showHow(s.k);});li.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();showHow(s.k);}});li.appendChild(nm);li.appendChild(mid);li.appendChild(tm);box.appendChild(li);});
   var codes={};lesson.segs.forEach(function(s){if(s.k!=='_set')ACT[s.k][6].forEach(function(c){codes[c]=1;});});var sc=stdCodes(Object.keys(codes));
   var nk=sc.length,src=isTX()?'TEKS '+(GSEC[lesson.grade]||SEC[lesson.band]):'National standards';lTekShort=nk+(isTX()?' TEKS':' national standards')+' covered ('+gLabel(lesson.grade||'6')+')';lTekFull=src+', '+gLabel(lesson.grade||'6')+(isTX()?'':' (grades '+BANDNAME[lesson.band]+' span)')+': '+sc.map(function(c){return isTX()?stdLabel(c):stdLabel(c)+' '+stdDesc(c);}).join(isTX()?', ':' · ');var _z=Object.keys(codes).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true});}).map(tekLabel).join(', ');$('ltek').textContent=lTekOpen?lTekFull:lTekShort;
-  $('lhead').textContent=[CALD?niceDate(CALD):'',UNITS[lesson.unit],CALD?'':lesson.period,gLabel(lesson.grade||'6'),fmt(lesson.total)].filter(Boolean).join(' · ');lLabel();}
+  $('lhead').textContent=[CALD?niceDate(CALD):'',(lesson.unit==='class'?SUBJECTS[lesson.subject||subject()]:UNITS[lesson.unit]),CALD?'':lesson.period,gLabel(lesson.grade||'6'),fmt(lesson.total)].filter(Boolean).join(' · ');lLabel();}
 function lFixed(sg){return sg.k==='_set'||sg.k==='_water';}
 function lFactor(){if(!paceOn()||endAt===null||!lesson)return 1;if(CALD){var t=new Date(),td=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);if(CALD!==td)return 1;}
   var fr=0,fl=0;lesson.segs.forEach(function(sg){var rem=Math.max(0,Math.min(sg.d,sg.start+sg.d-lE));if(lFixed(sg))fr+=rem;else fl+=rem;});if(fl<=0)return 1;return Math.max(0.4,Math.min(1.6,((endAt-Date.now())/1000-fr)/fl));}
@@ -1349,11 +1413,11 @@ function lRender(){if($('lpage').hidden||!lesson)return;var now=performance.now(
   $('lphase').textContent=lDone?'Done':(lE===0&&!lRun)?'Ready':s.k==='_set'?'Get set':s.role;
   $('lclock').textContent=lDone?'0:00':fmt(lE===0&&!lRun?lesson.segs[0].d*lf:left);
   var pn=$('lpace');if(pn)pn.textContent=paceOn()&&endAt!==null&&Math.abs(lf-1)>0.03&&!lDone?(lf>1?'Stretching':'Shortening')+' each part to '+Math.round(lf*100)+'% to finish by '+clockTime(endAt):'';
-  $('lname').textContent=lDone?'Great work today':(s.k==='_set'?'Next: ':'')+a[0];
-  $('lcue').textContent=lDone?'Get water and line up.':a[5];
-  $('lgrp').textContent=lDone?'':grpText(a[4])+'  ·  '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ')+(eqNote(s.k==='_set'?s.next:s.k)?'  ·  '+eqNote(s.k==='_set'?s.next:s.k):'');
+  $('lname').textContent=lDone?'Great work today':(s.k==='_set'?'Next: ':'')+(s.k!=='_set'&&s.t?s.t:a[0]);
+  $('lcue').textContent=lDone?(isPE()?'Get water and line up.':'Nice work today.'):(s.k!=='_set'&&s.note?s.note:a[5]);
+  $('lgrp').textContent=lDone?'':a[1]==='class'?grpText(a[4]):grpText(a[4])+'  ·  '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ')+(eqNote(s.k==='_set'?s.next:s.k)?'  ·  '+eqNote(s.k==='_set'?s.next:s.k):'');
   $('lband').className='cband'+(lRun&&s.k!=='_set'?' work':s.k==='_set'&&lRun?' move':'');}
-function showLesson(v){if(v){if(running)pause();if(cRunning)cPause();$('circuit').hidden=true;}else if(lRun){lRun=false;lLabel();}$('lpage').hidden=!v;if(v){if(!lesson)buildLesson();else lDraw();}}
+function showLesson(v){if(v&&!localStorage.getItem('peb_tour')&&$('tourdlg'))setTimeout(function(){$('tourdlg').hidden=false;},600);if(v){if(running)pause();if(cRunning)cPause();$('circuit').hidden=true;}else if(lRun){lRun=false;lLabel();}$('lpage').hidden=!v;if(v){if(!lesson)buildLesson();else lDraw();}}
 function libDraw(){var box=$('llib');box.innerHTML='';var f=$('lfilter').value;
   Object.keys(ACT).filter(function(k){return(f==='all'||ACT[k][1]===f)&&gOk(k);}).forEach(function(k){var a=ACT[k],d=document.createElement('div');d.className='witem';
     var t=document.createElement('div');t.className='wtxt';var b=document.createElement('b');b.textContent=a[0]+(aOk(k)?'':' (missing equipment)');var sp=document.createElement('span');sp.textContent=UNITS[a[1]]+' · '+a[5]+' '+(isTX()?'TEKS ':'')+stdCodes(a[6]).map(stdLabel).join(', ');t.appendChild(b);t.appendChild(sp);d.appendChild(t);var hb=document.createElement('button');hb.type='button';hb.textContent='How to';hb.addEventListener('click',function(){showHow(k);});d.appendChild(hb);box.appendChild(d);});}
@@ -1363,14 +1427,61 @@ function printPlan(){if(!lesson)return;var w=window.open('','_blank');if(!w)retu
   var rows=lesson.segs.filter(function(s){return s.k!=='_set';}).map(function(s){var a=ACT[s.k];a[6].forEach(function(c){codes[c]=1;});return '<tr><td>'+s.role+'</td><td><b>'+a[0]+'</b><br>'+a[5]+'</td><td>'+grpText(a[4])+'</td><td>'+a[3].split(' ').map(function(e){return EQ[e];}).join(', ')+'</td><td>'+fmt(s.d)+'</td><td>'+stdCodes(a[6]).map(stdLabel).join(', ')+'</td></tr>';}).join('');
   var std=stdCodes(Object.keys(codes)).map(function(c){return '<li>'+stdLabel(c)+' '+stdDesc(c)+'</li>';}).join('');
   var esc=function(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});};
-  w.document.write('<!DOCTYPE html><title>Lesson plan</title><style>body{font:14px Arial;margin:32px;color:#111}h1{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #999;padding:6px;vertical-align:top;text-align:left}th{background:#eee}</style><h1>PE Lesson Plan: '+UNITS[lesson.unit]+'</h1><p>'+new Date(lesson.made).toLocaleDateString()+' · '+esc(lesson.period)+' · '+gLabel(lesson.grade||'6')+' · '+N+' students · '+fmt(lesson.total)+'</p>'+(lPlan?'<p><b>Teacher plan:</b> '+esc(lPlan)+'</p>':'')+'<h3>'+stdName()+(isTX()?' ('+(GSEC[lesson.grade]||SEC[lesson.band])+', '+gLabel(lesson.grade||'6')+')':' (grades '+BANDNAME[lesson.band]+')')+'</h3>'+(PROF.state&&!isTX()?'<p style="font-size:12px">'+(STATES[PROF.state]||'')+' teachers: many states base their PE standards on these. Check your state framework for its exact codes.</p>':'')+'<ul>'+std+'</ul><table><tr><th>Part</th><th>Activity</th><th>Grouping</th><th>Equipment</th><th>Time</th><th>'+(isTX()?'TEKS':'Standards')+'</th></tr>'+rows+'</table><script>print()<\/script>');w.document.close();}
+  w.document.write('<!DOCTYPE html><title>Lesson plan</title><style>body{font:14px Arial;margin:32px;color:#111}h1{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #999;padding:6px;vertical-align:top;text-align:left}th{background:#eee}</style><h1>'+(lesson.unit==='class'?SUBJECTS[lesson.subject||subject()]+' Lesson Plan':'PE Lesson Plan: '+UNITS[lesson.unit])+'</h1><p>'+new Date(lesson.made).toLocaleDateString()+' · '+esc(lesson.period)+' · '+gLabel(lesson.grade||'6')+' · '+N+' students · '+fmt(lesson.total)+'</p>'+(lPlan?'<p><b>Teacher plan:</b> '+esc(lPlan)+'</p>':'')+'<h3>'+stdName()+(isTX()?' ('+(GSEC[lesson.grade]||SEC[lesson.band])+', '+gLabel(lesson.grade||'6')+')':' (grades '+BANDNAME[lesson.band]+')')+'</h3>'+(PROF.state&&!isTX()?'<p style="font-size:12px">'+(STATES[PROF.state]||'')+' teachers: many states base their PE standards on these. Check your state framework for its exact codes.</p>':'')+'<ul>'+std+'</ul><table><tr><th>Part</th><th>Activity</th><th>Grouping</th><th>Equipment</th><th>Time</th><th>'+(isTX()?'TEKS':'Standards')+'</th></tr>'+rows+'</table><script>print()<\/script>');w.document.close();}
 $('tolesson').addEventListener('click',function(){showLesson(true);});$('ctolesson').addEventListener('click',function(){showLesson(true);});
 $('lback').addEventListener('click',function(){showLesson(false);});
 $('lplay').addEventListener('click',function(){if(lDone){lE=0;lDone=false;lLast=-1;}if(lRun){lRun=false;}else{wake();lTick=performance.now();lRun=true;}lLabel();});
 $('lskip').addEventListener('click',function(){var i=lIdx();if(i<lesson.segs.length-1){lE=lesson.segs[i+1].start;lTick=performance.now();}});
 $('lprev').addEventListener('click',function(){var i=lIdx();lE=lE-lesson.segs[i].start>3?lesson.segs[i].start:lesson.segs[Math.max(0,i-1)].start;lDone=false;lTick=performance.now();lLabel();});
 $('ltekbtn').addEventListener('click',function(){lTekOpen=!lTekOpen;$('ltek').textContent=lTekOpen?lTekFull:lTekShort;this.textContent=lTekOpen?'Hide':'Show standards';this.setAttribute('aria-expanded',lTekOpen?'true':'false');});
-$('lnew').addEventListener('click',buildLesson);$('lprint').addEventListener('click',printPlan);
+$('lnew').addEventListener('click',buildLesson);
+var STATE_RES={"TX": [["Bluebonnet Learning (Texas Education Agency)", "https://tea.texas.gov/bluebonnet", "State-made, free lessons covering 100% of the TEKS: math and reading/language arts.", "math ela elem"], ["Texas Gateway (TEA)", "https://www.texasgateway.org/", "TEA resources and TEKS-aligned lessons for teachers.", "all"]], "WA": [["Washington OER Hub (OSPI)", "https://oercommons.org/hubs/washington", "Free K-12 lessons aligned to Washington standards, including a health and PE collection.", "all"]], "OR": [["Oregon Open Learning Hub (ODE)", "https://oercommons.org/hubs/oregon", "Oregon K-12 open resources sponsored by the Oregon Department of Education.", "all"]], "UT": [["Utah Education Network open textbooks", "https://www.uen.org/oer/", "Free Utah Core science and math textbooks.", "sci math"]], "NE": [["Nebraska OER (NDE)", "https://oercommons.org/hubs/nebraska", "Statewide library from the Nebraska Department of Education and ESUs.", "all"]], "CO": [["OERColorado", "https://oercommons.org/hubs/oercolorado", "Free PK-12 lessons and collections for Colorado educators.", "all"]], "AL": [["Alabama OER Commons (Alabama Virtual Library)", "https://oercommons.org/hubs/avl", "Free lessons and open textbooks made for and by Alabama educators.", "all"]], "NC": [["#GoOpenNC (NC DPI)", "https://goopennc.oercommons.org/", "North Carolina's open resource library, searchable by NC standard.", "all"]], "FL": [["CPALMS (Florida's official standards site)", "https://www.cpalms.org/", "Thousands of free, vetted lesson plans aligned to Florida standards.", "all"]], "OH": [["Ohio Model Curricula", "https://education.ohio.gov/Topics/Learning-in-Ohio/OLS-Graphic-Sections/Model-Curricula", "State model curriculum with strategies and resources for Ohio's Learning Standards.", "all"]], "VA": [["VDOE Instructional Resources", "https://www.doe.virginia.gov/teaching-learning-assessment/instructional-resources-support", "Virginia lesson plans and guides for the Standards of Learning.", "all"]], "GA": [["Georgia Virtual Learning: free resources", "https://gavirtuallearning.org/Resources", "Free Georgia-standards courses (6-12) and K-5 supplements.", "all"]], "OK": [["Oklahoma OER (OSDE)", "https://sde.ok.gov/hqim/oer", "Free materials reviewed by the Oklahoma State Textbook Committee.", "all"]], "LA": [["Louisiana instructional support (LDOE)", "https://doe.louisiana.gov/educators/instructional-support", "Planning resources, ELA Guidebooks, math, science and social studies.", "all"]], "CA": [["CA curriculum frameworks (CDE)", "https://www.cde.ca.gov/ci/cr/cf/", "California frameworks and guidance for each subject.", "all"]], "NY": [["NYSED curriculum resources (EngageNY archive)", "https://www.nysed.gov/standards-instruction/additional-resources-and-supports", "Free NY math and ELA modules from the state.", "math ela elem ss"]], "PA": [["Standards Aligned System (PDE)", "https://www.pdesas.org/", "Pennsylvania lesson plans, units and model curriculum.", "all"]], "AR": [["Arkansas DESE math resources", "https://dese.ade.arkansas.gov/Offices/learning-services/curriculum-support/mathematics-resources", "State math instructional resources and high-quality materials guidance.", "math elem"]], "ID": [["Idaho Teaching & Learning Community (SDE)", "https://oercommons.org/hubs/ie", "Open resources started by the Idaho State Department of Education, with Idaho-reviewed OER.", "all"]], "MO": [["Missouri OER Hub (DESE + MOREnet)", "https://oercommons.org/hubs/missouri", "Resources vetted by a Missouri DESE team.", "all"]], "WI": [["WISELearn Resources (Wisconsin DPI)", "https://wlresources.dpi.wi.gov/", "Standards-aligned resources, many from Wisconsin teachers.", "all"]], "MI": [["#GoOpen Michigan (MDE)", "https://www.michigan.gov/mde/services/academic-standards/go-open", "Michigan Department of Education open resources.", "all"]], "KS": [["KSDE math educator resources", "https://www.ksde.gov/student-success/resources-by-subject-area/mathematics/educator-resources", "Kansas K-12 math guidance and tools.", "math elem"]], "KY": [["Kentucky Model Curriculum Framework (KDE)", "https://education.ky.gov/curriculum/modcurrframe", "State guidance tied to the Kentucky Academic Standards.", "all"]], "SC": [["SCDE social studies instructional resources", "https://ed.sc.gov/instruction/standards-learning/social-studies/resources/", "South Carolina social studies resources.", "ss"]], "IN": [["Indiana Learning Lab (IDOE)", "https://inlearninglab.com/", "Indiana resources and lesson collections for teachers.", "all"]], "DE": [["Delaware instructional planning (DDOE)", "https://education.delaware.gov/educators/academic-support/standards-and-instruction/digital-de/instructional-resources/instructional-planning", "Standards-aligned planning guidance.", "all"]]};
+var NAT_RES=[['Common Core State Standards','https://www.thecorestandards.org/','Math and ELA standards used by many states.','math ela elem'],['Next Generation Science Standards','https://www.nextgenscience.org/','Science standards used by many states.','sci elem'],['C3 Framework (NCSS)','https://www.socialstudies.org/standards/c3','National social studies framework.','ss'],['Open Up Resources','https://openupresources.org/','Free K-8 math and ELA curriculum (EL Education, Bookworms).','math ela elem'],
+ ['EL Education curriculum','https://eleducation.org/curriculum/','Free K-8 English language arts lessons.','ela elem'],
+ ['Illustrative Mathematics','https://illustrativemathematics.org/','Free K-12 math lessons and practice problems.','math elem'],
+ ['Khan Academy','https://www.khanacademy.org/','Free practice and video lessons in math, science, and more.','math sci ss ela elem'],
+ ['OpenSciEd','https://www.openscied.org/','Free middle school science units with labs and teacher guides.','sci'],
+ ['PhET Simulations (Univ. of Colorado)','https://phet.colorado.edu/','Free interactive science and math simulations.','sci math'],
+ ['Library of Congress: Teachers','https://www.loc.gov/programs/teachers/','Free primary sources with lesson plans and analysis tools.','ss ela'],
+ ['National Archives: DocsTeach','https://www.docsteach.org/','Primary-source activities from the National Archives.','ss'],
+ ['ReadWorks','https://www.readworks.org/','Free reading passages and question sets, K-12.','ela elem ss sci'],
+ ['NASA STEM','https://www.nasa.gov/learning-resources/','Free science and engineering lessons from NASA.','sci'],
+ ['OPEN Physical Education','https://openphysed.org/','Free PE curriculum and activity videos.','pe'],
+ ['SHAPE America teacher resources','https://www.shapeamerica.org/','National PE and health standards and resources.','pe']];
+function resOpen(){var sj=subject(),st=PROF.state||'',list=$('reslist');list.innerHTML='';$('resfor').textContent=SUBJECTS[sj]+' · '+gLabel(grade())+(st?' · '+st:'');
+  function add(r,tag){if(r[3]!=='all'&&r[3].split(' ').indexOf(sj)<0)return;var a=document.createElement('a');a.className='resa';a.href=r[1];a.target='_blank';a.rel='noopener noreferrer';var t=document.createElement('span');t.className='restag';t.textContent=tag;var b=document.createElement('b');b.textContent=r[0];var m=document.createElement('small');m.textContent=r[2];a.appendChild(t);a.appendChild(b);a.appendChild(m);list.appendChild(a);}
+  (STATE_RES[st]||[]).forEach(function(r){add(r,'Your state');});NAT_RES.forEach(function(r){add(r,'Free · national');});
+  $('resdlg').hidden=false;}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function sheetWin(title,body){var w=window.open('','_blank');if(!w){alert('Allow pop-ups to print worksheets.');return;}w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font:14px/1.4 Arial,sans-serif;color:#000;margin:24px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #0211D9;padding-bottom:3px}.hd{display:flex;gap:24px;margin:0 0 12px;font-size:13px}.ln{border-bottom:1px solid #999;height:28px}.slip{border:2px dashed #888;padding:14px;height:220px;box-sizing:border-box;page-break-inside:avoid}.slips{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:4px solid #0211D9;border-radius:12px;padding:30px;height:9in;box-sizing:border-box;page-break-after:always;display:flex;flex-direction:column;justify-content:center;text-align:center}.card .n{font-size:48px;font-weight:800;color:#E2081E}.card .t{font-size:56px;font-weight:800;margin:20px 0}.card .d{font-size:24px}.box{border:1px solid #999;height:120px;margin:4px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px;text-align:left;height:28px}.ft{margin-top:20px;font-size:10px;color:#666}@media print{.np{display:none}}</style></head><body><button class="np" onclick="print()" style="font-size:16px;padding:8px 16px;margin-bottom:12px">Print / Save as PDF</button>'+body+'<div class="ft">Made with Prep Duty</div><\\/body><\\/html>');w.document.close();}
+function shHead(t){return '<h1>'+esc(t)+'</h1><div class="hd"><span>Name: ____________________________</span><span>Date: __________</span><span>Period: ______</span></div>';}
+function lines(n){var h='';for(var i=0;i<n;i++)h+='<div class="ln"></div>';return h;}
+function lParts(){if(!lesson)buildLesson();return lesson.segs.filter(function(x){return x.k!=='_set'&&x.k!=='_water';});}
+var SHEETS={
+ notes:['Guided notes',function(){var subj=SUBJECTS[subject()],h=shHead(subj+' guided notes');lParts().forEach(function(x){var a=ACT[x.k]||['',''];h+='<h2>'+esc(x.t||a[0])+'</h2>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+lines(x.role==='Mini-lesson'||x.k==='cls_mini'?8:4);});h+='<h2>Summary: what I learned today</h2>'+lines(4);return h;}],
+ slips:['Bell ringer / exit ticket slips (6 per page)',function(){var q=esc($('shq').value||'');var one='<div class="slip"><b>Name:</b> ________________ <b>Date:</b> ______<p style="font-weight:700">'+(q||'Question: _______________________________')+'</p>'+lines(4)+'</div>';return '<div class="slips">'+one+one+one+one+one+one+'</div>';}],
+ cards:['Station cards (one per page)',function(){var h='',n=cfg.num;for(var i=0;i<n;i++){var t=isPE()?EX[cSt[i]][0]:(cTxt[i]||'Station '+(i+1)),d=isPE()?EX[cSt[i]][1]:'';h+='<div class="card"><div class="n">Station '+(i+1)+'</div><div class="t">'+esc(t)+'</div><div class="d">'+esc(d)+'</div></div>';}return h;}],
+ lab:['Lab sheet',function(){return shHead('Lab sheet')+'<h2>Question</h2>'+lines(2)+'<h2>Hypothesis (I think... because...)</h2>'+lines(3)+'<h2>Materials</h2>'+lines(2)+'<h2>Procedure</h2>'+lines(5)+'<h2>Data</h2><table><tr><th>Trial</th><th></th><th></th><th></th></tr><tr><td>1</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td></tr></table><h2>Conclusion</h2>'+lines(4);}],
+ source:['Primary source analysis',function(){return shHead('Primary source analysis')+'<h2>Title or description of the source</h2>'+lines(2)+'<h2>Who made it?</h2>'+lines(2)+'<h2>When was it made?</h2>'+lines(1)+'<h2>Why was it made? Who was the audience?</h2>'+lines(3)+'<h2>What do you notice? (details, words, images)</h2>'+lines(4)+'<h2>What does it tell us about the time period?</h2>'+lines(3)+'<h2>What questions do you still have?</h2>'+lines(2);}],
+ log:['Reading log',function(){var r='';for(var i=0;i<10;i++)r+='<tr><td></td><td></td><td></td><td></td><td></td></tr>';return shHead('Reading log')+'<table><tr><th>Date</th><th>Title</th><th>Pages</th><th>Minutes</th><th>Parent / teacher initials</th></tr>'+r+'</table><h2>Favorite part so far</h2>'+lines(4);}],
+ frayer:['Vocabulary (4-square)',function(){var one='<table style="margin-bottom:16px"><tr><td style="height:110px;width:50%"><b>Word:</b></td><td><b>Definition:</b></td></tr><tr><td style="height:110px"><b>Example / picture:</b></td><td><b>Non-example:</b></td></tr></table>';return shHead('Vocabulary')+one+one+one;}],
+ fitlog:['Fitness log',function(){var r='';for(var i=0;i<8;i++)r+='<tr><td></td><td></td><td></td><td></td></tr>';return shHead('Fitness log')+'<table><tr><th>Date</th><th>Activity</th><th>Effort (1-5)</th><th>Goal</th></tr>'+r+'</table>';}]};
+function sheetsOpen(){var box=$('sheetbtns');box.innerHTML='';var keys=(isPE()?['slips','cards','frayer','fitlog','notes']:['notes','slips','cards','frayer','lab','source','log']).concat(['sub']);keys.forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=SHEETS[k][0];b.id='sh-'+k;b.addEventListener('click',function(){sheetWin(SHEETS[k][0],SHEETS[k][1]());});box.appendChild(b);});
+  var ex=lParts().filter(function(x){return x.k==='cls_exit'||x.k==='cls_bell';})[0];if(ex&&ex.note&&!$('shq').value)$('shq').value=ex.note;$('sheetdlg').hidden=false;}
+
+loadMyActs();
+$('enewact').addEventListener('click',function(){var n=prompt('Activity name (what students see):');if(!n)return;var c=prompt('Instructions for students (optional):')||'';var m=myActs();var id=Date.now().toString(36);m.push({id:id,n:n.slice(0,60),c:c.slice(0,300),g:'whole'});try{localStorage.setItem('peb_myacts',JSON.stringify(m));}catch(e){}loadMyActs();var k='my_'+id;eParts.splice(Math.max(1,eParts.length-1),0,{k:k,role:isPE()?'Skill 1':'Work time',d:300});eDraw();});
+$('lshare').addEventListener('click',function(){if(!lesson)buildLesson();var dl;try{dl=JSON.parse(localStorage.getItem('peb_daylesson')||'{}');}catch(e){dl={};}var today=new Date().toDateString();if(dl.date!==today)dl={date:today};dl[subject()+'_'+grade()]=lesson;try{localStorage.setItem('peb_daylesson',JSON.stringify(dl));}catch(e){}var n=periods.filter(function(p){return SUBJ_OK(p.subject)===subject()&&String(gradeOfP(p))===String(grade());}).length;alert('Saved. Today, all '+n+' of your '+SUBJECTS[subject()]+' · '+gLabel(grade())+' periods will open this lesson.');});
+var VIEW=null,vch=null;try{vch=new BroadcastChannel('peb_view');}catch(e){}
+$('lview').addEventListener('click',function(){VIEW=window.open('','pebview');if(!VIEW){alert('Allow pop-ups to open the student screen.');return;}VIEW.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Prep Duty · Student screen</title><style>body{margin:0;background:#0211D9;color:#fff;font-family:"IBM Plex Sans",Arial,sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 4vw;box-sizing:border-box}#p{font-weight:700;font-size:4vh;letter-spacing:.1em;text-transform:uppercase;color:#FFD6DA}#n{font-weight:800;font-size:9vh;margin:2vh 0}#c{font-weight:800;font-size:22vh;line-height:1}#u{font-size:4.5vh;max-width:80vw;margin-top:3vh}</style></head><body><div id="p"></div><div id="n">Waiting for the teacher</div><div id="c"></div><div id="u">Keep this window on the projector. Open the lesson on the main screen.</div><script>var ch=new BroadcastChannel("peb_view");ch.onmessage=function(e){var d=e.data;document.getElementById("p").textContent=d.p;document.getElementById("n").textContent=d.n;document.getElementById("c").textContent=d.c;document.getElementById("u").textContent=d.u;};<\/script><\/body><\/html>');VIEW.document.close();setTimeout(viewPush,400);});
+function viewPush(){if(!vch||!lesson)return;try{vch.postMessage({p:$('lphase').textContent,n:$('lname').textContent,c:$('lclock').textContent,u:$('lcue').textContent});}catch(e){}}
+setInterval(viewPush,500);
+$('subnotes').value=localStorage.getItem('peb_subnotes')||'';$('subnotes').addEventListener('input',function(){try{localStorage.setItem('peb_subnotes',this.value.slice(0,1500));}catch(e){}});
+SHEETS.sub=['Sub plan (whole day)',function(){var h='<h1>Substitute plan</h1><div class="hd"><span>Teacher: '+esc(PROF.name||'')+'</span><span>School: '+esc(PROF.school||'')+'</span><span>Date: '+new Date().toLocaleDateString()+'</span></div>';var nt=localStorage.getItem('peb_subnotes')||'';if(nt)h+='<h2>Notes for the sub</h2><p style="white-space:pre-wrap">'+esc(nt)+'</p>';h+='<h2>Schedule</h2><table><tr><th>Period</th><th>Time</th><th>Subject / grade</th><th>Students</th></tr>';periods.forEach(function(p){h+='<tr><td>'+esc(p.name)+'</td><td>'+esc((p.start||'')+(p.end?' - '+p.end:''))+'</td><td>'+esc(SUBJECTS[SUBJ_OK(p.subject)]+' · '+gLabel(gradeOfP(p)))+'</td><td>'+esc(p.n)+'</td></tr>';});h+='</table>';var keep=active;periods.forEach(function(p,i){active=i;var L=null;try{var dl=JSON.parse(localStorage.getItem('peb_daylesson')||'{}');if(dl.date===new Date().toDateString())L=dl[subject()+'_'+grade()];}catch(e){}if(!L&&i===keep)L=lesson;if(!L)return;h+='<h2>'+esc(p.name)+': lesson</h2><ol>';L.segs.forEach(function(x){if(x.k==='_set'||x.k==='_water')return;var a=ACT[x.k]||['',''];h+='<li><b>'+esc(x.t||a[0])+'</b> ('+Math.round(x.d/60)+' min): '+esc(x.note||a[5]||'')+'</li>';});h+='</ol>';});active=keep;h+='<p style="margin-top:16px">Tip: open Prep Duty on the classroom computer and press Start lesson. The board runs the timer and shows each step.</p>';return h;}];
+$('lsheets').addEventListener('click',sheetsOpen);$('tourx').addEventListener('click',function(){$('tourdlg').hidden=true;try{localStorage.setItem('peb_tour','1');}catch(e){}});$('lres').addEventListener('click',resOpen);
+$('sheetx').addEventListener('click',function(){$('sheetdlg').hidden=true;});$('resx').addEventListener('click',function(){$('resdlg').hidden=true;});
+[$('sheetdlg'),$('resdlg')].forEach(function(d){d.addEventListener('click',function(e){if(e.target===d)d.hidden=true;});});
+$('lprint').addEventListener('click',printPlan);
 $('lplanbtn').addEventListener('click',function(){$('lspace').value=lSpace;$('lplantxt').value=lPlan;$('lunit').value=lUnit;strDraw();eqDraw();libDraw();$('ldlg').hidden=false;$('ldone').focus();});
 $('ldone').addEventListener('click',function(){$('ldlg').hidden=true;});
 $('lbuild').addEventListener('click',function(){lPlan=$('lplantxt').value.slice(0,2000);lSpace=$('lspace').value;if(lSpace==='room'&&$('lunit').value!=='auto'&&!Object.keys(ACT).some(function(k){return ACT[k][1]===$('lunit').value&&aOk(k);}))$('lunit').value='small';lUnit=$('lunit').value==='auto'?guessUnit():$('lunit').value;buildLesson();$('ldlg').hidden=true;});
@@ -1378,7 +1489,7 @@ $('lfilter').addEventListener('change',libDraw);
 (function(){var u=$('lunit'),f=$('lfilter');var o=document.createElement('option');o.value='auto';o.textContent='Pick from my plan';u.appendChild(o);o=document.createElement('option');o.value='all';o.textContent='All units';f.appendChild(o);Object.keys(UNITS).forEach(function(k){if(k!=='warm'&&k!=='cool'){var x=document.createElement('option');x.value=k;x.textContent=UNITS[k];u.appendChild(x);}var y=document.createElement('option');y.value=k;y.textContent=UNITS[k];f.appendChild(y);});})();
 
 var hK=null;function hLoop(){return;if($('hdlg').hidden||!hK)return;var cv=$('hcv'),r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(r.width>10){if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);}var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);drawHow(c,0,0,r.width,r.height,hK,performance.now()/1000,'#0211D9','#E2081E');}requestAnimationFrame(hLoop);}
-function watchLinks(name){var box=$('hwatch');if(!box)return;box.innerHTML='';var q=encodeURIComponent(String(name).replace(/[^A-Za-z0-9 \-]/g,' ').trim());[['Watch on OPEN PhysEd (YouTube)','https://www.youtube.com/@OPENPhysEd/search?query='+q],['Find it on OPENPhysEd.org','https://openphysed.org/?s='+q]].forEach(function(L){var a=document.createElement('a');a.href=L[1];a.target='_blank';a.rel='noopener';a.textContent=L[0];a.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:#0211D9;color:#fff;font-weight:700;text-decoration:none';box.appendChild(a);});var n=document.createElement('p');n.style.cssText='margin:4px 0 0;font-size:12px;color:var(--muted);width:100%';n.textContent='Opens OPEN Phys Ed, a free PE curriculum site, in a new tab. Searches stay inside their channel and site.';box.appendChild(n);}
+function watchLinks(name){var box=$('hwatch');if(!box)return;box.innerHTML='';if(typeof isPE==='function'&&!isPE())return;var q=encodeURIComponent(String(name).replace(/[^A-Za-z0-9 \-]/g,' ').trim());[['Watch on OPEN PhysEd (YouTube)','https://www.youtube.com/@OPENPhysEd/search?query='+q],['Find it on OPENPhysEd.org','https://openphysed.org/?s='+q]].forEach(function(L){var a=document.createElement('a');a.href=L[1];a.target='_blank';a.rel='noopener';a.textContent=L[0];a.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:#0211D9;color:#fff;font-weight:700;text-decoration:none';box.appendChild(a);});var n=document.createElement('p');n.style.cssText='margin:4px 0 0;font-size:12px;color:var(--muted);width:100%';n.textContent='Opens OPEN Phys Ed, a free PE curriculum site, in a new tab. Searches stay inside their channel and site.';box.appendChild(n);}
 function showHowRaw(name,meta,text,anim){watchLinks(name);hK=anim||name;$('hname').textContent=name;$('hmeta').textContent=meta;var box=$('hbody');box.innerHTML='';var p=document.createElement('p');p.style.cssText='color:var(--ink);font-size:17px;line-height:1.45';p.textContent=text;box.appendChild(p);$('htek').textContent='';$('hdlg').hidden=false;$('hclose').focus();setTimeout(hLoop,30);}
 function showHow(k){var a=ACT[k];if(!a)return;watchLinks(a[0]);hK=a[0]+' '+UNITS[a[1]];setTimeout(hLoop,30);$('hname').textContent=a[0];
   $('hmeta').textContent=UNITS[a[1]]+' · '+gRangeTxt(k)+' · '+grpText(a[4])+' · '+a[3].split(' ').map(function(e){return EQ[e];}).join(', ');
@@ -1487,23 +1598,25 @@ function lDiagram(k,t){var cv=$('lcv'),r=cv.getBoundingClientRect(),dpr=window.d
   bs.forEach(function(b,i){if(i>2)b.addEventListener('click',function(){f.classList.remove('open');m.textContent='More';m.setAttribute('aria-expanded','false');});});});
 /* ---------- lesson editor ---------- */
 var eParts=[],eSaved=[];try{eSaved=JSON.parse(localStorage.getItem('peb_lessons_saved')||'[]')||[];}catch(err){eSaved=[];}
-function partsOf(L){return L.segs.filter(function(s){return s.k!=='_set'&&s.k!=='_water';}).map(function(s){return{k:s.k,role:s.role,d:s.d};});}
-function segsOf(parts){var segs=[];parts.forEach(function(p,i){if(i>0&&p.role!=='Cooldown'&&p.role!=='Warm-up')segs.push({k:'_set',role:'Get set',d:30,next:p.k});segs.push({k:p.k,role:p.role,d:p.d});});
+function partsOf(L){return L.segs.filter(function(s){return s.k!=='_set'&&s.k!=='_water';}).map(function(s){return{k:s.k,role:s.role,d:s.d,t:s.t||'',note:s.note||''};});}
+function segsOf(parts){var segs=[],pe=isPE();parts.forEach(function(p,i){if(pe&&i>0&&p.role!=='Cooldown'&&p.role!=='Warm-up')segs.push({k:'_set',role:'Get set',d:30,next:p.k});segs.push({k:p.k,role:p.role,d:p.d,t:p.t||'',note:p.note||''});});
   if(waterOn()){var out=[],since=0,ev=waterEvery();segs.forEach(function(sg){if((sg.k==='_set'||sg.role==='Cooldown')&&since>=ev){out.push({k:'_water',role:'Water break',d:waterSec()});since=0;}out.push(sg);since+=sg.d;});segs=out;}
   var t=0;segs.forEach(function(x){x.start=t;t+=x.d;});return{segs:segs,total:t};}
-var ROLES=['Warm-up','Skill 1','Skill 2','Skill 3','Game','Cooldown'];
+var ROLES_PE=['Warm-up','Skill 1','Skill 2','Skill 3','Game','Cooldown'],ROLES_CL=['Bell ringer','Journal','Morning meeting','Mini-lesson','Guided practice','Independent practice','Stations','Centers','Group work','Lab','Primary source','Discussion','Work time','Review','Clean-up','Share','Exit ticket','Closing'];var ROLES=ROLES_PE;
 function eTotal(){var r=segsOf(eParts);$('etot').textContent='Lesson length: '+fmt(r.total)+' (with get-set'+(waterOn()?' and water breaks':'')+') · Time available: '+fmt(lAvail());}
-function eDraw(){var box=$('erows');box.innerHTML='';
+function eDraw(){ROLES=isPE()?ROLES_PE:ROLES_CL;var box=$('erows');box.innerHTML='';
   eParts.forEach(function(p,i){var row=document.createElement('div');row.className='witem';row.style.alignItems='flex-end';
     function fld(lbl,el,grow){var l=document.createElement('label');l.className='fld'+(grow?' grow':'');var sp=document.createElement('span');sp.textContent=lbl;l.appendChild(sp);l.appendChild(el);return l;}
     var rs=document.createElement('select');rs.className='csel';rs.id='er-'+i;ROLES.forEach(function(r){var o=document.createElement('option');o.value=r;o.textContent=r;rs.appendChild(o);});if(ROLES.indexOf(p.role)<0){var o2=document.createElement('option');o2.value=p.role;o2.textContent=p.role;rs.appendChild(o2);}rs.value=p.role;rs.addEventListener('change',function(){p.role=rs.value;});
     var as=document.createElement('select');as.className='csel';as.id='ea-'+i;as.style.width='100%';
-    Object.keys(UNITS).forEach(function(u){var og=document.createElement('optgroup');og.label=UNITS[u];Object.keys(ACT).filter(function(k){return ACT[k][1]===u&&gOk(k);}).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=ACT[k][0]+(aOk(k)?'':' (check equipment)');og.appendChild(o);});if(og.children.length)as.appendChild(og);});
+    Object.keys(UNITS).filter(function(u){return u==='mine'||(isPE()?u!=='class':u==='class'||u==='small');}).forEach(function(u){var og=document.createElement('optgroup');og.label=UNITS[u];Object.keys(ACT).filter(function(k){return ACT[k][1]===u&&gOk(k);}).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=ACT[k][0]+(aOk(k)?'':' (check equipment)');og.appendChild(o);});if(og.children.length)as.appendChild(og);});
     as.value=p.k;as.addEventListener('change',function(){p.k=as.value;});
     var mn=document.createElement('input');mn.type='number';mn.min=1;mn.max=40;mn.step=0.5;mn.id='em-'+i;mn.value=Math.round(p.d/30)/2;mn.style.cssText='width:90px;font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px';
     mn.addEventListener('change',function(){var v=Math.max(1,Math.min(40,parseFloat(mn.value)||5));p.d=Math.round(v*2)*30;mn.value=p.d/60;eTotal();});
     function b(t,lab,fn,dis){var x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-label',lab);x.disabled=!!dis;x.addEventListener('click',fn);return x;}
-    row.appendChild(fld('Part',rs));row.appendChild(fld('Activity',as,true));row.appendChild(fld('Minutes',mn));
+    var ti=document.createElement('input');ti.type='text';ti.maxLength=60;ti.placeholder='Same as activity';ti.value=p.t||'';ti.id='et-'+i;ti.style.cssText='font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;width:100%';ti.addEventListener('input',function(){p.t=ti.value.slice(0,60);});
+    var no=document.createElement('input');no.type='text';no.maxLength=300;no.placeholder='Instructions students see (optional)';no.value=p.note||'';no.id='eno-'+i;no.style.cssText=ti.style.cssText;no.addEventListener('input',function(){p.note=no.value.slice(0,300);});
+    row.appendChild(fld('Part',rs));row.appendChild(fld('Activity',as,true));row.appendChild(fld('Minutes',mn));row.appendChild(fld('Title on screen',ti,true));row.appendChild(fld('Instructions',no,true));
     row.appendChild(b('Up','Move part '+(i+1)+' up',function(){var t=eParts[i-1];eParts[i-1]=p;eParts[i]=t;eDraw();},i===0));
     row.appendChild(b('Down','Move part '+(i+1)+' down',function(){var t=eParts[i+1];eParts[i+1]=p;eParts[i]=t;eDraw();},i===eParts.length-1));
     row.appendChild(b('How to','How to do '+ACT[p.k][0],function(){showHow(p.k);}));
@@ -1512,22 +1625,22 @@ function eDraw(){var box=$('erows');box.innerHTML='';
   eTotal();eList();}
 function eList(){var box=$('elist');box.innerHTML='';if(!eSaved.length){var e=document.createElement('p');e.textContent='No saved lessons yet.';box.appendChild(e);return;}
   eSaved.forEach(function(L,i){var row=document.createElement('div');row.className='witem';var tx=document.createElement('div');tx.className='wtxt';var nb=document.createElement('b');nb.textContent=String(L.name||'Lesson').slice(0,40);var ds=document.createElement('span');ds.textContent=(L.parts||[]).filter(function(p){return ACT[p.k];}).map(function(p){return ACT[p.k][0];}).join(', ');tx.appendChild(nb);tx.appendChild(ds);
-    var ld=document.createElement('button');ld.type='button';ld.textContent='Load';ld.addEventListener('click',function(){eParts=(L.parts||[]).filter(function(p){return ACT[p.k];}).map(function(p){return{k:p.k,role:String(p.role||'Skill 1').slice(0,20),d:Math.max(60,Math.min(2400,+p.d||300))};});if(L.unit&&UNITS[L.unit])lUnit=L.unit;$('ename').value=L.name||'';eDraw();$('emsg').textContent='Loaded "'+(L.name||'Lesson')+'". Press Use this lesson.';});
+    var ld=document.createElement('button');ld.type='button';ld.textContent='Load';ld.addEventListener('click',function(){eParts=(L.parts||[]).filter(function(p){return ACT[p.k];}).map(function(p){return{k:p.k,role:String(p.role||'Skill 1').slice(0,30),d:Math.max(60,Math.min(3600,+p.d||300)),t:String(p.t||'').slice(0,60),note:String(p.note||'').slice(0,300)};});if(L.unit&&UNITS[L.unit])lUnit=L.unit;$('ename').value=L.name||'';eDraw();$('emsg').textContent='Loaded "'+(L.name||'Lesson')+'". Press Use this lesson.';});
     var dl=document.createElement('button');dl.type='button';dl.textContent='Delete';dl.addEventListener('click',function(){if(!dl.dataset.sure){dl.dataset.sure='1';dl.textContent='Confirm delete';return;}eSaved.splice(i,1);try{localStorage.setItem('peb_lessons_saved',JSON.stringify(eSaved));}catch(err){}eList();});
     row.appendChild(tx);row.appendChild(ld);row.appendChild(dl);box.appendChild(row);});}
 $('ledit').addEventListener('click',function(){if(!lesson)buildLesson();if(lRun){lRun=false;lLabel();}eParts=partsOf(lesson);$('ename').value='';$('emsg').textContent='';eDraw();$('edlg').hidden=false;$('eapply').focus();});
-$('eadd').addEventListener('click',function(){var k=pick(lUnit,1,eParts.map(function(p){return p.k;}))[0]||Object.keys(ACT).filter(aOk)[0];var ci=eParts.length&&eParts[eParts.length-1].role==='Cooldown'?eParts.length-1:eParts.length;eParts.splice(ci,0,{k:k,role:'Skill '+Math.min(3,ci),d:300});eDraw();});
+$('eadd').addEventListener('click',function(){var k=isPE()?(pick(lUnit,1,eParts.map(function(p){return p.k;}))[0]||Object.keys(ACT).filter(aOk)[0]):'cls_work';var ci=eParts.length&&eParts[eParts.length-1].role==='Cooldown'?eParts.length-1:eParts.length;eParts.splice(ci,0,{k:k,role:isPE()?'Skill '+Math.min(3,ci):'Work time',d:300});eDraw();});
 $('efit').addEventListener('click',function(){var target=lAvail(),cur=segsOf(eParts).total,flex=eParts.filter(function(p){return p.role!=='Warm-up'&&p.role!=='Cooldown';});if(!flex.length)return;var fd=flex.reduce(function(a,p){return a+p.d;},0),extra=target-cur;flex.forEach(function(p){p.d=Math.max(60,Math.round((p.d+extra*p.d/fd)/30)*30);});eDraw();});
 $('esave').addEventListener('click',function(){var nm=($('ename').value||todayName()).slice(0,40);eSaved=eSaved.filter(function(L){return L.name!==nm;});eSaved.unshift({name:nm,unit:lUnit,parts:eParts.map(function(p){return{k:p.k,role:p.role,d:p.d};}),saved:Date.now()});eSaved=eSaved.slice(0,50);try{localStorage.setItem('peb_lessons_saved',JSON.stringify(eSaved));$('emsg').textContent='Saved "'+nm+'".';}catch(err){$('emsg').textContent='Could not save.';}eList();});
 $('ecancel').addEventListener('click',function(){$('edlg').hidden=true;$('ledit').focus();});
 $('eapply').addEventListener('click',function(){var r=segsOf(eParts);lesson.segs=r.segs;lesson.total=r.total;lesson.unit=lUnit;lE=0;lRun=false;lDone=false;lLast=-1;lDraw();$('edlg').hidden=true;$('ledit').focus();});
 $('step').addEventListener('click',function(){var st=STEPS[idxAt(elapsed())];if(!st||done)return;var nm=st.t,anim=st.m==='spread'?'dribble':st.m==='pairs'?'pass':st.m==='stations'?'shoot':st.m==='ladder'||st.m==='sprint'?'run':st.m==='water'?'walk':st.m==='huddle'?'walk':nm;showHowRaw(nm,BLOCKS[st.b].name,cueFor(st)||'Get to your spot and get ready.',anim);});
 $('step').setAttribute('title','Tap for how to do it');
-$('cgrid').addEventListener('click',function(ev){var card=ev.target.closest&&ev.target.closest('.cst');if(!card)return;var i=+card.id.replace('cst-','');var k=cSt[i];if(!k||!EX[k])return;showHowRaw(EX[k][0],'Station '+(i+1)+' · '+CATNAME[EX[k][2]],EX[k][1],EX[k][0]);});
+$('cgrid').addEventListener('click',function(ev){if(!isPE())return;var card=ev.target.closest&&ev.target.closest('.cst');if(!card)return;var i=+card.id.replace('cst-','');var k=cSt[i];if(!k||!EX[k])return;showHowRaw(EX[k][0],'Station '+(i+1)+' · '+CATNAME[EX[k][2]],EX[k][1],EX[k][0]);});
 /* ---------- calendar link ---------- */
 var CTEAM=null,CTEAMCAL={};
 function getCal(){if(CTEAM)return CTEAMCAL;try{return JSON.parse(localStorage.getItem('peb_calendar')||'{}')||{};}catch(err){return{};}}
-function saveCal(d,g){if(!lesson)return;var obj={unit:lesson.unit,space:lesson.space||'full',made:Date.now(),parts:partsOf(lesson).map(function(p){return{k:p.k,role:p.role,d:p.d,n:ACT[p.k]?ACT[p.k][0]:''};})};if(CTEAM){CTEAMCAL[d]=CTEAMCAL[d]||{};CTEAMCAL[d][g]=obj;try{firebase.database().ref('teams/'+CTEAM+'/calendar/'+d+'/'+g).set(obj);}catch(err){}return;}var C=getCal();C[d]=C[d]||{};C[d][g]={unit:lesson.unit,space:lesson.space||'full',made:Date.now(),parts:partsOf(lesson).map(function(p){return{k:p.k,role:p.role,d:p.d,n:ACT[p.k]?ACT[p.k][0]:''};})};try{localStorage.setItem('peb_calendar',JSON.stringify(C));}catch(err){}}
+function saveCal(d,g){if(!lesson)return;var obj={unit:lesson.unit,space:lesson.space||'full',made:Date.now(),parts:partsOf(lesson).map(function(p){return{k:p.k,role:p.role,d:p.d,t:p.t||'',note:p.note||'',n:p.t||(ACT[p.k]?ACT[p.k][0]:'')};})};if(CTEAM){CTEAMCAL[d]=CTEAMCAL[d]||{};CTEAMCAL[d][g]=obj;try{firebase.database().ref('teams/'+CTEAM+'/calendar/'+d+'/'+g).set(obj);}catch(err){}return;}var C=getCal();C[d]=C[d]||{};C[d][g]={unit:lesson.unit,space:lesson.space||'full',made:Date.now(),parts:partsOf(lesson).map(function(p){return{k:p.k,role:p.role,d:p.d,t:p.t||'',note:p.note||'',n:p.t||(ACT[p.k]?ACT[p.k][0]:'')};})};try{localStorage.setItem('peb_calendar',JSON.stringify(C));}catch(err){}}
 function niceDate(d){var x=new Date(d+'T12:00:00');return x.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
 function calStart(){var q;try{q=new URLSearchParams(location.search);}catch(err){return;}var d=q.get('d'),g=q.get('g');
   if(/^[A-Z2-9]{8}$/.test(q.get('team')||'')&&!CTEAM&&window.firebase&&firebase.apps.length){CTEAM=q.get('team');firebase.database().ref('teams/'+CTEAM+'/calendar').once('value').then(function(sn){CTEAMCAL=sn.val()||{};calStart();},function(){CTEAM=null;calStart();});return;}
@@ -1536,7 +1649,7 @@ function calStart(){var q;try{q=new URLSearchParams(location.search);}catch(err)
     GOVR=null;try{if(window.PEB)PEB.flush();}catch(err){}setTimeout(function(){location.replace('calendar.html?w='+q.get('week')+'&made='+n+(CTEAM?'&team='+CTEAM:''));},1500);return;}
   if(!/^\d{4}-\d\d-\d\d$/.test(d||'')||GRADES.indexOf(g)<0)return;GOVR=g;CALD=d;var C2=getCal(),L=C2[d]&&C2[d][g];
   showLesson(false);$('circuit').hidden=true;$('lpage').hidden=false;
-  if(L&&Array.isArray(L.parts)&&L.parts.length){if(UNITS[L.unit])lUnit=L.unit;var ps=L.parts.filter(function(p){return ACT[p.k];}).map(function(p){return{k:p.k,role:String(p.role||'Skill 1').slice(0,20),d:Math.max(60,Math.min(2400,+p.d||300))};});var r=segsOf(ps);lesson={segs:r.segs,total:r.total,unit:lUnit,space:L.space||'full',period:gLabel(g),band:band(),grade:g,made:Date.now()};lE=0;lRun=false;lDone=false;lLast=-1;lDraw();}
+  if(L&&Array.isArray(L.parts)&&L.parts.length){if(UNITS[L.unit])lUnit=L.unit;var ps=L.parts.filter(function(p){return ACT[p.k];}).map(function(p){return{k:p.k,role:String(p.role||'Skill 1').slice(0,30),d:Math.max(60,Math.min(3600,+p.d||300)),t:String(p.t||'').slice(0,60),note:String(p.note||'').slice(0,300)};});var r=segsOf(ps);lesson={segs:r.segs,total:r.total,unit:lUnit,space:L.space||'full',period:gLabel(g),band:band(),grade:g,made:Date.now()};lE=0;lRun=false;lDone=false;lLast=-1;lDraw();}
   else buildLesson();
   var hd=document.createElement('a');hd.href='calendar.html?w='+d+(CTEAM?'&team='+CTEAM:'');hd.id='lcal';hd.textContent='Back to calendar';hd.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none';$('lpage').querySelector('.cfoot').insertBefore(hd,$('lpage').querySelector('.cfoot').firstChild);
   if(q.get('edit')==='1')setTimeout(function(){$('ledit').click();},300);}
@@ -1567,7 +1680,7 @@ $('welskip').addEventListener('click',welcomeDone);
 $('welgo').addEventListener('click',function(){var n=clampN($('welplayers').value),bd=$('welband').value,t=$('welbell').value;
   balls=Math.max(1,Math.min(60,parseInt($('welballs').value,10)||15));
   if(t.trim()){var list=parseBell(t);if(!list.length){$('welmsg').textContent='No periods found. Each line needs a start and end time, like 9:05 - 9:55. Or press Skip for now.';return;}applyBell(t);}
-  periods.forEach(function(p){p.n=n;p.grade=bd;});applyRoster();autoSwitch(true);welcomeDone();showOverview(true);});
+  periods.forEach(function(p){p.n=n;p.grade=bd;p.subject=$('welsub').value;});applyRoster();autoSwitch(true);welcomeDone();showOverview(true);});
 if(firstRun)setTimeout(function(){$('welc').hidden=false;$('welbell').focus();},300);
 /* ================= phone remote (Firebase) ================= */
 var FB={apiKey:"AIzaSyBGSSOSxSeFEngS64Gm4adlu9mwzdvINds",authDomain:"pe-board-12745.firebaseapp.com",databaseURL:"https://pe-board-12745-default-rtdb.firebaseio.com",projectId:"pe-board-12745",appId:"1:88383181416:web:c530c128074c7c7411e1dd"};
@@ -1603,7 +1716,7 @@ $('rclose').addEventListener('click',function(){$('rdlg').hidden=true;});
 $('rnewcode').addEventListener('click',function(){if(rRef){rRef.child('cmd').off();rRef.remove().catch(function(){});rRef=null;}rCode=newCode();try{localStorage.setItem('peb_room',rCode);}catch(err){}$('rcode').textContent=rCode;drawQR();rConnect();});
 setInterval(function(){rSend();if(rRef&&endAt!==null&&Date.now()>endAt+dressMin*60000+60000&&!running&&!cRunning){rRef.child('state').remove().catch(function(){});}},1000);
 if(navigator.onLine!==false)setTimeout(rConnect,500);
-cReady=true;size();applyRoster();showOverview(true);setPlayLabel();render();autoSwitch(true);if(location.hash==='#circuit')showCircuit(true);if(location.hash==='#lesson'&&!/[?&]d=/.test(location.search))showLesson(true);calStart();if(location.hash==='#sub'){document.body.classList.add('sub');showLesson(true);buildLesson();}if(location.hash==='#remote')setTimeout(showRemote,600);requestAnimationFrame(frame);
+cReady=true;size();applyRoster();showOverview(true);setPlayLabel();render();autoSwitch(true);if(location.hash==='#circuit')showCircuit(true);if((location.hash==='#lesson'||(!isPE()&&!location.hash))&&!/[?&]d=/.test(location.search))showLesson(true);calStart();if(location.hash==='#sub'){document.body.classList.add('sub');showLesson(true);buildLesson();}if(location.hash==='#remote')setTimeout(showRemote,600);requestAnimationFrame(frame);
 };
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
