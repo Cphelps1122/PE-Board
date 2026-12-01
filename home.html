@@ -76,7 +76,9 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
     </div>
 
     <div data-step="2" hidden>
-      <h2>Grades you teach</h2>
+      <h2>Subjects and grades you teach</h2>
+      <p class="muted">Pick every subject you teach. We'll set up lessons, worksheets and resources to match.</p>
+      <div class="checks" id="subjs"></div>
       <p class="muted">Pick every grade you teach. You'll set each period's grade on the next step.</p>
       <div class="checks" id="bands"></div>
     </div>
@@ -170,6 +172,9 @@ var user=null,prof={},per=[],step=1;
 function stdNote(){var st=$('pstate').value;$('stdnote').textContent=!st?'':st==='TX'?'Lessons and plans will list the Texas PE TEKS for each grade.':'Lessons and plans will list the SHAPE America National PE Standards (2024), the framework many states build their PE standards from. Check your state\'s own framework for its exact codes.';}
 $('pstate').addEventListener('change',stdNote);
 function drawBands(){var b=$('bands');b.innerHTML='';Object.keys(BANDS).forEach(function(k){var l=document.createElement('label');l.className='chk';var c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=(prof.bands||['6']).map(gv).indexOf(k)>=0;l.appendChild(c);l.appendChild(document.createTextNode(gl(k)));b.appendChild(l);});}
+var SJALL={pe:'PE',math:'Math',ela:'English / Reading',sci:'Science',ss:'Social Studies',elem:'Elementary (all subjects)',other:'Other / Electives'};
+function mySubjs(){return[].slice.call(document.querySelectorAll('#subjs input:checked')).map(function(c){return c.value;});}
+function drawSubjs(){var box=$('subjs');box.innerHTML='';var have=prof.subjects||[];Object.keys(SJALL).forEach(function(k){var l=document.createElement('label');var c=document.createElement('input');c.type='checkbox';c.value=k;c.id='sj-'+k;c.checked=have.indexOf(k)>=0;l.appendChild(c);l.appendChild(document.createTextNode(' '+SJALL[k]));box.appendChild(l);});}
 function myBands(){return[].slice.call(document.querySelectorAll('#bands input:checked')).map(function(c){return c.value;});}
 function drawEquip(){var D=INV.get(),b=$('equip');b.innerHTML='';b.style.gridTemplateColumns='repeat(auto-fill,minmax(230px,1fr))';D.items.forEach(function(it){var l=document.createElement('label');l.className='f';l.style.cssText='flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px';var i=document.createElement('input');i.type='number';i.min=0;i.max=9999;i.inputMode='numeric';i.dataset.id=it.id;i.value=it.have==null?'':it.have;i.style.cssText='width:90px;flex:none';var sp=document.createElement('span');sp.textContent=it.name;l.appendChild(i);l.appendChild(sp);b.appendChild(l);});}
 function drawPer(){var tb=document.querySelector('#ptable tbody');tb.innerHTML='';$('ptable').hidden=!per.length;$('addper').textContent=per.length?'Add a period':'Add periods by hand';var bs=myBands();if(!bs.length)bs=['6'];
@@ -178,42 +183,43 @@ function drawPer(){var tb=document.querySelector('#ptable tbody');tb.innerHTML='
     var nm=document.createElement('input');nm.value=p.name;nm.maxLength=24;nm.setAttribute('aria-label','Period name');nm.addEventListener('input',function(){p.name=nm.value||'Period';});cell(nm);
     var st=document.createElement('input');st.type='time';st.value=p.start||'';st.setAttribute('aria-label','Start');st.addEventListener('input',function(){p.start=st.value.slice(0,5);});cell(st);
     var en=document.createElement('input');en.type='time';en.value=p.end||'';en.setAttribute('aria-label','End');en.addEventListener('input',function(){p.end=en.value.slice(0,5);});cell(en);
-    var SJ={pe:'PE',math:'Math',ela:'English / Reading',sci:'Science',ss:'Social Studies',elem:'Elementary',other:'Other'};var sj=document.createElement('select');sj.setAttribute('aria-label','Subject');Object.keys(SJ).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=SJ[k];sj.appendChild(o);});sj.value=SJ[p.subject]?p.subject:'pe';sj.addEventListener('change',function(){p.subject=sj.value;});cell(sj);
+    var SJ={pe:'PE',math:'Math',ela:'English / Reading',sci:'Science',ss:'Social Studies',elem:'Elementary',other:'Other'};var sj=document.createElement('select');sj.setAttribute('aria-label','Subject');var ms=mySubjs();if(!ms.length)ms=Object.keys(SJ);if(!p.subject||ms.indexOf(p.subject)<0)p.subject=ms[0];ms.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=SJ[k];sj.appendChild(o);});sj.value=p.subject;sj.addEventListener('change',function(){p.subject=sj.value;});cell(sj);
     var bd=document.createElement('select');bd.setAttribute('aria-label','Grade');Object.keys(BANDS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=BANDS[k];bd.appendChild(o);});if(bs.indexOf(p.band)<0&&!p.bandSet)p.band=bs[0];bd.value=p.band;bd.addEventListener('change',function(){p.band=bd.value;p.bandSet=1;});cell(bd);
     var n=document.createElement('input');n.type='number';n.min=1;n.max=40;n.value=p.n;n.setAttribute('aria-label','Students');n.addEventListener('input',function(){p.n=Math.max(1,Math.min(40,parseInt(n.value,10)||30));});cell(n);
     var rm=document.createElement('button');rm.type='button';rm.textContent='Remove';rm.setAttribute('aria-label','Remove '+p.name);rm.addEventListener('click',function(){per.splice(i,1);drawPer();});var td=document.createElement('td');td.appendChild(rm);tr.appendChild(td);
     tb.appendChild(tr);});}
-$('addper').addEventListener('click',function(){if(per.length>=12)return;var last=per[per.length-1];per.push({name:'Period '+(per.length+1),start:'',end:'',n:last?last.n:Math.max(1,Math.min(40,parseInt($('pn').value,10)||30)),band:last?last.band:(myBands()[0]||'68'),bandSet:1});drawPer();var ins=document.querySelectorAll('#ptable tbody tr:last-child input');if(ins[0])ins[0].focus();});
+$('addper').addEventListener('click',function(){if(per.length>=12)return;var last=per[per.length-1];per.push({name:'Period '+(per.length+1),start:'',end:'',n:last?last.n:Math.max(1,Math.min(40,parseInt($('pn').value,10)||30)),band:last?last.band:(myBands()[0]||'68'),subject:last?last.subject:(mySubjs()[0]||'pe'),bandSet:1});drawPer();var ins=document.querySelectorAll('#ptable tbody tr:last-child input');if(ins[0])ins[0].focus();});
 $('bellgo').addEventListener('click',function(){var list=parseBell($('bell').value),n=Math.max(1,Math.min(40,parseInt($('pn').value,10)||30));
   if(!list.length){$('bellmsg').textContent='No periods found. Each line needs a start and end time, like 9:05 - 9:55.';$('bellmsg').className='msg err';return;}
-  per=list.map(function(b,i){var old=per.filter(function(p){return p.name.toLowerCase()===b.name.toLowerCase();})[0];return{name:b.name,start:b.start,end:b.end,n:old?old.n:n,band:old?old.band:(myBands()[0]||'6'),subject:old?old.subject:'pe',bandSet:old?1:0};});
+  per=list.map(function(b,i){var old=per.filter(function(p){return p.name.toLowerCase()===b.name.toLowerCase();})[0];return{name:b.name,start:b.start,end:b.end,n:old?old.n:n,band:old?old.band:(myBands()[0]||'6'),subject:old?old.subject:(mySubjs()[0]||'pe'),bandSet:old?1:0};});
   $('bellmsg').textContent='Found '+list.length+' periods. Check the grades and class sizes below.';$('bellmsg').className='msg';drawPer();});
 function show(n){step=n;[].forEach.call(document.querySelectorAll('[data-step]'),function(d){d.hidden=+d.dataset.step!==n;});
   [].forEach.call(document.querySelectorAll('.steps i'),function(i,k){i.className=k<n?'on':'';});$('wstep').textContent='Step '+n+' of 5';
   $('back').style.visibility=n===1&&!prof.done?'hidden':'visible';$('back').textContent=n===1?'Cancel':'Back';$('next').textContent=n===5?'Finish setup':'Next';$('wmsg').textContent='';
   if(n===3)drawPer();var h=document.querySelector('[data-step="'+n+'"] h2');if(h){h.tabIndex=-1;h.focus();}}
-$('back').addEventListener('click',function(){if(step===1){openDash();return;}show(step-1);});
+$('back').addEventListener('click',function(){if(step===1){openDash();return;}show(step===5&&mySubjs().indexOf('pe')<0?3:step-1);});
 $('next').addEventListener('click',function(){var w=$('wmsg');w.className='msg err';
   if(step===1&&!$('pstate').value){w.textContent='Pick your state so we can show the right standards.';return;}
+  if(step===2&&!mySubjs().length){w.textContent='Pick at least one subject.';return;}
   if(step===2&&!myBands().length){w.textContent='Pick at least one grade.';return;}
   if(step===3&&per.length&&per.some(function(p){return !p.start||!p.end||hm(p.end)<=hm(p.start);})){w.textContent='Every period needs a start and end time, with the end after the start.';return;}
   if(step===3&&!per.length){if($('bell').value.trim()){$('bellgo').click();if(!per.length)return;}else{w.textContent='Add your bell schedule, or paste one line like "1st Period 8:00 - 8:45".';return;}}
-  if(step<5){show(step+1);return;}finish();});
-function openWizard(){prof=get('peb_profile',{});var sn='';try{sn=localStorage.getItem('pebSignupName')||'';}catch(e){}$('pname').value=prof.name||(user&&user.displayName)||sn;$('pschool').value=prof.school||'';$('pstate').value=prof.state||'';stdNote();drawBands();drawEquip();
+  if(step<5){show(step===3&&mySubjs().indexOf('pe')<0?5:step+1);return;}finish();});
+function openWizard(){prof=get('peb_profile',{});var sn='';try{sn=localStorage.getItem('pebSignupName')||'';}catch(e){}$('pname').value=prof.name||(user&&user.displayName)||sn;$('pschool').value=prof.school||'';$('pstate').value=prof.state||'';stdNote();drawSubjs();drawBands();drawEquip();
   var sv=get('peb_practiceBoardPeriods',null);per=sv&&sv.p?sv.p.map(function(p){return{name:p.name,start:p.start||'',end:p.end||'',n:p.n||30,band:gv(p.grade||p.band),subject:p.subject||'pe',bandSet:1};}):[];
   $('bell').value=per.filter(function(p){return p.start&&p.end;}).map(function(p){return p.name+' '+p.start+' - '+p.end;}).join('\n');
   if(sv){$('pdress').value=sv.dress!=null?sv.dress:6;$('pballs').value=sv.b||15;}
   var w=prof.water||{on:true,every:15,sec:60};$('pace').checked=prof.pace!==false;$('won').checked=!!w.on;$('wevery').value=String(w.every||15);$('wsec').value=String(w.sec||60);
   $('dash').hidden=true;$('wiz').hidden=false;show(1);}
 function finish(){var D=INV.get();[].forEach.call(document.querySelectorAll('#equip input'),function(c){var it=D.items.filter(function(x){return x.id===c.dataset.id;})[0];if(it)it.have=c.value===''?null:Math.max(0,Math.min(9999,parseInt(c.value,10)||0));});INV.save(D);var bbc=INV.counts(D).count.bb;if(bbc)$('pballs').value=Math.min(60,bbc);
-  prof={done:true,name:$('pname').value.trim().slice(0,60),school:$('pschool').value.trim().slice(0,80),state:$('pstate').value,bands:myBands(),water:{on:$('won').checked,every:+$('wevery').value,sec:+$('wsec').value},pace:$('pace').checked};
+  prof={done:true,name:$('pname').value.trim().slice(0,60),school:$('pschool').value.trim().slice(0,80),state:$('pstate').value,bands:myBands(),subjects:mySubjs(),water:{on:$('won').checked,every:+$('wevery').value,sec:+$('wsec').value},pace:$('pace').checked};
   var old=get('peb_practiceBoardPeriods',{})||{};
   put('peb_profile',prof);
   put('peb_practiceBoardPeriods',{p:per.map(function(p){return{name:p.name,n:p.n,grade:p.band,band:bandOf(p.band),subject:p.subject||'pe',start:p.start,end:p.end};}),a:0,b:Math.max(1,Math.min(60,parseInt($('pballs').value,10)||15)),l:old.l||60,auto:true,dress:Math.max(0,Math.min(20,parseInt($('pdress').value,10)||0))});
   try{localStorage.setItem('peb_welcomed','1');}catch(e){}
   PEB.flush();openDash();}
 /* ---------- dashboard ---------- */
-function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();return;}var svp=get('peb_practiceBoardPeriods',{p:[]}),hasPE=!(svp.p&&svp.p.length)||svp.p.some(function(x){return !x.subject||x.subject==='pe';});[].forEach.call(document.querySelectorAll('.peonly'),function(t){t.hidden=!hasPE;});
+function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();return;}var svp=get('peb_practiceBoardPeriods',{p:[]}),hasPE=prof.subjects?prof.subjects.indexOf('pe')>=0:(!(svp.p&&svp.p.length)||svp.p.some(function(x){return !x.subject||x.subject==='pe';}));[].forEach.call(document.querySelectorAll('.peonly'),function(t){t.hidden=!hasPE;});
   $('wiz').hidden=true;$('dash').hidden=false;var hr=new Date().getHours();
   $('hello').textContent=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(prof.name?', '+prof.name:'');
   $('sub').textContent=(prof.school?prof.school+' · ':'')+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
