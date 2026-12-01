@@ -68,24 +68,25 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
     <div data-step="1">
       <h2>About you</h2>
       <div class="row">
-        <label class="f">Your name (what kids call you)<input id="pname" maxlength="60" placeholder="Coach Phelps"></label>
+        <label class="f">Your name (what kids call you)<input id="pname" maxlength="60" placeholder="Mr. Phelps or Coach Phelps"></label>
         <label class="f">School<input id="pschool" maxlength="80"></label>
         <label class="f">State<select id="pstate"></select></label>
       </div>
+      <h2 style="margin-top:18px">Subjects you teach</h2>
+      <p class="muted">Pick every subject you teach. Prep Duty only shows tools for these subjects.</p>
+      <div class="checks" id="subjs"></div>
       <p class="muted" id="stdnote" style="margin-top:10px"></p>
     </div>
 
     <div data-step="2" hidden>
-      <h2>Subjects and grades you teach</h2>
-      <p class="muted">Pick every subject you teach. We'll set up lessons, worksheets and resources to match.</p>
-      <div class="checks" id="subjs"></div>
+      <h2>Grades you teach</h2>
       <p class="muted">Pick every grade you teach. You'll set each period's grade on the next step.</p>
       <div class="checks" id="bands"></div>
     </div>
 
     <div data-step="3" hidden>
       <h2>Your bell schedule</h2>
-      <p class="muted">Paste your PE periods, one per line, like "2nd Period 9:05 - 9:55". Skip any period you don't teach PE.</p>
+      <p class="muted">Paste your class periods, one per line, like "2nd Period 9:05 - 9:55". Skip planning, lunch or any period you don't teach.</p>
       <textarea id="bell" rows="6" aria-label="Bell schedule"></textarea>
       <div class="row">
         <label class="f">Students in a typical class<input id="pn" type="number" min="1" max="40" value="30"></label>
@@ -105,16 +106,17 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
     </div>
 
     <div data-step="5" hidden>
-      <h2>Water breaks and pacing</h2>
-      <p class="muted">Build water breaks into every workout, circuit and lesson automatically.</p>
+      <div class="wpe"><h2>Water breaks</h2>
+      <p class="muted">Build water breaks into every PE workout, circuit and lesson automatically.</p>
       <label class="chk"><input type="checkbox" id="won" checked> Add water breaks</label>
       <div class="row">
         <label class="f">Every<select id="wevery"><option value="10">10 minutes</option><option value="15" selected>15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></label>
         <label class="f">Break length<select id="wsec"><option value="45">45 seconds</option><option value="60" selected>1 minute</option><option value="90">1.5 minutes</option><option value="120">2 minutes</option></select></label>
       </div>
+      </div></div>
       <h2 style="margin-top:18px">Class pacing</h2>
       <label class="chk"><input type="checkbox" id="pace" checked> Stretch or shrink each part of the lesson to fit the time left in class</label>
-      <p class="muted" style="margin:0">When on, every activity speeds up or slows down so the lesson ends right at your stop time, even after a late start or a pause. Get-set time and water breaks stay the same length. Turn it off to keep every part at its planned minutes.</p>
+      <p class="muted" style="margin:0">When on, every activity speeds up or slows down so the lesson ends right at your stop time, even after a late start or a pause. Get-set time and breaks stay the same length. Turn it off to keep every part at its planned minutes.</p>
     </div>
 
     <p class="msg" id="wmsg" role="status"></p>
@@ -129,10 +131,10 @@ button.primary,.btn.primary,button[type=submit]{color:#fff!important}
   <div class="tiles">
     <a class="tile main" href="calendar.html"><b>Lesson calendar</b><span>See your week or month, plan each day's lessons and open today's to run</span></a>
     <a class="tile peonly" href="app.html#bball"><b>Basketball board</b><span>Ball-handling, shooting stations, passing and conditioning</span></a>
-    <a class="tile" href="app.html#circuit"><b>Stations and circuits</b><span>Timed station rotations: fitness circuits, centers, labs</span></a>
+    <a class="tile" href="app.html#circuit" id="sttile"><b>Stations and circuits</b><span>Timed station rotations: fitness circuits, centers, labs</span></a>
     <a class="tile" href="roster.html"><b>Roster and seating</b><span>Class lists, seating charts, random picker and group maker</span></a>
     <a class="tile" href="app.html#remote"><b>Phone remote</b><span>Opens the board and shows your remote code</span></a>
-    <a class="tile" href="app.html#sub"><b>Sub mode</b><span>A ready-made lesson a substitute runs with one button</span></a>
+    <a class="tile peonly" href="app.html#sub"><b>Sub mode</b><span>A ready-made lesson a substitute runs with one button</span></a>
     <a class="tile peonly" href="equipment.html"><b>Equipment</b><span>Counts for planning, plus your end-of-year inventory and order list</span></a>
     <a class="tile peonly" href="fitness.html"><b>Fitness tests</b><span>Record PACER, push-ups, curl-ups and more; print progress reports</span></a>
   </div>
@@ -174,12 +176,12 @@ function esc(t){var d=document.createElement('div');d.textContent=t;return d.inn
 var user=null,prof={},per=[],step=1;
 /* ---------- wizard ---------- */
 (function(){var s=$('pstate');var o=document.createElement('option');o.value='';o.textContent='Choose your state';s.appendChild(o);Object.keys(STATES).sort(function(a,b){return STATES[a].localeCompare(STATES[b]);}).forEach(function(k){var x=document.createElement('option');x.value=k;x.textContent=STATES[k];s.appendChild(x);});})();
-function stdNote(){var st=$('pstate').value;$('stdnote').textContent=!st?'':st==='TX'?'Lessons and plans will list the Texas PE TEKS for each grade.':'Lessons and plans will list the SHAPE America National PE Standards (2024), the framework many states build their PE standards from. Check your state\'s own framework for its exact codes.';}
+function stdNote(){var st=$('pstate').value,pe=mySubjs().indexOf('pe')>=0;$('stdnote').textContent=!st?'':!pe?'You can add your own standards to every lesson, and the Resources button shows free materials from your state and trusted national sources.':st==='TX'?'Lessons and plans will list the Texas PE TEKS for each grade.':'Lessons and plans will list the SHAPE America National PE Standards (2024), the framework many states build their PE standards from. Check your state\'s own framework for its exact codes.';}
 $('pstate').addEventListener('change',stdNote);
 function drawBands(){var b=$('bands');b.innerHTML='';Object.keys(BANDS).forEach(function(k){var l=document.createElement('label');l.className='chk';var c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=(prof.bands||['6']).map(gv).indexOf(k)>=0;l.appendChild(c);l.appendChild(document.createTextNode(gl(k)));b.appendChild(l);});}
 var SJALL={pe:'PE',math:'Math',ela:'English / Reading',sci:'Science',ss:'Social Studies',elem:'Elementary (all subjects)',other:'Other / Electives'};
 function mySubjs(){return[].slice.call(document.querySelectorAll('#subjs input:checked')).map(function(c){return c.value;});}
-function drawSubjs(){var box=$('subjs');box.innerHTML='';var have=prof.subjects||[];Object.keys(SJALL).forEach(function(k){var l=document.createElement('label');var c=document.createElement('input');c.type='checkbox';c.value=k;c.id='sj-'+k;c.checked=have.indexOf(k)>=0;l.appendChild(c);l.appendChild(document.createTextNode(' '+SJALL[k]));box.appendChild(l);});}
+function drawSubjs(){setTimeout(function(){[].forEach.call(document.querySelectorAll('#subjs input'),function(c){c.addEventListener('change',stdNote);});stdNote();},0);var box=$('subjs');box.innerHTML='';var have=prof.subjects||[];Object.keys(SJALL).forEach(function(k){var l=document.createElement('label');var c=document.createElement('input');c.type='checkbox';c.value=k;c.id='sj-'+k;c.checked=have.indexOf(k)>=0;l.appendChild(c);l.appendChild(document.createTextNode(' '+SJALL[k]));box.appendChild(l);});}
 function myBands(){return[].slice.call(document.querySelectorAll('#bands input:checked')).map(function(c){return c.value;});}
 function drawEquip(){var D=INV.get(),b=$('equip');b.innerHTML='';b.style.gridTemplateColumns='repeat(auto-fill,minmax(230px,1fr))';D.items.forEach(function(it){var l=document.createElement('label');l.className='f';l.style.cssText='flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px';var i=document.createElement('input');i.type='number';i.min=0;i.max=9999;i.inputMode='numeric';i.dataset.id=it.id;i.value=it.have==null?'':it.have;i.style.cssText='width:90px;flex:none';var sp=document.createElement('span');sp.textContent=it.name;l.appendChild(i);l.appendChild(sp);b.appendChild(l);});}
 function drawPer(){var tb=document.querySelector('#ptable tbody');tb.innerHTML='';$('ptable').hidden=!per.length;$('addper').textContent=per.length?'Add a period':'Add periods by hand';var bs=myBands();if(!bs.length)bs=['6'];
@@ -198,15 +200,15 @@ $('bellgo').addEventListener('click',function(){var list=parseBell($('bell').val
   if(!list.length){$('bellmsg').textContent='No periods found. Each line needs a start and end time, like 9:05 - 9:55.';$('bellmsg').className='msg err';return;}
   per=list.map(function(b,i){var old=per.filter(function(p){return p.name.toLowerCase()===b.name.toLowerCase();})[0];return{name:b.name,start:b.start,end:b.end,n:old?old.n:n,band:old?old.band:(myBands()[0]||'6'),subject:old?old.subject:(mySubjs()[0]||'pe'),bandSet:old?1:0};});
   $('bellmsg').textContent='Found '+list.length+' periods. Check the grades and class sizes below.';$('bellmsg').className='msg';drawPer();});
-function show(n){step=n;[].forEach.call(document.querySelectorAll('[data-step]'),function(d){d.hidden=+d.dataset.step!==n;});
+function show(n){try{[].forEach.call(document.querySelectorAll('.wpe'),function(x){x.hidden=mySubjs().indexOf('pe')<0;});}catch(e){}step=n;[].forEach.call(document.querySelectorAll('[data-step]'),function(d){d.hidden=+d.dataset.step!==n;});
   [].forEach.call(document.querySelectorAll('.steps i'),function(i,k){i.className=k<n?'on':'';});$('wstep').textContent='Step '+n+' of 5';
   $('back').style.visibility=n===1&&!prof.done?'hidden':'visible';$('back').textContent=n===1?'Cancel':'Back';$('next').textContent=n===5?'Finish setup':'Next';$('wmsg').textContent='';
   if(n===3)drawPer();var h=document.querySelector('[data-step="'+n+'"] h2');if(h){h.tabIndex=-1;h.focus();}}
 $('back').addEventListener('click',function(){if(step===1){openDash();return;}show(step===5&&mySubjs().indexOf('pe')<0?3:step-1);});
 $('next').addEventListener('click',function(){var w=$('wmsg');w.className='msg err';
   if(step===1&&!$('pstate').value){w.textContent='Pick your state so we can show the right standards.';return;}
-  if(step===2&&!mySubjs().length){w.textContent='Pick at least one subject.';return;}
-  if(step===2&&!myBands().length){w.textContent='Pick at least one grade.';return;}
+  if(step===1&&!mySubjs().length){w.textContent='Pick at least one subject you teach.';return;}
+    if(step===2&&!myBands().length){w.textContent='Pick at least one grade.';return;}
   if(step===3&&per.length&&per.some(function(p){return !p.start||!p.end||hm(p.end)<=hm(p.start);})){w.textContent='Every period needs a start and end time, with the end after the start.';return;}
   if(step===3&&!per.length){if($('bell').value.trim()){$('bellgo').click();if(!per.length)return;}else{w.textContent='Add your bell schedule, or paste one line like "1st Period 8:00 - 8:45".';return;}}
   if(step<5){show(step===3&&mySubjs().indexOf('pe')<0?5:step+1);return;}finish();});
@@ -217,7 +219,7 @@ function openWizard(){prof=get('peb_profile',{});var sn='';try{sn=localStorage.g
   var w=prof.water||{on:true,every:15,sec:60};$('pace').checked=prof.pace!==false;$('won').checked=!!w.on;$('wevery').value=String(w.every||15);$('wsec').value=String(w.sec||60);
   $('dash').hidden=true;$('wiz').hidden=false;show(1);}
 function finish(){var D=INV.get();[].forEach.call(document.querySelectorAll('#equip input'),function(c){var it=D.items.filter(function(x){return x.id===c.dataset.id;})[0];if(it)it.have=c.value===''?null:Math.max(0,Math.min(9999,parseInt(c.value,10)||0));});INV.save(D);var bbc=INV.counts(D).count.bb;if(bbc)$('pballs').value=Math.min(60,bbc);
-  prof={done:true,name:$('pname').value.trim().slice(0,60),school:$('pschool').value.trim().slice(0,80),state:$('pstate').value,bands:myBands(),subjects:mySubjs(),water:{on:$('won').checked,every:+$('wevery').value,sec:+$('wsec').value},pace:$('pace').checked};
+  prof={done:true,name:$('pname').value.trim().slice(0,60),school:$('pschool').value.trim().slice(0,80),state:$('pstate').value,bands:myBands(),subjects:mySubjs(),water:{on:$('won').checked&&mySubjs().indexOf('pe')>=0,every:+$('wevery').value,sec:+$('wsec').value},pace:$('pace').checked};
   var old=get('peb_practiceBoardPeriods',{})||{};
   put('peb_profile',prof);
   put('peb_practiceBoardPeriods',{p:per.map(function(p){return{name:p.name,n:p.n,grade:p.band,band:bandOf(p.band),subject:p.subject||'pe',start:p.start,end:p.end};}),a:0,b:Math.max(1,Math.min(60,parseInt($('pballs').value,10)||15)),l:old.l||60,auto:true,dress:Math.max(0,Math.min(20,parseInt($('pdress').value,10)||0))});
@@ -230,7 +232,7 @@ $('bellsel').addEventListener('change',function(){var v=this.value,n=PEBELLS.app
 $('belledit').addEventListener('click',function(){$('bellbox').hidden=!$('bellbox').hidden;if(!$('belltxt').value){var sv=get('peb_practiceBoardPeriods',{p:[]});$('belltxt').placeholder=((sv&&sv.p)||[]).map(function(p){return p.name+' 8:00 - 8:30';}).slice(0,3).join('\n');}});
 $('bellwhich').addEventListener('change',function(){$('belltxt').value=PEBELLS.data().sets[this.value]||'';});
 $('bellsave').addEventListener('click',function(){var t=$('belltxt').value,n=PEBELLS.parse(t).length;if(!n){$('bellmsg').textContent='No times found. Use lines like "1st Period 8:00 - 8:30".';return;}PEBELLS.save($('bellwhich').value,t);$('bellmsg').textContent=PEBELLS.NAMES[$('bellwhich').value]+' saved ('+n+' periods). Pick it above on that day.';$('bellbox').hidden=true;bellUI();});
-function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();return;}try{bellUI();}catch(e){}var svp=get('peb_practiceBoardPeriods',{p:[]}),hasPE=prof.subjects?prof.subjects.indexOf('pe')>=0:(!(svp.p&&svp.p.length)||svp.p.some(function(x){return !x.subject||x.subject==='pe';}));[].forEach.call(document.querySelectorAll('.peonly'),function(t){t.hidden=!hasPE;});
+function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();return;}try{bellUI();}catch(e){}var svp=get('peb_practiceBoardPeriods',{p:[]}),hasPE=prof.subjects?prof.subjects.indexOf('pe')>=0:(!(svp.p&&svp.p.length)||svp.p.some(function(x){return !x.subject||x.subject==='pe';}));[].forEach.call(document.querySelectorAll('.peonly'),function(t){t.hidden=!hasPE;});if(!hasPE){$('sttile').innerHTML='<b>Stations</b><span>Timed station rotations for centers, labs and group work</span>';}
   $('wiz').hidden=true;$('dash').hidden=false;var hr=new Date().getHours();
   $('hello').textContent=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(prof.name?', '+prof.name:'');
   $('sub').textContent=(prof.school?prof.school+' · ':'')+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -239,7 +241,7 @@ function openDash(){prof=get('peb_profile',{});if(!prof.done){openWizard();retur
   (sv.p||[]).forEach(function(p){var d=document.createElement('div'),on=p.start&&p.end&&t>=hm(p.start)&&t<hm(p.end);d.className='per'+(on?' now':'');
     d.innerHTML='<div>'+esc(p.name)+(on?' <span style="color:var(--accent)">· now</span>':'')+'</div><span>'+(p.start?clock(p.start)+'–'+clock(p.end)+' · ':'')+(p.subject&&p.subject!=='pe'?({math:'Math',ela:'ELA',sci:'Science',ss:'Social Studies',elem:'Elementary',other:'Other'}[p.subject]||'')+' · ':'')+gl(p.grade||p.band)+' · '+p.n+' students</span>';box.appendChild(d);});
   var w=prof.water||{},eq=get('peb_equip',{}),ne=Object.keys(EQ).filter(function(k){return eq[k]!==false;}).length;
-  $('prof').innerHTML='';[['Name',prof.name||'—'],['School',prof.school||'—'],['State',STATES[prof.state]||'—'],['Standards',prof.state==='TX'?'Texas PE TEKS':'SHAPE America National PE Standards'],['Grades',(prof.bands||[]).map(gv).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(x,y){return(x==='K'?0:+x)-(y==='K'?0:+y);}).map(function(v){return v==='K'?'K':v;}).join(', ')||'—'],['Equipment',(function(){var D=INV.get(),c=D.items.filter(function(it){return it.have!=null;}).length,o=D.items.filter(function(it){return INV.toOrder(it)>0;}).length;return D.items.length+' items, '+c+' counted'+(o?', '+o+' to order':'');})()],['Class pacing',prof.pace===false?'Off: parts keep their planned minutes':'On: parts fit the time left in class'],['Water breaks',w.on?'Every '+w.every+' min, '+(w.sec>=60?(w.sec/60)+' min':w.sec+' sec'):'Off']].forEach(function(r){var d=document.createElement('div');d.innerHTML='<span class="muted">'+r[0]+':</span> '+esc(r[1]);$('prof').appendChild(d);});}
+  $('prof').innerHTML='';[['Name',prof.name||'—'],['School',prof.school||'—'],['State',STATES[prof.state]||'—'],['Subjects',(prof.subjects||['pe']).map(function(k){return SJALL[k]||k;}).join(', ')],['Standards',(prof.subjects||['pe']).indexOf('pe')<0?'Your own, added to each lesson':prof.state==='TX'?'Texas PE TEKS (PE)':'SHAPE America National PE Standards (PE)'],['Grades',(prof.bands||[]).map(gv).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(x,y){return(x==='K'?0:+x)-(y==='K'?0:+y);}).map(function(v){return v==='K'?'K':v;}).join(', ')||'—'],(prof.subjects||['pe']).indexOf('pe')<0?null:['Equipment',(function(){var D=INV.get(),c=D.items.filter(function(it){return it.have!=null;}).length,o=D.items.filter(function(it){return INV.toOrder(it)>0;}).length;return D.items.length+' items, '+c+' counted'+(o?', '+o+' to order':'');})()],['Class pacing',prof.pace===false?'Off: parts keep their planned minutes':'On: parts fit the time left in class'],(prof.subjects||['pe']).indexOf('pe')<0?null:['Water breaks',w.on?'Every '+w.every+' min, '+(w.sec>=60?(w.sec/60)+' min':w.sec+' sec'):'Off']].filter(Boolean).forEach(function(r){var d=document.createElement('div');d.innerHTML='<span class="muted">'+r[0]+':</span> '+esc(r[1]);$('prof').appendChild(d);});}
 $('edit').addEventListener('click',openWizard);
 $('dl').addEventListener('click',function(){var out={exported:new Date().toISOString(),email:user&&user.email||'',data:{}};Object.keys(localStorage).forEach(function(k){if(/^peb_/.test(k)&&k!=='peb_uid'&&k!=='peb_room'){var v=localStorage.getItem(k);try{out.data[k.replace(/^peb_/,'')]=JSON.parse(v);}catch(e){out.data[k.replace(/^peb_/,'')]=v;}}});
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='prep-duty-my-data.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);});

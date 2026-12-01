@@ -618,7 +618,7 @@ function periodNow(){var t=nowMin(),i,best=-1;for(i=0;i<periods.length;i++){var 
   for(i=0;i<periods.length;i++){var q=periods[i];if(q.start&&t<hm(q.start)){if(best<0||hm(q.start)<hm(periods[best].start))best=i;}}return best;}
 function autoSwitch(force){if(!autoBell||running||cRunning)return;var i=periodNow();if(i<0||(i===active&&!force))return;active=i;planE=0;done=false;lastIdx=-1;applyRoster();showOverview(true);setPlayLabel();cReset();if(!$('setup').hidden)buildRows();}
 function applyRoster(){
-  try{document.body.classList.toggle('cls',subject()!=='pe');var cb=document.querySelector('#circuit .blockname span');if(cb)cb.textContent=subject()==='pe'?'Circuit':'Stations';}catch(err){}
+  try{document.body.classList.toggle('cls',subject()!=='pe');$('csetup').textContent=isPE()?'Circuit setup':'Stations setup';$('ch').textContent=isPE()?'Circuit setup':'Stations setup';var cb=document.querySelector('#circuit .blockname span');if(cb)cb.textContent=subject()==='pe'?'Circuit':'Stations';}catch(err){}
   var p=periods[active];N=p.n;endAt=null;if(p.end){var hm=p.end.split(':'),dt=new Date();dt.setHours(+hm[0],+hm[1],0,0);endAt=dt.getTime()-dressMin*60000;var st0=null;if(p.start){var sa=p.start.split(':');st0=new Date();st0.setHours(+sa[0],+sa[1],0,0);}if(Date.now()>dt.getTime()+15*60000||(st0&&Date.now()<st0.getTime()-3*3600000))endAt=null;}GS=groupsFor(N);G=GS.length;WV=split(N,Math.min(3,N));
   var el=$('roster');el.innerHTML='';var b=document.createElement('b');b.textContent=p.name;el.appendChild(b);
   el.appendChild(document.createTextNode('  '+gLabel(grade())+'  ·  '+N+' players  ·  '+G+(G===1?' group of ':' groups of ')+GS.join(', ')+'  ·  '+balls+' balls'));
@@ -937,7 +937,7 @@ function cBuild(){var I=cTurns(),i;cPlan=[];cTotal=0;if(cfg.set>0)cPlan.push({k:
   var since=cfg.set,ev=waterEvery();for(i=0;i<I;i++){cPlan.push({k:'work',d:cfg.work,turn:i});since+=cfg.work;if(i<I-1){if(waterOn()&&since>=ev){cPlan.push({k:'water',d:waterSec(),turn:i});since=0;}cPlan.push({k:'move',d:cfg.rest,turn:i+1});since+=cfg.rest;}}
   cPlan.forEach(function(p){p.start=cTotal;cTotal+=p.d;});}
 function cIdx(e){for(var i=cPlan.length-1;i>=0;i--)if(e>=cPlan[i].start)return i;return 0;}
-function cLabel(){$('cplay').textContent=cDone?'Run it again':cRunning?'Pause':(cE>0?'Resume':'Start circuit');document.body.classList.toggle('running',cRunning||running);}
+function cLabel(){$('cplay').textContent=cDone?'Run it again':cRunning?'Pause':(cE>0?'Resume':(isPE()?'Start circuit':'Start stations'));document.body.classList.toggle('running',cRunning||running);}
 function cReset(){cRunning=false;cE=0;cDone=false;cLast=-1;cEndMsg='';cBuild();cLabel();}
 function cAdvance(){var now=performance.now();if(cRunning)cE=Math.min(cTotal,cE+(now-cTick)/1000);cTick=now;}
 function cPlay(){if(cDone)cReset();if(cE===0)cBuild();wake();cTick=performance.now();cRunning=true;cLabel();}
