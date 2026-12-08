@@ -305,7 +305,7 @@ body:not(.cls) .clsonly,body.cls .peonly{display:none!important}
   <button id="sumbtn" type="button">Summary</button>
   <button id="setupbtn" type="button">Class setup</button>
   <button id="sound" type="button" aria-pressed="true">Sound on</button>
-  <button class="musicbtn" type="button">Music</button><button class="themebtn" type="button" aria-pressed="false">Dark mode</button>
+  <button class="musicbtn" type="button">Music</button><button class="waterbtn peonly" type="button">Water breaks</button><button class="themebtn" type="button" aria-pressed="false">Dark mode</button>
   <button id="full" type="button">Full screen</button>
   <button class="homebtn" type="button">Home</button>
   <span class="hint">Space pauses. Arrow keys change steps.</span>
@@ -363,7 +363,7 @@ body:not(.cls) .clsonly,body.cls .peonly{display:none!important}
     <button id="cnew" type="button">New circuit</button>
     <button id="csetup" type="button">Circuit setup</button>
     <button id="cclass" type="button">Class setup</button>
-    <button class="musicbtn" type="button">Music</button><button class="themebtn" type="button" aria-pressed="false">Dark mode</button>
+    <button class="musicbtn" type="button">Music</button><button class="waterbtn peonly" type="button">Water breaks</button><button class="themebtn" type="button" aria-pressed="false">Dark mode</button>
         <button id="ctolesson" type="button">Lesson builder</button>
     <button id="ctoremote" type="button">Phone remote</button>
     <button id="tobball" type="button">Basketball page</button>
@@ -407,7 +407,7 @@ body:not(.cls) .clsonly,body.cls .peonly{display:none!important}
   <div class="lmain">
   <ol class="ovlist" id="lsteps"></ol></div>
   <p class="ovfoot" style="color:var(--muted)"><span id="lpace" style="color:var(--ink);font-weight:700;margin-right:10px"></span><span id="ltek"></span><button id="ltekbtn" class="tekbtn" type="button" aria-expanded="false">Show standards</button></p>
-  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="ledit" type="button">Edit lesson</button><button id="lshare" type="button">Use in my other matching periods</button><button id="lview" type="button">Student screen</button><button id="lplanbtn" type="button">My plan and standards</button><button id="lprint" type="button">Print lesson plan</button><button id="lsheets" type="button">Worksheets</button><button id="lres" type="button">Resources</button><button class="musicbtn" type="button">Music</button><button class="themebtn" type="button" aria-pressed="false">Dark mode</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
+  <div class="cfoot"><button class="primary" id="lplay" type="button">Start lesson</button><button id="lprev" type="button">Back</button><button id="lskip" type="button">Skip</button><button id="lnew" type="button">New lesson</button><button id="ledit" type="button">Edit lesson</button><button id="lshare" type="button">Use in my other matching periods</button><button id="lview" type="button">Student screen</button><button id="lplanbtn" type="button">My plan and standards</button><button id="lprint" type="button">Print lesson plan</button><button id="lsheets" type="button">Worksheets</button><button id="lres" type="button">Resources</button><button class="musicbtn" type="button">Music</button><button class="waterbtn peonly" type="button">Water breaks</button><button class="themebtn" type="button" aria-pressed="false">Dark mode</button><button id="lback" type="button">Back to board</button><button class="homebtn" type="button">Home</button></div>
 </section>
 <div class="setup" id="ldlg" hidden style="z-index:8">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="lh">
@@ -463,6 +463,19 @@ body:not(.cls) .clsonly,body.cls .peonly{display:none!important}
     <div class="cardbtns"><button id="welskip" type="button">Skip for now</button><button class="primary" id="welgo" type="button">Save and start</button></div>
   </div>
 </div>
+<div class="setup" id="wbdlg" hidden style="z-index:9">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="wbh">
+    <h2 id="wbh">Water breaks</h2>
+    <label class="on" style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px"><input type="checkbox" id="won2" style="width:22px;height:22px;accent-color:var(--accent-fill)"> Add water breaks</label>
+    <div class="prow"><label class="fld grow" for="wmode"><span>On the stations and circuit board</span><select id="wmode" class="csel"><option value="time">Every few minutes</option><option value="lap">After the class goes through every station</option></select></label>
+      <label class="fld" for="wlaps"><span>Every how many times through</span><select id="wlaps" class="csel"><option value="1">Every time</option><option value="2">Every 2 times</option><option value="3">Every 3 times</option></select></label></div>
+    <div class="prow"><label class="fld" for="wevery"><span>Minutes between breaks</span><input type="number" id="wevery" min="3" max="40" class="csel"></label>
+      <label class="fld" for="wsec"><span>Break length (seconds)</span><input type="number" id="wsec" min="30" max="300" step="15" class="csel"></label></div>
+    <label class="fld" for="wcue"><span>What the board says during the break</span><input type="text" id="wcue" maxlength="160" class="csel"></label>
+    <p class="wstatus" id="wstat" role="status">Lessons and the basketball board use the minutes setting. The stations board can use either.</p>
+    <div class="cardbtns"><button id="wcancel" type="button">Cancel</button><button class="primary" id="wbsave" type="button">Save</button></div>
+  </div>
+</div>
 <div class="setup" id="mdlg" hidden style="z-index:9">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="mh">
     <h2 id="mh">Music</h2>
@@ -493,7 +506,10 @@ body:not(.cls) .clsonly,body.cls .peonly{display:none!important}
 <script>
 window.startBoard=function(){
 var PROF={};try{PROF=JSON.parse(localStorage.getItem('peb_profile')||'{}')||{};}catch(err){PROF={};}
-function waterOn(){return !!(PROF.water&&PROF.water.on)&&(typeof isPE!=='function'||isPE());}function waterEvery(){return Math.max(5,Math.min(40,+(PROF.water&&PROF.water.every)||15))*60;}function waterSec(){return Math.max(30,Math.min(180,+(PROF.water&&PROF.water.sec)||60));}
+function waterOn(){return !!(PROF.water&&PROF.water.on)&&(typeof isPE!=='function'||isPE());}function waterEvery(){return Math.max(3,Math.min(40,+(PROF.water&&PROF.water.every)||15))*60;}function waterSec(){return Math.max(30,Math.min(300,+(PROF.water&&PROF.water.sec)||60));}
+function waterMode(){return PROF.water&&PROF.water.mode==='lap'?'lap':'time';}
+function waterLaps(){return Math.max(1,Math.min(5,parseInt(PROF.water&&PROF.water.laps,10)||1));}
+function waterCue(){var c=PROF.water&&PROF.water.cue;return c&&String(c).trim()?String(c).slice(0,160):WATERCUE;}
 var WATERCUE='Water break. Walk to the fountain, get a drink and come right back to your spot.';
 var BANDNAME={k2:'K-2','35':'3-5','68':'6-8'};
 var GRADES=['K','1','2','3','4','5','6','7','8'],GOLD={k2:'1','35':'4','68':'6'};
@@ -935,10 +951,10 @@ function fitStations(){if(cSt.length>cfg.num)cSt=cSt.slice(0,cfg.num);var extra=
 if(!cSt.length)cSt=genCircuit(cfg.num,[]);fitStations();
 var cPlan=[],cTotal=0,cE=0,cTick=performance.now(),cRunning=false,cDone=false,cLast=-1,cBeep=-1,cEndMsg='';
 function cGroups(){return split(N,cfg.num);}
-function cTurns(){if(cfg.laps!=='auto')return cfg.num*(+cfg.laps);var wfac=waterOn()?(1-waterSec()/(waterEvery()+waterSec())):1;
+function cTurns(){if(cfg.laps!=='auto')return cfg.num*(+cfg.laps);var wfac=waterOn()?(1-waterSec()/((waterMode()==='lap'?cfg.num*waterLaps()*(cfg.work+cfg.rest):waterEvery())+waterSec())):1;
   if(endAt===null)return cfg.num*2;var avail=((endAt-Date.now())/1000-cfg.set)*wfac;return Math.max(1,Math.floor((avail+cfg.rest)/(cfg.work+cfg.rest)));}
 function cBuild(){var I=cTurns(),i;cPlan=[];cTotal=0;if(cfg.set>0)cPlan.push({k:'set',d:cfg.set,turn:0});
-  var since=cfg.set,ev=waterEvery();for(i=0;i<I;i++){cPlan.push({k:'work',d:cfg.work,turn:i});since+=cfg.work;if(i<I-1){if(waterOn()&&since>=ev){cPlan.push({k:'water',d:waterSec(),turn:i});since=0;}cPlan.push({k:'move',d:cfg.rest,turn:i+1});since+=cfg.rest;}}
+  var since=cfg.set,ev=waterEvery();var lapT=cfg.num*waterLaps();for(i=0;i<I;i++){cPlan.push({k:'work',d:cfg.work,turn:i});since+=cfg.work;if(i<I-1){if(waterOn()&&(waterMode()==='lap'?(i+1)%lapT===0:since>=ev)){cPlan.push({k:'water',d:waterSec(),turn:i});since=0;}cPlan.push({k:'move',d:cfg.rest,turn:i+1});since+=cfg.rest;}}
   cPlan.forEach(function(p){p.start=cTotal;cTotal+=p.d;});}
 function cIdx(e){for(var i=cPlan.length-1;i>=0;i--)if(e>=cPlan[i].start)return i;return 0;}
 function cLabel(){$('cplay').textContent=cDone?'Run it again':cRunning?'Pause':(cE>0?'Resume':(isPE()?'Start circuit':'Start stations'));document.body.classList.toggle('running',cRunning||running);}
@@ -1007,7 +1023,7 @@ function cRender(){
   else{$('cclock').textContent=fmt(left);
     band.className='cband'+(p.k==='work'?' work':p.k==='move'||p.k==='water'?' move':'');phase=p.k==='work'?(isPE()?'Work':'Work time'):p.k==='move'?'Move':p.k==='water'?'Water':'Get set';
     var lap=Math.floor(p.turn/S)+1,laps=Math.ceil((cPlan.length?cPlan[cPlan.length-1].turn+1:S)/S);
-    msg=p.k==='water'?WATERCUE:p.k==='move'?(isPE()?'Rotate to the next station. Station '+S+' group: go around the top of the court to station 1.':'Clean up and rotate to the next station.'):p.k==='set'?(isPE()?'Go to your station. Read the exercise.':'Go to your station and read the task.'):(isPE()?'Go hard. Good form.':'Work together at your station.');
+    msg=p.k==='water'?waterCue():p.k==='move'?(isPE()?'Rotate to the next station. Station '+S+' group: go around the top of the court to station 1.':'Clean up and rotate to the next station.'):p.k==='set'?(isPE()?'Go to your station. Read the exercise.':'Go to your station and read the task.'):(isPE()?'Go hard. Good form.':'Work together at your station.');
     sub='Time through '+lap+' of '+laps+' · station '+((p.turn%S)+1)+' of '+S+(cRunning?'':' · Paused');}
   $('cphase').textContent=phase;$('cmsg').textContent=msg;$('csub').textContent=sub;
   var turn=p.turn||0,s;
@@ -1715,6 +1731,21 @@ $('mskip').addEventListener('click',function(){if(!mList.length)return;mI=(mI+1)
 $('mlink').addEventListener('change',function(){mLink=this.value.trim().slice(0,300);try{localStorage.setItem('peb_music_link',mLink);}catch(err){}});
 $('mopen').addEventListener('click',function(){var u=$('mlink').value.trim();if(!/^https:\/\//i.test(u)){$('mstat').textContent='Paste a link that starts with https://';return;}mLink=u;try{localStorage.setItem('peb_music_link',u);}catch(err){}window.open(u,'_blank','noopener');});
 $('mclose').addEventListener('click',function(){$('mdlg').hidden=true;});
+/* ---------- water break settings ---------- */
+function wSync(){$('wlaps').parentNode.style.display=$('wmode').value==='lap'?'':'none';}
+[].forEach.call(document.querySelectorAll('.waterbtn'),function(b){b.addEventListener('click',function(){var w=PROF.water||{};$('won2').checked=!!w.on;$('wmode').value=waterMode();$('wlaps').value=String(waterLaps());$('wevery').value=Math.round(waterEvery()/60);$('wsec').value=waterSec();$('wcue').value=waterCue();wSync();$('wbdlg').hidden=false;$('wbsave').focus();});});
+$('wmode').addEventListener('change',wSync);
+$('wcancel').addEventListener('click',function(){$('wbdlg').hidden=true;});
+$('wbsave').addEventListener('click',function(){var w={on:$('won2').checked,mode:$('wmode').value==='lap'?'lap':'time',laps:Math.max(1,Math.min(3,parseInt($('wlaps').value,10)||1)),every:Math.max(3,Math.min(40,parseInt($('wevery').value,10)||15)),sec:Math.max(30,Math.min(300,parseInt($('wsec').value,10)||60)),cue:$('wcue').value.trim().slice(0,160)};if(w.cue===WATERCUE)w.cue='';
+  var pf={};try{pf=JSON.parse(localStorage.getItem('peb_profile')||'{}')||{};}catch(e){}pf.water=w;PROF.water=w;try{localStorage.setItem('peb_profile',JSON.stringify(pf));}catch(e){}
+  $('wbdlg').hidden=true;try{if(!cRunning&&cE===0){cBuild();cRender();}}catch(e){}try{if(lesson&&!lRun&&lE===0){lesson=null;buildLesson();}}catch(e){}});
+/* music: fade under directions and follow volume */
+function musicWork(){try{if(!$('circuit').hidden){if(!cRunning)return true;var p=cPlan[cIdx(cE)];return !!p&&p.k==='work';}
+  if(!$('lpage').hidden){if(!lRun||!lesson)return true;var sg=null,t=0;for(var i=0;i<lesson.segs.length;i++){t+=lesson.segs[i].d;if(lE<t){sg=lesson.segs[i];break;}}return !!sg&&sg.k!=='_set'&&sg.k!=='_water';}
+  return true;}catch(e){return true;}}
+setInterval(function(){musicTick(musicWork());},200);
+$('mvol').addEventListener('input',function(){if(mOn&&!$('mduck').checked)mAudio.volume=mVol();});
+
 /* ---------- first-time setup ---------- */
 var firstRun=false;try{firstRun=!localStorage.getItem('peb_practiceBoardPeriods')&&!localStorage.getItem('peb_welcomed');}catch(err){}
 function welcomeDone(){try{localStorage.setItem('peb_welcomed','1');}catch(err){}$('welc').hidden=true;}

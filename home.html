@@ -219,7 +219,7 @@ function openWizard(){prof=get('peb_profile',{});var sn='';try{sn=localStorage.g
   var w=prof.water||{on:true,every:15,sec:60};$('pace').checked=prof.pace!==false;$('won').checked=!!w.on;$('wevery').value=String(w.every||15);$('wsec').value=String(w.sec||60);
   $('dash').hidden=true;$('wiz').hidden=false;show(1);}
 function finish(){var D=INV.get();[].forEach.call(document.querySelectorAll('#equip input'),function(c){var it=D.items.filter(function(x){return x.id===c.dataset.id;})[0];if(it)it.have=c.value===''?null:Math.max(0,Math.min(9999,parseInt(c.value,10)||0));});INV.save(D);var bbc=INV.counts(D).count.bb;if(bbc)$('pballs').value=Math.min(60,bbc);
-  prof={done:true,name:$('pname').value.trim().slice(0,60),school:$('pschool').value.trim().slice(0,80),state:$('pstate').value,bands:myBands(),subjects:mySubjs(),water:{on:$('won').checked&&mySubjs().indexOf('pe')>=0,every:+$('wevery').value,sec:+$('wsec').value},pace:$('pace').checked};
+  prof={done:true,name:$('pname').value.trim().slice(0,60),school:$('pschool').value.trim().slice(0,80),state:$('pstate').value,bands:myBands(),subjects:mySubjs(),water:{on:$('won').checked&&mySubjs().indexOf('pe')>=0,every:+$('wevery').value,sec:+$('wsec').value,mode:(prof.water&&prof.water.mode)||'time',laps:(prof.water&&prof.water.laps)||1,cue:(prof.water&&prof.water.cue)||''},pace:$('pace').checked};
   var old=get('peb_practiceBoardPeriods',{})||{};
   put('peb_profile',prof);
   put('peb_practiceBoardPeriods',{p:per.map(function(p){return{name:p.name,n:p.n,grade:p.band,band:bandOf(p.band),subject:p.subject||'pe',start:p.start,end:p.end};}),a:0,b:Math.max(1,Math.min(60,parseInt($('pballs').value,10)||15)),l:old.l||60,auto:true,dress:Math.max(0,Math.min(20,parseInt($('pdress').value,10)||0))});
