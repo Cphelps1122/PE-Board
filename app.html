@@ -485,6 +485,13 @@ body:not(.cls) .clsonly,body.cls .peonly{display:none!important}
       <label class="on" style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px"><input type="checkbox" id="mduck" checked style="width:22px;height:22px;accent-color:var(--accent-fill)"> Quiet during directions</label></div>
     <p class="wstatus" id="mstat" role="status">No songs picked.</p>
     <div class="prow"><button id="mplay" type="button">Play now</button><button id="mstop" type="button">Stop music</button><button id="mskip" type="button">Next song</button></div>
+    <div id="spbox" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0">
+      <b style="display:block;margin-bottom:4px">Spotify (Premium)</b>
+      <p id="spstat" class="wstatus" role="status" style="margin:0 0 8px">Not connected.</p>
+      <div class="prow"><button id="spconn" type="button">Connect Spotify</button><button id="spplay" type="button" hidden>Play</button><button id="sppause" type="button" hidden>Pause</button><button id="spnext" type="button" hidden>Next song</button><button id="spoff" type="button" hidden>Disconnect</button></div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:40px"><input type="checkbox" id="spsync" checked style="width:22px;height:22px;accent-color:var(--accent-fill)"> Pause and play with the board</label>
+      <p style="font-size:13px;margin:4px 0 0">Start Spotify on this computer or a speaker first. The board uses the volume slider and "Quiet during directions" above.</p>
+    </div>
     <label class="fld" for="mlink"><span>Or save a playlist link (Spotify, YouTube, Apple Music). It opens in a new tab; control it there.</span><input type="text" id="mlink" maxlength="300" style="font:600 16px var(--body);color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px"></label>
     <div class="cardbtns"><button id="mopen" type="button">Open playlist</button><button class="primary" id="mclose" type="button">Done</button></div>
   </div>
@@ -1739,6 +1746,41 @@ $('wcancel').addEventListener('click',function(){$('wbdlg').hidden=true;});
 $('wbsave').addEventListener('click',function(){var w={on:$('won2').checked,mode:$('wmode').value==='lap'?'lap':'time',laps:Math.max(1,Math.min(3,parseInt($('wlaps').value,10)||1)),every:Math.max(3,Math.min(40,parseInt($('wevery').value,10)||15)),sec:Math.max(30,Math.min(300,parseInt($('wsec').value,10)||60)),cue:$('wcue').value.trim().slice(0,160)};if(w.cue===WATERCUE)w.cue='';
   var pf={};try{pf=JSON.parse(localStorage.getItem('peb_profile')||'{}')||{};}catch(e){}pf.water=w;PROF.water=w;try{localStorage.setItem('peb_profile',JSON.stringify(pf));}catch(e){}
   $('wbdlg').hidden=true;try{if(!cRunning&&cE===0){cBuild();cRender();}}catch(e){}try{if(lesson&&!lRun&&lE===0){lesson=null;buildLesson();}}catch(e){}});
+
+/* ---------- Spotify control (Premium, PKCE) ---------- */
+var SP_ID='7d57fea214cd48a9902c74f68da13b90',SP_SCOPE='user-read-playback-state user-modify-playback-state',SP=null,spLastWork=null,spLastRun=null,spBusy=false,spDevErr=false;
+function spRedirect(){return location.origin+location.pathname;}
+function spOK(){return location.protocol==='https:';}
+function spLoad(){try{SP=JSON.parse(localStorage.getItem('pd_spotify')||'null');}catch(e){SP=null;}}
+function spSave(){try{if(SP)localStorage.setItem('pd_spotify',JSON.stringify(SP));else localStorage.removeItem('pd_spotify');}catch(e){}}
+function b64u(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function spRand(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return b64u(a).slice(0,n);}
+function spConnect(){var v=spRand(64),st=spRand(16);try{sessionStorage.setItem('pd_sp_v',v);sessionStorage.setItem('pd_sp_s',st);sessionStorage.setItem('pd_sp_back',location.hash||'');}catch(e){}
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(h){location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:SP_ID,response_type:'code',redirect_uri:spRedirect(),code_challenge_method:'S256',code_challenge:b64u(h),scope:SP_SCOPE,state:st}).toString();});}
+function spToken(body){body.client_id=SP_ID;return fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)}).then(function(r){return r.json();}).then(function(j){if(!j.access_token)throw new Error(j.error_description||j.error||'Spotify sign-in failed');SP={at:j.access_token,rt:j.refresh_token||(SP&&SP.rt),exp:Date.now()+(j.expires_in-60)*1000};spSave();return SP;});}
+function spAuthed(){if(!SP)return Promise.reject(new Error('Not connected'));if(Date.now()<SP.exp)return Promise.resolve(SP);return spToken({grant_type:'refresh_token',refresh_token:SP.rt});}
+function spApi(m,path,body){return spAuthed().then(function(t){return fetch('https://api.spotify.com/v1'+path,{method:m,headers:{'Authorization':'Bearer '+t.at,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});}).then(function(r){if(r.status===404||r.status===403&&m!=='GET'){spDevErr=true;spMsg('No active Spotify player. Open Spotify on this computer or a speaker and start a song once.');}else if(r.ok)spDevErr=false;if(r.status===401){SP.exp=0;}return r.status===200?r.json().catch(function(){return null;}):null;}).catch(function(e){spMsg(e.message);return null;});}
+function spMsg(t){var el=$('spstat');if(el)el.textContent=t;}
+function spUI(){var on=!!SP;$('spconn').hidden=on;['spplay','sppause','spnext','spoff'].forEach(function(i){$(i).hidden=!on;});if(!spOK()){$('spbox').hidden=true;return;}if(!on){spMsg('Not connected.');return;}
+  spApi('GET','/me/player').then(function(d){if(!SP)return;if(d&&d.device)spMsg('Connected · '+d.device.name+(d.item?' · '+d.item.name+(d.item.artists&&d.item.artists[0]?' by '+d.item.artists[0].name:''):'')+(d.is_playing?' (playing)':' (paused)'));else if(!spDevErr)spMsg('Connected. Start Spotify on this computer or a speaker, then press Play.');});}
+function spAnyRun(){try{return !!(running||cRunning||lRun);}catch(e){return false;}}
+function spTick(){if(!SP||spBusy||!spOK())return;var run=spAnyRun(),work=musicWork(),want=Math.round(((!$('mduck').checked||work)?mVol():mVol()*0.2)*100);
+  if($('spsync').checked&&run!==spLastRun){spLastRun=run;spBusy=true;spApi('PUT',run?'/me/player/play':'/me/player/pause').then(function(){spBusy=false;});return;}
+  if(want!==spLastWork){spLastWork=want;spBusy=true;spApi('PUT','/me/player/volume?volume_percent='+want).then(function(){spBusy=false;});}}
+setInterval(spTick,700);
+$('spconn').addEventListener('click',spConnect);
+$('spoff').addEventListener('click',function(){SP=null;spSave();spUI();});
+$('spplay').addEventListener('click',function(){spApi('PUT','/me/player/play').then(function(){setTimeout(spUI,600);});});
+$('sppause').addEventListener('click',function(){spApi('PUT','/me/player/pause').then(function(){setTimeout(spUI,600);});});
+$('spnext').addEventListener('click',function(){spApi('POST','/me/player/next').then(function(){setTimeout(spUI,800);});});
+$('mvol').addEventListener('input',function(){spLastWork=null;});
+[].forEach.call(document.querySelectorAll('.musicbtn'),function(b){b.addEventListener('click',function(){spUI();});});
+spLoad();
+(function(){var q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state'),er=q.get('error');if(!code&&!er)return;var ok=false;try{ok=st&&st===sessionStorage.getItem('pd_sp_s');}catch(e){}
+  var back='';try{back=sessionStorage.getItem('pd_sp_back')||'';}catch(e){}try{history.replaceState(null,'',location.pathname+back);}catch(e){}
+  $('mdlg').hidden=false;if(er||!ok){spMsg(er==='access_denied'?'Spotify connection was cancelled.':'Spotify connection did not finish. Try again.');spUI();return;}
+  var v='';try{v=sessionStorage.getItem('pd_sp_v')||'';}catch(e){}spMsg('Connecting to Spotify…');
+  spToken({grant_type:'authorization_code',code:code,redirect_uri:spRedirect(),code_verifier:v}).then(function(){spMsg('Spotify connected.');spUI();},function(e){spMsg(e.message);});})();
 /* music: fade under directions and follow volume */
 function musicWork(){try{if(!$('circuit').hidden){if(!cRunning)return true;var p=cPlan[cIdx(cE)];return !!p&&p.k==='work';}
   if(!$('lpage').hidden){if(!lRun||!lesson)return true;var sg=null,t=0;for(var i=0;i<lesson.segs.length;i++){t+=lesson.segs[i].d;if(lE<t){sg=lesson.segs[i];break;}}return !!sg&&sg.k!=='_set'&&sg.k!=='_water';}
