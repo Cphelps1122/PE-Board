@@ -74,6 +74,9 @@ html.dark .seat{background:#0f1530}
 <div class="card" id="view" hidden>
   <div class="bar"><button id="tproj" type="button">Projector view</button><button id="tprint" type="button">Print</button><button id="treset" type="button">Clear results</button></div>
   <div class="champ" id="champ" aria-live="polite"></div>
+  <div id="poff" hidden style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0 12px"><b style="display:block;margin-bottom:6px">Playoff bracket from these standings</b>
+    <div class="row"><label class="f" for="pnum">Teams that make it<select id="pnum"></select></label><label class="f" for="pfmt">Playoff format<select id="pfmt"><option value="single">Single elimination</option><option value="double">Double elimination</option></select></label></div>
+    <div class="bar"><button class="primary" id="pmake" type="button">Build playoff bracket</button></div><p class="msg" id="pmsg" role="status">Seeds follow the standings: #1 plays the lowest seed.</p></div>
   <div id="out"></div>
 </div>
 </div>
@@ -101,13 +104,19 @@ function matchEl(m,o){var d=document.createElement('div');d.className='m';var l=
 function draw(){var t=T.list[cur];if(!t)return;var g=BR.build(t),out=$('out');out.innerHTML='';
   g.sections.forEach(function(sec){if(sec.title){var h=document.createElement('div');h.className='sec';h.textContent=sec.title;out.appendChild(h);}var br=document.createElement('div');br.className='brk';
     sec.rounds.forEach(function(r){var c=document.createElement('div');c.className='col';var h=document.createElement('h3');h.textContent=r.title;c.appendChild(h);var shown=0;r.matches.forEach(function(m){if(m.hideIf&&m.hideIf())return;shown++;c.appendChild(matchEl(m,g.outcome(m)));});if(shown)br.appendChild(c);});out.appendChild(br);});
-  if(t.fmt==='rr'){var st=BR.standings(t,g),tb=document.createElement('table');tb.className='st';tb.innerHTML='<tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>+/-</th></tr>'+st.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.t+'</td><td>'+r.pts+'</td><td>'+(r.diff>0?'+':'')+r.diff+'</td></tr>';}).join('');var h=document.createElement('div');h.className='sec';h.textContent='Standings (win 2, tie 1)';out.insertBefore(tb,out.firstChild);out.insertBefore(h,out.firstChild);}
-  var ch=g.champion();$('champ').textContent=ch?'Champion: '+ch:'';}
+  if(t.fmt==='rr'){var st=BR.standings(t,g),tb=document.createElement('table');tb.className='st';tb.innerHTML='<tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>+/-</th></tr>'+st.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.t+'</td><td>'+r.pts+'</td><td>'+(r.diff>0?'+':'')+r.diff+'</td></tr>';}).join('');var h=document.createElement('div');h.className='sec';h.textContent='Standings (win 2, tie 1; ties broken by point difference, then head-to-head)';out.insertBefore(tb,out.firstChild);out.insertBefore(h,out.firstChild);}
+  var ch=g.champion();$('champ').textContent=ch?(t.fmt==='rr'?'Round robin winner: ':'Champion: ')+ch:'';
+  $('poff').hidden=t.fmt!=='rr'||t.teams.length<3;if(!$('poff').hidden){var ps=$('pnum'),keep=ps.value;ps.innerHTML='';[2,4,8,16].filter(function(x){return x<t.teams.length;}).concat([t.teams.length]).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x===t.teams.length?'All '+x:'Top '+x;ps.appendChild(o);});ps.value=keep&&ps.querySelector('option[value="'+keep+'"]')?keep:String(Math.min(4,t.teams.length));}}
 $('tmake').addEventListener('click',function(){var seen={},teams=$('tteams').value.split(/\r?\n/).map(function(x){return x.trim().slice(0,40);}).filter(function(x){if(!x||seen[x.toLowerCase()])return false;seen[x.toLowerCase()]=1;return true;});
   if(teams.length<2){$('tmsg').textContent='Add at least 2 teams.';return;}if(teams.length>32){$('tmsg').textContent='32 teams at most.';return;}
   if($('tseed').value==='random'){for(var i=teams.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=teams[i];teams[i]=teams[j];teams[j]=x;}}
   var t={name:$('tname').value.trim().slice(0,60)||'Tournament',fmt:$('tfmt').value,teams:teams,res:{},made:Date.now()};
   if(cur!=null&&T.list[cur]&&!Object.keys(T.list[cur].res).length)T.list[cur]=t;else{T.list.unshift(t);cur=0;}if(T.list.length>30)T.list.length=30;save();fillSel();$('tsel').value=String(cur);load(cur);$('tmsg').textContent='Bracket ready. Tap a team to mark the winner.';});
+$('pmake').addEventListener('click',function(){var t=T.list[cur];if(!t||t.fmt!=='rr')return;var g=BR.build(t),left=g.matches.filter(function(m){return g.outcome(m).w===undefined;}).length;
+  if(left&&!confirm(left+' round robin game'+(left===1?' is':'s are')+' not finished. Build the playoff bracket from the standings so far?'))return;
+  var st=BR.standings(t,g),n=Math.max(2,parseInt($('pnum').value,10)||4),seeds=st.slice(0,n).map(function(r){return r.n;});
+  var nt={name:(t.name||'Tournament')+' playoffs',fmt:$('pfmt').value,teams:seeds,res:{},made:Date.now(),from:t.name};
+  T.list.unshift(nt);cur=0;if(T.list.length>30)T.list.length=30;save();fillSel();$('tsel').value='0';load(0);$('tmsg').textContent='Playoff bracket built from the standings: '+seeds.map(function(x,i){return '#'+(i+1)+' '+x;}).join(', ')+'.';window.scrollTo(0,0);});
 $('tsel').addEventListener('change',function(){if(this.value!=='')load(+this.value);});
 $('tnew').addEventListener('click',function(){cur=null;$('tname').value='';$('tteams').value='';$('view').hidden=true;$('tmsg').textContent='Type the teams, pick a format and press Make bracket.';fillSel();});
 $('tdel').addEventListener('click',function(){if(cur==null||!T.list[cur])return;if(!confirm('Delete "'+T.list[cur].name+'"? This can\'t be undone.'))return;T.list.splice(cur,1);save();cur=T.list.length?0:null;fillSel();load(cur);});
